@@ -317,6 +317,7 @@ namespace FleetLab {
             PracticeCpuPresetSelectionChecks.Run(check,assets);
             PracticeInitializedStartupChecks.Run(check,assets);
             PracticeInitializedPhaseChecks.Run(check,assets);
+            PracticeTeardownChecks.Run(check);
             PracticeNavigationCollisionChecks.Run(check,checkEvidence,assets);
             PracticeNavigationTraceChecks.Run(check,checkEvidence,assets);
             PracticeServiceWaypointStudyStateChecks.Run(check,assets);

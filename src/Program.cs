@@ -8,6 +8,7 @@ namespace FleetLab {
             try {
                 if(args.Length==2&&args[0]=="--audio-check")return WaveOutput.CheckDevice(Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-initialized-startup")return PracticeInitializedStartupFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
+                if(args.Length==2&&args[0]=="--render-teardown")return PracticeTeardownFormChecks.SavePreviews(Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-initialized-phase")return PracticeInitializedPhaseFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--self-check")return Validation.Run(assets,Path.GetFullPath(args[1]));
                 if(args.Length==3&&args[0]=="--export-map-installations"){PracticeMapInstallationExport.Save(assets,Path.Combine(root,"Programs"),args[1],args[2]);return 0;}

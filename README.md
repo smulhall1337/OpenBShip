@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.148**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.149**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -766,3 +766,8 @@ From **Initialized startup…**, open **Initialized phase driver…**. This sepa
 Step one source frame or up to 32. With initial phase 0, the first aligned due poll is visit 32. Choosing the negative pause holds phase 32 on visits 33–35, and the remaining wave waits until visit 67. Initial phase 31 demonstrates an aligned exact-deadline hold on the first visit. **Finish 96 frames + release** completes the supplied trace and mode-20 cleanup. Historical rows and runtime inspection do not change the applied state; Reset retains pending control edits. Enter loads once per press; Escape closes.
 
 All **2,352 complete original prepared/driver/cleanup snapshots across 24 timelines** match, including initialized runtime, normalized heap tables/rows, phase/pause/caller behavior, UI requests, refresh contacts and release. The game-clock values are supplied; this does not run the complete original clock loop, compensate paused deadlines, admit active AI, move fleets or complete a Practice battle. The preceding startup and the idle profile are explicitly separate stages. Export eight previews with `--render-initialized-phase` and a fresh directory.
+### Map teardown protocol
+
+From **Initialized startup…**, open **Map teardown study…**. Load a copied mode, diagnostic AI row fill and compared x87 control-word profile, then **Run source cleanup**. The inspector shows the 65 map columns and the exact source free order: modes 5 and -1 free columns 0–63, then the table, request compaction once and clear the map pointer. Column 64 remains leased in the supplied diagnostic arena. Modes 0 and 20 skip map cleanup. All 16,250 AI leases are released in every compared mode.
+
+All **32 complete original before/after packets across 16 contexts** match, including normalized AI/map payloads, retained pointer bytes and allocation/free order. The allocator and compaction counter are explicit adapters; this does not establish a natural CRT memory leak, complete map startup or whole-game exit. Freed blocks remain available for inspection in this study. Reset restores the applied copy while keeping edits pending; Enter loads once per press; Escape closes. Export four previews with `--render-teardown` and a fresh directory.

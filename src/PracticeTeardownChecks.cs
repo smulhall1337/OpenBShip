@@ -1,0 +1,17 @@
+using System;using System.IO;using System.Security.Cryptography;
+namespace FleetLab
+{
+    internal static class PracticeTeardownChecks
+    {
+        static void Need(bool b,string m){if(!b)throw new Exception(m);}static void Throws(Action a){bool caught=false;try{a();}catch(ArgumentException){caught=true;}catch(NotSupportedException){caught=true;}catch(InvalidOperationException){caught=true;}Need(caught,"Unsupported input accepted");}
+        static string Packet(PracticeTeardown s){using(var m=new MemoryStream()){using(var w=new BinaryWriter(m,System.Text.Encoding.UTF8,true))s.WritePacket(w);using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(m.ToArray())).Replace("-","");}}
+        internal static void Run(Action<string,Action> check)
+        {
+            check("Teardown matches 32 original complete AI map and free-order packets",delegate{int n=0;foreach(int mode in new[]{0,20,5,-1})foreach(byte fill in new byte[]{0xcd,0x73})foreach(int cw in new[]{0x27f,0x37f}){var s=PracticeTeardown.Create(mode,fill,cw);Need(Packet(s)==Teardown1242Goldens.Packets[n++],"Original prepared packet");Need(Packet(s.Release())==Teardown1242Goldens.Packets[n++],"Original cleanup packet");}Need(n==32,"Original corpus extent");});
+            check("Teardown mode branches release all AI and retain the compared map boundary",delegate{foreach(int mode in new[]{0,20,5,-1}){var s=PracticeTeardown.Create(mode,0xcd,0x27f).Release();bool map=mode!=0&&mode!=20;Need(s.AiLive==0&&s.AiFrees==16250&&s.MapFrees==(map?65:0)&&s.MapLive==(map?1:66)&&s.CompactionRequests==(map?1:0)&&s.NormalizedMapPointer==(map?0u:0x71000010u),"Compared mode branch");}});
+            check("Teardown free order excludes column64 while retaining table pointers and opaque bytes",delegate{var before=PracticeTeardown.Create(5,0x73,0x37f);var s=before.Release();var order=s.CopyMapFreeOrder();Need(order.Length==65&&order[0]==1&&order[63]==64&&order[64]==0,"Rows0..63 then table");Need(s.IsMapColumnReleased(63)&&!s.IsMapColumnReleased(64),"65th column retained");Need(BitConverter.ToUInt32(s.CopyMapTable(),256)==s.NormalizedColumnPointer(64),"Last table pointer retained");var a=before.CopyRuntime();var b=s.CopyRuntime();for(int n=0;n<a.Length;n++)Need(a[n]==b[n],"Cleanup retains runtime");for(int f=0;f<250;f++)for(int n=260;n<296;n++)Need(b[f*312+n]==0x6d,"Opaque36 retained");});
+            check("Teardown results and exported buffers are immutable across release and inspection",delegate{var before=PracticeTeardown.Create(5,0xcd,0x27f);string hash=Packet(before);var after=before.Release();var r=after.CopyRuntime();r[260]=0;var t=after.CopyMapTable();t[0]=0;var p=after.CopyMapRows();p[0]=1;var order=after.CopyMapFreeOrder();order[0]=-1;Need(Packet(before)==hash&&before.AiLive==16250&&before.MapLive==66&&!before.IsReleased,"Original state unchanged");Need(after.CopyRuntime()[260]==0x6d&&after.CopyMapRows()[0]==0&&after.CopyMapFreeOrder()[0]==1,"Defensive exports");});
+            check("Teardown rejects unsupported profiles invalid columns and repeated source cleanup",delegate{Throws(delegate{PracticeTeardown.Create(1,0xcd,0x27f);});Throws(delegate{PracticeTeardown.Create(5,0xcd,0x127f);});Throws(delegate{PracticeTeardown.Create(5,0,0x27f);});var s=PracticeTeardown.Create(5,0xcd,0x27f);Throws(delegate{s.IsMapColumnReleased(-1);});Throws(delegate{s.NormalizedColumnPointer(65);});s=s.Release();Throws(delegate{s.Release();});});
+        }
+    }
+}
