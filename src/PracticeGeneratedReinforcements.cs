@@ -50,6 +50,12 @@ namespace FleetLab
             var next=new PracticeGeneratedReinforcements(this,new List<PracticeReinforcementCreation>());next.Clock=clock;return next;
         }
         internal PracticeGeneratedReinforcements PollSourceDriver(){return Visit(Clock);}
+        internal PracticeGeneratedReinforcements WithInitializedRuntime(byte[] records)
+        {
+            if(records==null||records.Length!=78000)throw new InvalidDataException("Complete250 initialized runtime records required.");
+            var next=new PracticeGeneratedReinforcements(this,new List<PracticeReinforcementCreation>(created));
+            Array.Copy(records,next.runtime,records.Length);next.InputRandomState=InputRandomState;next.RefreshRequests=RefreshRequests;return next;
+        }
         internal byte[] CopyDriverDeadlines(){var bytes=new byte[64];for(int n=0;n<16;n++)BitConverter.GetBytes(deadlines[n]).CopyTo(bytes,n*4);return bytes;}
         internal PracticeGeneratedReinforcements WithDriverDeadlines(byte[] bytes)
         {

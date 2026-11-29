@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.146**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.147**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -749,3 +749,13 @@ The recovered loader stops at byte 16,081 of the 20,137-byte file and leaves 4,0
 From Formation presets..., open CPU selector study.... Source mode 4 enters the recovered request loop; modes 0, 5 and 20 load and refresh without making constructor requests. Choose a supplied roster, raw difficulty and seed, then Generate request trace. Reset retains the applied setup while leaving edits pending. The trace shows zero-based owner, constructor kind 9, selected preset slot and derived RNG draw count.
 
 The source draws modulo all 40 loaded slots and rejects tags other than 10. It permits duplicate templates and visits kind-2 participants in ascending order within the configured count. Raw difficulty plus 2 determines the signed request budget. All 288 original contexts match request order, final RNG and complete preset/participant data, with ten exercised wrong-rule controls. The constructor callback only records requests and preserves RNG: actual placement can consume additional randomness and alter later choices. This does not create units, run live AI or complete original setup. Earlier participant completion's mode-5 formation-request records represent function-call admissions, not evidence of unit creation.
+
+### Initialized startup sequence
+
+Open **Recovered maps → Generated reinforcements (study)… → Initialized startup…**. The copied sequence combines participant completion and formation-file loading with the original late-setup, fleet-selection and AI-initialization order. Source UI refresh is represented by a request counter. The schematic map shows the source-selected fleet in gold and newly generated fleets in orange.
+
+**One supplied visit** first holds at an exact deadline, then consumes due events, then repeats that clock without duplicate creation. **Finish trace + release study heap** completes the bounded visits and supplied mode-20 cleanup. Runtime records, normalized table links and row payloads remain inspectable after release; the recorded live-lease count becomes zero. Select a trace row to inspect its historical state without changing the current sequence. Reset restores the applied setup while leaving control edits pending. Enter loads once per press; Escape closes.
+
+The two map seeds, three local-owner profiles, two raw difficulties, two diagnostic fills and two visit orders match **744 complete original post-startup snapshots across 48 histories**. Owner 0 selects fleet 14/unit 20; owner 1 selects fleet 16/unit 30. The supplied no-match owner -2 retains prior fleet 0/unit 0. Local-owner startup UI request counts are 17, 9 and 1 respectively. Difficulty scales source weights; it does not start an AI opponent in this study.
+
+Heap references use a supplied normalized comparison layout, not host pointers or a recovered CRT heap. The valid prior selection, opaque retained bytes, heap fills, labels and clock visits are diagnostic inputs. The source startup fragment and initialized reinforcement constructors were compared together; original UI rendering, natural preceding startup, network startup, live AI controllers, movement/combat and complete Practice missions remain absent. Earlier studies retain their separate scope. Export eight previews with `--render-initialized-startup` and a fresh directory.
