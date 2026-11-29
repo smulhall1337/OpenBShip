@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.147**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.148**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -759,3 +759,10 @@ Open **Recovered maps → Generated reinforcements (study)… → Initialized st
 The two map seeds, three local-owner profiles, two raw difficulties, two diagnostic fills and two visit orders match **744 complete original post-startup snapshots across 48 histories**. Owner 0 selects fleet 14/unit 20; owner 1 selects fleet 16/unit 30. The supplied no-match owner -2 retains prior fleet 0/unit 0. Local-owner startup UI request counts are 17, 9 and 1 respectively. Difficulty scales source weights; it does not start an AI opponent in this study.
 
 Heap references use a supplied normalized comparison layout, not host pointers or a recovered CRT heap. The valid prior selection, opaque retained bytes, heap fills, labels and clock visits are diagnostic inputs. The source startup fragment and initialized reinforcement constructors were compared together; original UI rendering, natural preceding startup, network startup, live AI controllers, movement/combat and complete Practice missions remain absent. Earlier studies retain their separate scope. Export eight previews with `--render-initialized-startup` and a fresh directory.
+### Initialized phase driver
+
+From **Initialized startup…**, open **Initialized phase driver…**. This separate copy applies the compared idle-driver profile after recovered initialization: zero-cell terrain/columns, collision 255, policy 0, empty task queues and raw owner admission control 0. Active AI controllers remain excluded. Raw difficulty 0 and diagnostic fill CD are fixed for this composition.
+
+Step one source frame or up to 32. With initial phase 0, the first aligned due poll is visit 32. Choosing the negative pause holds phase 32 on visits 33–35, and the remaining wave waits until visit 67. Initial phase 31 demonstrates an aligned exact-deadline hold on the first visit. **Finish 96 frames + release** completes the supplied trace and mode-20 cleanup. Historical rows and runtime inspection do not change the applied state; Reset retains pending control edits. Enter loads once per press; Escape closes.
+
+All **2,352 complete original prepared/driver/cleanup snapshots across 24 timelines** match, including initialized runtime, normalized heap tables/rows, phase/pause/caller behavior, UI requests, refresh contacts and release. The game-clock values are supplied; this does not run the complete original clock loop, compensate paused deadlines, admit active AI, move fleets or complete a Practice battle. The preceding startup and the idle profile are explicitly separate stages. Export eight previews with `--render-initialized-phase` and a fresh directory.

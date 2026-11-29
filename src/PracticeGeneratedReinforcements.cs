@@ -56,6 +56,11 @@ namespace FleetLab
             var next=new PracticeGeneratedReinforcements(this,new List<PracticeReinforcementCreation>(created));
             Array.Copy(records,next.runtime,records.Length);next.InputRandomState=InputRandomState;next.RefreshRequests=RefreshRequests;return next;
         }
+        internal PracticeGeneratedReinforcements PrepareInitializedDriverFixture()
+        {
+            var next=new PracticeGeneratedReinforcements(this,new List<PracticeReinforcementCreation>(),true);
+            Array.Clear(next.terrain,0,next.terrain.Length);next.fleets[249*492+480]=1;return next;
+        }
         internal byte[] CopyDriverDeadlines(){var bytes=new byte[64];for(int n=0;n<16;n++)BitConverter.GetBytes(deadlines[n]).CopyTo(bytes,n*4);return bytes;}
         internal PracticeGeneratedReinforcements WithDriverDeadlines(byte[] bytes)
         {
@@ -91,9 +96,9 @@ namespace FleetLab
             for(int n=0;n<16;n++){deadlines[n]=-1;payloads[n]=I(before,64+n*4);}
             var random=new NativeRandom(InitialRandomState);int[] first={1,3,7,11},range={2,3,3,3};for(int group=0;group<pc;group++)for(int slot=0;slot<4;slot++){int at=group*4+slot;uint seconds=(uint)(first[slot]*60)+(uint)random.Next()%(uint)(range[slot]*60);deadlines[at]=unchecked((int)(clockBase+seconds*1000u));payloads[at]=slot;}RandomState=random.State;StudyRandomDraws=random.Calls;
         }
-        PracticeGeneratedReinforcements(PracticeGeneratedReinforcements source,List<PracticeReinforcementCreation> events)
+        PracticeGeneratedReinforcements(PracticeGeneratedReinforcements source,List<PracticeReinforcementCreation> events,bool copyTerrain=false)
         {
-            mapBasis=source.mapBasis;terrain=source.terrain;allCreated=new List<int>(source.allCreated);tables=source.tables;ships=(byte[])source.ships.Clone();fleets=(byte[])source.fleets.Clone();runtime=(byte[])source.runtime.Clone();beforeTable=source.beforeTable;deadlines=(int[])source.deadlines.Clone();payloads=(int[])source.payloads.Clone();ownerCounters=(uint[])source.ownerCounters.Clone();created=events.AsReadOnly();ProducerCount=source.ProducerCount;ConsumerCount=source.ConsumerCount;InitialSeed=source.InitialSeed;InitialClock=source.InitialClock;InitialCounter=source.InitialCounter;ReserveFirstFleet=source.ReserveFirstFleet;Clock=source.Clock;RandomState=source.RandomState;InputRandomState=source.RandomState;NextFleetIndex=source.NextFleetIndex;CreatedFleetCount=source.CreatedFleetCount;CreatedUnitCount=source.CreatedUnitCount;StudyRandomDraws=source.StudyRandomDraws;Visits=source.Visits;
+            mapBasis=source.mapBasis;terrain=copyTerrain?(byte[])source.terrain.Clone():source.terrain;allCreated=new List<int>(source.allCreated);tables=source.tables;ships=(byte[])source.ships.Clone();fleets=(byte[])source.fleets.Clone();runtime=(byte[])source.runtime.Clone();beforeTable=source.beforeTable;deadlines=(int[])source.deadlines.Clone();payloads=(int[])source.payloads.Clone();ownerCounters=(uint[])source.ownerCounters.Clone();created=events.AsReadOnly();ProducerCount=source.ProducerCount;ConsumerCount=source.ConsumerCount;InitialSeed=source.InitialSeed;InitialClock=source.InitialClock;InitialCounter=source.InitialCounter;ReserveFirstFleet=source.ReserveFirstFleet;Clock=source.Clock;RandomState=source.RandomState;InputRandomState=source.RandomState;NextFleetIndex=source.NextFleetIndex;CreatedFleetCount=source.CreatedFleetCount;CreatedUnitCount=source.CreatedUnitCount;StudyRandomDraws=source.StudyRandomDraws;Visits=source.Visits;
         }
         public PracticeGeneratedReinforcements ResetCopy(){return new PracticeGeneratedReinforcements(tables,ProducerCount,ConsumerCount,InitialSeed,InitialClock,ReserveFirstFleet,InitialCounter,beforeTable,mapBasis);}
         public PracticeGeneratedReinforcements AtNextDeadline(){return Visit(RequireNext());}

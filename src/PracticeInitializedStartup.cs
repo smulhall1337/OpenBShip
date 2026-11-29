@@ -11,16 +11,20 @@ namespace FleetLab
         public int SelectedFleet{get;private set;}public int SelectedUnit{get;private set;}public int UiRefreshRequests{get;private set;}public int Frame{get;private set;}public int Stage{get;private set;}public bool IsReleased{get;private set;}
         public int CorpusProfile{get;private set;}public int LiveAllocations{get{return IsReleased?0:ai.AllocationCount;}}public int FreedAllocations{get{return IsReleased?ai.AllocationCount:0;}}public int AllocationCount{get{return ai.AllocationCount;}}public int RequestedBytes{get{return ai.RequestedBytes;}}
         public bool CanStep{get{return!IsReleased;}}public int SourceMode{get{return IsReleased?20:5;}}public int[] CopyWeights(){return ai.CopyWeights();}public byte[] CopyParticipants(){return(byte[])participants.Clone();}public byte[] CopyHeapTables(){return ai.CopyTables();}public byte[] CopyHeapRows(){return ai.CopyRows();}
-        public string StageDescription{get{return Stage==2?"Startup complete in the supplied study":Stage==3?"Exact deadline: held":Stage==4?"After deadline: consume due events":Stage==5?"Repeat clock: no duplicate events":"Supplied mode-20 cleanup: leases released";}}
+        public string StageDescription{get{return Stage==2?"Startup complete in the supplied study":Stage==3?"Exact deadline: held":Stage==4?"After deadline: consume due events":Stage==5?"Repeat clock: no duplicate events":Stage==7?"Bounded original phase driver":Stage==8?"Initialized idle-driver copy prepared":"Supplied mode-20 cleanup: leases released";}}
         public static PracticeInitializedStartup Create(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,uint seed,int localOwner,int difficulty,byte fill,bool catchUp)
         {
             if(map==null)throw new ArgumentNullException("map");if(presets==null)throw new ArgumentNullException("presets");
             if(tables==null)throw new ArgumentNullException("tables");if(seed!=0&&seed!=731)throw new NotSupportedException("Compared startup seeds are0 and731.");if(localOwner!=-2&&localOwner!=0&&localOwner!=1)throw new NotSupportedException("Compared local owners are-2(no match),0and1.");if(difficulty!=0&&difficulty!=3)throw new NotSupportedException("Composed startup compares raw difficulty0and3.");if(fill!=0xcd&&fill!=0x73)throw new NotSupportedException("Compared diagnostic fills are CD and73.");
             return new PracticeInitializedStartup(tables,programs,map,presets,seed,localOwner,difficulty,fill,catchUp);
         }
-        PracticeInitializedStartup(PracticeReinforcementTables tables,string programs,byte[] map,byte[] file,uint seed,int owner,int difficulty,byte fill,bool catchUp)
+        internal static PracticeInitializedStartup CreatePhaseFixture(PracticeReinforcementTables tables,string programs,byte[] map,byte[] file,uint seed,int owner,int profile)
         {
-            this.tables=tables;this.programs=programs;this.map=(byte[])map.Clone();presetFile=(byte[])file.Clone();StartupSeed=seed;LocalOwner=owner;Difficulty=difficulty;DiagnosticFill=fill;CatchUp=catchUp;CorpusProfile=(catchUp?24:0)+(seed==731?0:12)+(difficulty==0?0:6)+(owner==-2?0:owner==0?2:4)+(fill==0xcd?0:1);
+            if(profile<0||profile>=24)throw new ArgumentOutOfRangeException("profile");return new PracticeInitializedStartup(tables,programs,map,file,seed,owner,0,0xcd,false,profile);
+        }
+        PracticeInitializedStartup(PracticeReinforcementTables tables,string programs,byte[] map,byte[] file,uint seed,int owner,int difficulty,byte fill,bool catchUp,int fixture=-1)
+        {
+            this.tables=tables;this.programs=programs;this.map=(byte[])map.Clone();presetFile=(byte[])file.Clone();StartupSeed=seed;LocalOwner=owner;Difficulty=difficulty;DiagnosticFill=fill;CatchUp=catchUp;CorpusProfile=fixture>=0?fixture:(catchUp?24:0)+(seed==731?0:12)+(difficulty==0?0:6)+(owner==-2?0:owner==0?2:4)+(fill==0xcd?0:1);
             var before=new byte[128];for(int n=0;n<128;n++)before[n]=(byte)(0x5b^CorpusProfile^n);World=PracticeGeneratedReinforcements.CreateMappedFixture(tables,programs,map,2,2,seed,0,before);
             var p=new byte[176];for(int n=0;n<p.Length;n++)p[n]=(byte)(0x6d^(n%11));BitConverter.GetBytes(1).CopyTo(p,0);BitConverter.GetBytes((short)0).CopyTo(p,4);Encoding.ASCII.GetBytes("P0\0").CopyTo(p,24);participants=PracticeParticipantCompletion.Complete(p,2,1,5).CopyRecords();
             var table=new byte[17688];for(int n=0;n<table.Length;n++)table[n]=(byte)(0x6d^CorpusProfile^(n%17));presets=PracticeFormationPresets.Apply(file,table);if(presets.LoadedRecordCount!=40||presets.ConsumedBytes!=16081)throw new InvalidDataException("The composed study requires the supported40-record preset file.");
@@ -40,6 +44,7 @@ namespace FleetLab
         }
         static int Unit(uint pointer){long offset=(long)pointer-0x4fc340;if(offset<0||offset>=402000||offset%268!=0)throw new InvalidDataException("Unrecovered startup roster pointer.");return(int)(offset/268);}
         public PracticeInitializedStartup Reset(){return Create(tables,programs,map,presetFile,StartupSeed,LocalOwner,Difficulty,DiagnosticFill,CatchUp);}
+        internal PracticeInitializedStartup AdoptDriverWorld(PracticeGeneratedReinforcements world,int stage,bool released){return new PracticeInitializedStartup(this,world,stage,0,released);}
         public PracticeInitializedStartup Step()
         {
             if(IsReleased)throw new InvalidOperationException("Study heap already released; reset the applied copy.");
