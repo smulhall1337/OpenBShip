@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.163**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.164**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -56,6 +56,11 @@ Restart restores the starting fleets, rule preset, opponent setting and random s
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
 
+## First coupled cell requests study
+
+Open **Recovered maps → First cell requests (study)…**. **Place copied target**, then watch the first AI visit, second AI visit, and request producer. Frame 1 prepares members; frame 33 makes them ready; frame 65 stores 30 grid slots across units 30/31/33 using weapons 18/17/15. Their state returns to 0 while the raw deadline and target fields remain. Choose **Inspect unit** to view its queued cells; grid rows are X and columns are Y. Gold counts represent queue slots. **Finish + release** preserves the history and requests for inspection.
+
+The separate 65-frame factory admits raw difficulty 3 and seeds 731/0, matching **136 complete original state snapshots**. Earlier 33-frame and no-target contracts remain unchanged. Stored timer DWORDs are retained diagnostic input patterns; the request producer preserves them. This study excludes the order consumer, ammunition use, launched shots and damage. It does not establish natural battle pacing or complete Practice gameplay. Actions wrap at minimum width; focus loss pauses playback. Export eleven previews with `--render-owner-requests`; `--owner-requests-ui-check <report>` checks the four new form groups against packaged resources.
 ## Visible target and preparation study
 
 Open **Recovered maps → Visible targets (study)…**. Click **Place copied target**, then **Watch first AI visit** and **Watch second AI visit**. Compare raw difficulties 0–3 and seeds 731/0. Fleet 16 tracks the nearby target; both AI fleets share owner visibility. The member table shows which weapons prepare and their recovered deadlines. At frame 33 only raw difficulty 3 reaches ready state 2. **Finish + release** releases the copied heap without firing.
