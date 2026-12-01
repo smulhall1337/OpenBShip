@@ -100,7 +100,7 @@ namespace FleetLab {
             solo=new SoloSetup(assets);solo.Visible=false;solo.StartClassicRequested+=delegate{OpenFleet();};solo.ReturnRequested+=delegate{solo.Pause();solo.Visible=false;front.Visible=true;front.Begin();SuppressHeldControls();};
             fleet=new FleetSetup(assets);fleet.Visible=false;fleet.ReturnRequested+=delegate{fleet.Reset();fleet.Visible=false;solo.Visible=true;solo.BringToFront();solo.Canvas.Focus();SuppressHeldControls();UpdateView();};entry=new EntryPlayer(assets);entry.Visible=false;entry.Ready+=delegate{CommitFleet();};entry.ReturnRequested+=delegate{entry.Reset();entry.Visible=false;fleet.Visible=true;fleet.BringToFront();fleet.Canvas.Focus();SuppressHeldControls();UpdateView();};fleet.StartRequested+=delegate{OpenEntry();};
             ending.MenuRequested+=delegate{if(!disposed&&tabs.SelectedIndex==3){startupPage.Reset();startupPage.Visible=false;creditsPage.Reset();creditsPage.Visible=false;prefsPage.Reset();prefsPage.Visible=false;entry.Reset();entry.Visible=false;fleet.Reset();fleet.Visible=false;solo.Reset();solo.Visible=false;front.Visible=true;front.Reset();tabs.SelectedIndex=4;}};
-            Text="Battleship Fleet Lab 0.162 — Four recovered AI difficulty values";
+            Text="Battleship Fleet Lab 0.163 — Visible target preparation";
             ClientSize=new Size(1220,840);
             MinimumSize=new Size(1040,780);
             StartPosition=FormStartPosition.CenterScreen;
@@ -336,8 +336,11 @@ namespace FleetLab {
             var mixedMovingButton=new Button{Text="Policy + moving fleets (study)…",Name="openMixedMovingStudy",AutoSize=true};
             mixedMovingButton.AccessibleDescription="Compare recovered carrier policy, ship navigation and two scheduler movement batches in seven bounded copied scenarios.";mapHeader.Controls.Add(mixedMovingButton);
             mixedMovingButton.Click+=delegate{try{string programs=Path.Combine(Path.GetDirectoryName(assets),"Programs");var startup=PracticeMapStartup.CreateBssb202(programs,File.ReadAllBytes(Path.Combine(assets,"Graphics","BSSB202.SCN")),731);using(var study=new PracticeMixedNavigationStudy(programs,startup,true))study.ShowDialog(this);}catch(IOException e){MessageBox.Show(this,e.Message,"Policy + moving fleets study");}catch(NotSupportedException e){MessageBox.Show(this,e.Message,"Policy + moving fleets study");}catch(UnauthorizedAccessException e){MessageBox.Show(this,e.Message,"Policy + moving fleets study");}SuppressHeldControls();};
+            var visibleOwnerButton=new Button{Text="Visible targets (study)...",Name="openVisibleOwnerStudy",AutoSize=true};mapHeader.Controls.Add(visibleOwnerButton);
+            visibleOwnerButton.AccessibleDescription="Inspect two original AI owner visits with a copied visible target, task selection and member readiness. Stops before firing.";
+            visibleOwnerButton.Click+=delegate{try{using(var study=new PracticeVisibleOwnerStudy(Path.Combine(Path.GetDirectoryName(assets),"Programs")))study.ShowDialog(this);}catch(IOException e){MessageBox.Show(this,e.Message,"Visible target study");}catch(NotSupportedException e){MessageBox.Show(this,e.Message,"Visible target study");}SuppressHeldControls();};
             var pairedDifficultyButton=new Button{Text="AI difficulty comparison (study)…",Name="openPairedDifficultyStudy",AutoSize=true};mapHeader.Controls.Add(pairedDifficultyButton);
-            pairedDifficultyButton.AccessibleDescription="Compare original rawdifficulty0 and3 initializer weights,AI wait and route timing under the same40ms samples and movement scheduler.";
+            pairedDifficultyButton.AccessibleDescription="Compare all four original raw difficulty values, initializer weights, AI wait and route timing under the same40ms samples and movement scheduler.";
             pairedDifficultyButton.Click+=delegate{try{using(var study=new PracticePairedClockStudy(Path.Combine(Path.GetDirectoryName(assets),"Programs"),true,3))study.ShowDialog(this);}catch(IOException e){MessageBox.Show(this,e.Message,"AI difficulty study");}catch(NotSupportedException e){MessageBox.Show(this,e.Message,"AI difficulty study");}SuppressHeldControls();};
             var pairedCadenceButton=new Button{Text="40 ms initialized fleets (study)…",Name="openPairedCadenceStudy",AutoSize=true};mapHeader.Controls.Add(pairedCadenceButton);
             pairedCadenceButton.AccessibleDescription="Compare continuous 40 ms source samples, long AI wait, strict equality, waypoint emission and later scheduler movement in a separate 1024-frame copy.";
@@ -985,6 +988,19 @@ namespace FleetLab {
             }
             Close();
         }
+        // A fresh public checkout can verify this new asset-dependent flow
+        // without repeating every unchanged study after the full suite passes.
+        public int CheckVisibleOwnerUi(string report)
+        {
+            previewMode=true;sound.Enabled=false;clip.SetSound(false);battleMovie.SetSound(false);ending.SetSound(false);creditsPage.SetSound(false);startupPage.SetSound(false);if(archive!=null)archive.SetSound(false);
+            ShowInTaskbar=false;StartPosition=FormStartPosition.Manual;Location=new Point(-20000,-20000);Show();Application.DoEvents();
+            var results=new List<string>();int failed=0;
+            Action<string,Action> check=delegate(string name,Action test){try{test();results.Add("PASS "+name);}catch(Exception e){failed++;results.Add("FAIL "+name+": "+e.Message);}};
+            PracticeVisibleOwnerFormChecks.Run(check,assets,this);
+            results.Add("Visible owner UI checks passed="+(results.Count-failed)+" failed="+failed);
+            results.Add("Actual packaged forms with copied public resources;input/focus edges are simulated. No audible playback or physical display/controller acceptance inferred.");
+            File.WriteAllLines(report,results.ToArray());Close();return failed==0?0:1;
+        }
         public int CheckUi(string report) {
             validationCheckpointPath=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(report)),"ui-checkpoint-"+Guid.NewGuid().ToString("N"),"battle.obship");
             previewMode=true;sound.Enabled=false;clip.SetSound(false);battleMovie.SetSound(false);ending.SetSound(false);creditsPage.SetSound(false);startupPage.SetSound(false);if(archive!=null)archive.SetSound(false);
@@ -1057,7 +1073,7 @@ namespace FleetLab {
             PracticePairedArrivalFormChecks.Run(check,assets,this);
             PracticePairedClockFormChecks.Run(check,assets,this);
             PracticePairedCadenceFormChecks.Run(check,assets,this);
-            PracticePairedLevelsFormChecks.Run(check,assets,this);PracticePairedDifficultyFormChecks.Run(check,assets,this);
+            PracticeVisibleOwnerFormChecks.Run(check,assets,this);PracticePairedLevelsFormChecks.Run(check,assets,this);PracticePairedDifficultyFormChecks.Run(check,assets,this);
             PracticeNavigationClockFormChecks.Run(check,assets,this);
             PracticeNavigationPhaseFormChecks.Run(check,assets,this);
             check("Map spawn-zone tab exposes recovered sectors and supplied reservation counts",delegate {

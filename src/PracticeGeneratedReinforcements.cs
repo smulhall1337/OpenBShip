@@ -84,6 +84,13 @@ namespace FleetLab
             Array.Copy(fleetPool,next.fleets,fleetPool.Length);Array.Copy(records,next.runtime,records.Length);
             next.Clock=clock;next.InputRandomState=RandomState;next.RandomState=random;return next;
         }
+        // Explicit original1500 preparation result;existing intent API retains
+        // its unchanged-ship contract. Full copied pool boundaries are checked.
+        internal PracticeGeneratedReinforcements WithPreparedMemberResult(byte[] shipPool,byte[] fleetPool,byte[] records,uint random,uint clock)
+        {
+            if(shipPool==null||shipPool.Length!=402000)throw new InvalidDataException("Complete prepared member ship pool required.");
+            var next=WithIntentResult(fleetPool,records,random,clock);Array.Copy(shipPool,next.ships,shipPool.Length);return next;
+        }
         internal PracticeGeneratedReinforcements PreparePairedIntentFixture()
         {
             var next=PrepareInitializedIntentFixture(false);int at=17*492;

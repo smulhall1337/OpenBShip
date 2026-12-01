@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.162**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.163**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -56,6 +56,11 @@ Restart restores the starting fleets, rule preset, opponent setting and random s
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
 
+## Visible target and preparation study
+
+Open **Recovered maps → Visible targets (study)…**. Click **Place copied target**, then **Watch first AI visit** and **Watch second AI visit**. Compare raw difficulties 0–3 and seeds 731/0. Fleet 16 tracks the nearby target; both AI fleets share owner visibility. The member table shows which weapons prepare and their recovered deadlines. At frame 33 only raw difficulty 3 reaches ready state 2. **Finish + release** releases the copied heap without firing.
+
+This bounded 33-frame reconstruction matches **288 complete original state snapshots across eight controlled histories**. Target placement, sensor restoration, isolated actors and supplied 40 ms samples are explicit study inputs. The map is schematic; no shot launches here. This does not establish natural gameplay timing, general target selection, damage or a complete Practice battle. History selection is view-only; Load applies pending controls, Reset restores applied controls, and focus loss pauses playback. Export previews with `--render-visible-owner`; `--visible-owner-ui-check <report>` runs the four focused form checks against the packaged resources.
 ## Generated reinforcement study
 
 Open **Recovered maps → Generated reinforcements (study)…**. The original bank-five producer generates deadlines and payloads, then the recovered consumer chooses positions and constructs default fleets in independent copied pools. **At next deadline** demonstrates strict equality; **Just after deadline** creates all events due at that visit; **Repeat clock** verifies one-shot consumption. **Jump past remaining** keeps the original group/slot order, so its fleet order and RNG history can differ from **Finish by deadlines**.
