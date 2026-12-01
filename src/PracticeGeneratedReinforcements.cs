@@ -84,6 +84,15 @@ namespace FleetLab
             Array.Copy(fleetPool,next.fleets,fleetPool.Length);Array.Copy(records,next.runtime,records.Length);
             next.Clock=clock;next.InputRandomState=RandomState;next.RandomState=random;return next;
         }
+        internal PracticeGeneratedReinforcements PreparePairedIntentFixture()
+        {
+            var next=PrepareInitializedIntentFixture(false);int at=17*492;
+            Array.Copy(fleets,at,next.fleets,at,492);
+            foreach(int p in new[]{464,465,466,467,480,481,486})next.fleets[at+p]=0;
+            next.fleets[at+482]=255;I(next.fleets,at+472,0);
+            for(int n=0;n<5;n++)W(next.fleets,at+40+n*2,-1);
+            return next;
+        }
         internal PracticeGeneratedReinforcements WithNavigationTerrain(byte[] copiedTerrain)
         {
             if(copiedTerrain==null||copiedTerrain.Length!=246000)throw new InvalidDataException("Complete copied terrain required.");
@@ -189,4 +198,5 @@ namespace FleetLab
         static int I(byte[] b,int at){return PracticeReinforcementTables.I(b,at);}static int W(byte[] b,int at){return PracticeReinforcementTables.W(b,at);}static void I(byte[] b,int at,int value){PracticeReinforcementTables.I(b,at,value);}static void W(byte[] b,int at,int value){PracticeReinforcementTables.W(b,at,value);}
     }
 }
+
 
