@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.164**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.165**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -56,6 +56,13 @@ Restart restores the starting fleets, rule preset, opponent setting and random s
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
 
+## First consumer pass study
+
+Open **Recovered maps → First consumer pass (study)…**. The prepared copy starts with the previous study's frame-65 requests. Click **Consume one pass** to inspect queue shifts, range admission, ammunition and constructed projectile records. The default supplied timer 12345 and empty pool create two records: units 30/31 each consume one request and one round; out-of-range unit 33 clears its ten requests without using ammunition. **Inspect unit** changes only the displayed queue/grid. Green circles mark constructed projectiles' requested cells, not hits.
+
+Compare **One free slot (79)** and **Full (0 free)**, then **Load selected copy**. With one free slot, unit 30 receives it while unit 31 still consumes its request without stock loss. With a full pool both requests are consumed without creating objects or spending stock. A timer equal to the fixed consumer clock 14905 holds all rows; retained diagnostic timer values demonstrate separate clamping. Reset restores applied seed/timer/capacity while retaining pending edits. The before/after history is view-only; Enter loads once per press, Escape closes, and details scroll while Close stays visible.
+
+This isolated one-pass composition matches **30 complete original consumer states** across two seeds, five timer fixtures and three capacity fixtures. Unrelated primary rows' X slots are explicitly cleared in the copied queue; original assets and producer state are preserved. The supplied timers, fixed clock, initial last-target value, positive stock and inactive capacity reservations are diagnostic inputs. This does not run projectile flight, impact, damage, depletion callbacks or the complete original parent frame, and does not establish natural Practice pacing. Earlier studies keep their original limits. Export eleven previews with `--render-first-consumer`; `--first-consumer-ui-check <report>` checks the four new form groups against packaged resources.
 ## First coupled cell requests study
 
 Open **Recovered maps → First cell requests (study)…**. **Place copied target**, then watch the first AI visit, second AI visit, and request producer. Frame 1 prepares members; frame 33 makes them ready; frame 65 stores 30 grid slots across units 30/31/33 using weapons 18/17/15. Their state returns to 0 while the raw deadline and target fields remain. Choose **Inspect unit** to view its queued cells; grid rows are X and columns are Y. Gold counts represent queue slots. **Finish + release** preserves the history and requests for inspection.
