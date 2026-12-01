@@ -97,9 +97,9 @@ namespace FleetLab
         // Original1325R2/independent1326/fresh1328 retain task2 and its
         // initialized A7 opaque flag. Legacy callers keep task11 admission.
         internal static PracticeGoalRouteResult BuildForInitializedIntent(PracticeAiRouteGrid grid, byte[] fleets,
-            byte[] terrain, PracticeAiSharedBacking backing, int clock, bool navigationArrival)
+            byte[] terrain, PracticeAiSharedBacking backing, int clock, bool navigationArrival, int maximumPolls = 320)
         {
-            PracticeInitializedNavigationContext.Validate(grid,fleets,backing,clock);
+            PracticeInitializedNavigationContext.Validate(grid,fleets,backing,clock,maximumPolls);
             int goal=BitConverter.ToInt32(backing.CopyTaskRecord(16),200);
             if(goal!=2&&goal!=4)throw new NotSupportedException("Initialized route requires compared goals2/4.");
             return BuildCore(grid,fleets,terrain,backing,clock,32000,2,goal,navigationArrival,PracticeNavigationProfile.InitializedTask2);
@@ -188,4 +188,5 @@ namespace FleetLab
         { return new PracticeGoalRouteResult(new PracticeAiRouteGrid(previous.TaskSlot, grid), backing, outcome); }
     }
 }
+
 

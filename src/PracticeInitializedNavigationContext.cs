@@ -12,11 +12,11 @@ namespace FleetLab
     internal static class PracticeInitializedNavigationContext
     {
         internal static void Validate(PracticeAiRouteGrid grid, byte[] fleets,
-            PracticeAiSharedBacking backing, int clock)
+            PracticeAiSharedBacking backing, int clock, int maximumPolls = 320)
         {
             if (grid == null || backing == null) throw new ArgumentNullException("grid/backing");
             if (fleets == null || fleets.Length != 123000) throw new InvalidDataException("Complete fleet pool required.");
-            int at = 16 * 492;
+            if(maximumPolls!=320&&maximumPolls!=8192)throw new NotSupportedException("Only the compared320/8192-poll initialized spans are admitted."); int at = 16 * 492;
             var task = backing.CopyTaskRecord(16);
             int nav = BitConverter.ToInt32(task, 304);
             if (grid.TaskSlot != 16 || BitConverter.ToInt32(fleets, at) != 1 ||
@@ -26,8 +26,8 @@ namespace FleetLab
                 BitConverter.ToUInt32(task, 208) != grid.NormalizedTableReference ||
                 (nav != 0 && nav != 1) || BitConverter.ToInt16(fleets, at + 60) != 3 || fleets[at + 485] != 2 ||
                 (fleets[at + 482] != 254 && fleets[at + 482] != 255) ||
-                clock < 44386 || clock > 57146 || (clock - 44346) % 40 != 0)
-                throw new NotSupportedException("Initialized navigation requires the compared actor16/task2/owner1/speed3/intent2 and supplied 320-poll clock.");
+                clock < 44386 || clock > 44346+maximumPolls*40 || (clock - 44346) % 40 != 0)
+                throw new NotSupportedException("Initialized navigation requires the compared actor16/task2/owner1/speed3/intent2 and supplied compared clock span.");
         }
 
         internal static void Pin(byte[] bytes, int length, string expected)
@@ -39,3 +39,4 @@ namespace FleetLab
         }
     }
 }
+

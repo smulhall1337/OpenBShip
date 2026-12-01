@@ -22,14 +22,14 @@ namespace FleetLab
         readonly uint before, after, caller;
         readonly bool driver;
         readonly Point pose, destination, waypoint;
-        readonly int task, goal, navigation, collision, speed, heading, rawIntent;
+        readonly int task, goal, deadline, navigation, collision, speed, heading, rawIntent;
 
         public PracticeInitializedStartup Startup { get { return startup ?? intent.Startup; } }
         public PracticeGeneratedReinforcements World { get { return Startup.World; } }
         public PracticeIntentTerrainProfile TerrainProfile { get; private set; }
         public bool TerrainApplied { get; private set; }
         public bool HasWaypoint { get { return intent.RecordIndex == 6; } }
-        public int IntentVisits { get { return intent.RecordIndex; } }
+        public int MaximumMotionPolls { get { return owner.MaximumPolls; } } public int FirstDestinationPoll { get; private set; } public int NavigationClearedPoll { get; private set; } public int FirstEmptyQueuePoll { get; private set; } public int Deadline { get { return deadline; } } public int IntentVisits { get { return intent.RecordIndex; } }
         public int MotionPolls { get; private set; }
         public int RecordIndex { get { return IntentVisits + (TerrainApplied ? 1 : 0) + MotionPolls + (IsReleased ? 1 : 0); } }
         public bool IsReleased { get { return Startup.IsReleased; } }
@@ -56,8 +56,12 @@ namespace FleetLab
         public PracticeQueuedNavigationOutcome? NavigationOutcome { get; private set; }
         public PracticeMovementOutcome? MovementOutcome { get; private set; }
 
-        public static PracticeInitializedNavigation Create(PracticeReinforcementTables tables, string programs,
-            byte[] map, byte[] presets, uint seed, PracticeIntentTerrainProfile profile)
+        internal static PracticeInitializedNavigation CreateArrival(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,uint seed)
+        { return CreateCore(tables,programs,map,presets,seed,PracticeIntentTerrainProfile.SingleCopiedObstacle,8192); }
+        public static PracticeInitializedNavigation Create(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,uint seed,PracticeIntentTerrainProfile profile)
+        { return CreateCore(tables,programs,map,presets,seed,profile,320); }
+        static PracticeInitializedNavigation CreateCore(PracticeReinforcementTables tables, string programs,
+            byte[] map, byte[] presets, uint seed, PracticeIntentTerrainProfile profile, int maximumPolls)
         {
             if (profile != PracticeIntentTerrainProfile.Clear && profile != PracticeIntentTerrainProfile.SingleCopiedObstacle)
                 throw new NotSupportedException("Only the compared clear and single copied obstacle profiles are supported.");
@@ -65,7 +69,7 @@ namespace FleetLab
             PracticeInitializedNavigationContext.Pin(presets, 20137, "DB37974B1A6A343D4534EB769F5069B01457CA04DAB8AC8C7E15C103B4F588C5");
             var intent = PracticeInitializedIntent.Create(tables, programs, map, presets, seed, PracticeIntentAdmissionProfile.AdmittedOwner, 32, false);
             var cells = new byte[4096]; var rows = intent.Startup.CopyHeapRows(); Array.Copy(rows, 16 * 4096, cells, 0, 4096);
-            return new PracticeInitializedNavigation(intent, null, new PracticeInitializedNavigationOwner(programs), null, null,
+            return new PracticeInitializedNavigation(intent, null, new PracticeInitializedNavigationOwner(programs,maximumPolls), null, null,
                 new PracticeAiRouteGrid(16, cells), null, profile, false, 0, new[] { intent.FleetPosition });
         }
 
@@ -73,7 +77,7 @@ namespace FleetLab
             PracticeInitializedNavigationOwner owner, PracticeFleetBatchState batch, PracticeAiSharedBacking backing,
             PracticeAiRouteGrid grid, byte[] scratch, PracticeIntentTerrainProfile profile, bool applied, int polls, Point[] trail,
             uint before = 192, uint after = 192, uint caller = 0x13579bdf, bool driver = false,
-            PracticeQueuedNavigationOutcome? navOutcome = null, PracticeMovementOutcome? movementOutcome = null)
+            PracticeQueuedNavigationOutcome? navOutcome = null, PracticeMovementOutcome? movementOutcome = null, PracticeInitializedNavigation prior = null)
         {
             this.intent = intent; this.startup = startup; this.owner = owner; this.batch = batch; this.backing = backing;
             this.grid = grid; this.scratch = scratch; TerrainProfile = profile; TerrainApplied = applied; MotionPolls = polls;
@@ -83,7 +87,17 @@ namespace FleetLab
             pose = new Point(BitConverter.ToInt16(f, at + 12), BitConverter.ToInt16(f, at + 14));
             waypoint = new Point(BitConverter.ToInt16(f, at + 40), BitConverter.ToInt16(f, at + 50));
             destination = new Point(BitConverter.ToInt32(r, p + 8), BitConverter.ToInt32(r, p + 12));
-            task = BitConverter.ToInt32(r, p); goal = BitConverter.ToInt32(r, p + 200); navigation = BitConverter.ToInt32(r, p + 304);
+            deadline=BitConverter.ToInt32(r,p+4); task = BitConverter.ToInt32(r, p); goal = BitConverter.ToInt32(r, p + 200); navigation = BitConverter.ToInt32(r, p + 304);
+                        if(prior!=null)
+            {
+                FirstDestinationPoll=prior.FirstDestinationPoll;NavigationClearedPoll=prior.NavigationClearedPoll;FirstEmptyQueuePoll=prior.FirstEmptyQueuePoll;
+                if(polls>prior.MotionPolls&&pose==destination&&task==2)
+                {
+                    if(FirstDestinationPoll==0)FirstDestinationPoll=polls;
+                    if(NavigationClearedPoll==0&&prior.NavigationFlag==1&&navigation==0)NavigationClearedPoll=polls;
+                    if(FirstEmptyQueuePoll==0&&waypoint.X==-1)FirstEmptyQueuePoll=polls;
+                }
+            }
             collision = f[at + 482]; speed = BitConverter.ToInt16(f, at + 60); heading = BitConverter.ToInt16(f, at + 62); rawIntent = f[at + 485];
         }
 
@@ -112,9 +126,9 @@ namespace FleetLab
                 return new PracticeInitializedNavigation(intent, Startup.AdoptNavigationWorld(prepared, grid, 11, false), owner,
                     null, null, grid, null, TerrainProfile, true, 0, trail);
             }
-            if (MotionPolls == MaximumPolls)
+            if (MotionPolls == MaximumMotionPolls)
                 return new PracticeInitializedNavigation(intent, Startup.AdoptNavigationWorld(World.PrepareDriverFrame(World.Clock), grid, 6, true),
-                    owner, batch, backing, grid, scratch, TerrainProfile, true, MotionPolls, trail, PhaseCounter, PhaseCounter);
+                    owner, batch, backing, grid, scratch, TerrainProfile, true, MotionPolls, trail, PhaseCounter, PhaseCounter, prior:this);
             var shared = backing;
             if (shared == null)
             {
@@ -133,7 +147,7 @@ namespace FleetLab
             PracticeMovementOutcome? outcome = null; foreach (var update in advance.FleetUpdates) if (update.Slot == 16) outcome = update.Update.Outcome;
             return new PracticeInitializedNavigation(intent, Startup.AdoptNavigationWorld(world, visit.Grid, 10, false), owner,
                 advance.State, shared, visit.Grid, visit.CopyCandidateScratch(), TerrainProfile, true, poll, path,
-                PhaseCounter, phase, (phase & 31) == 0 ? 1u : 0u, true, visit.NavigationOutcome, outcome);
+                PhaseCounter, phase, (phase & 31) == 0 ? 1u : 0u, true, visit.NavigationOutcome, outcome, this);
         }
         public byte[] CopyOrders() { return intent.CopyOrders(); }
         public byte[] CopyCandidateScratch() { return scratch == null ? intent.CopyCandidateScratch() : (byte[])scratch.Clone(); }
@@ -145,12 +159,14 @@ namespace FleetLab
         public Point[] CopyTrail() { return (Point[])trail.Clone(); }
         public PracticeAiRouteGrid CopyGrid() { return new PracticeAiRouteGrid(16, grid.CopyCells()); }
 
-        internal void WriteOriginalPacket(BinaryWriter w)
+        internal void WriteOriginalPacket(BinaryWriter w) { WriteOriginalPacket(w,RecordIndex); }
+        // Long capture ordinals count samples, not simulation visits.
+        internal void WriteOriginalPacket(BinaryWriter w,int captureIndex)
         {
-            if (startup == null) intent.WriteOriginalPacket(w);
+            if(captureIndex<0||MaximumMotionPolls==320&&captureIndex!=RecordIndex||MaximumMotionPolls==8192&&captureIndex>=700)throw new ArgumentOutOfRangeException("captureIndex"); if(startup==null&&captureIndex!=intent.RecordIndex)throw new InvalidDataException("Prefix capture ordinal"); if (startup == null) intent.WriteOriginalPacket(w);
             else
             {
-                w.Write(RecordIndex); w.Write(IsReleased ? 6 : MotionPolls == 0 ? 11 : 10); Startup.WriteOriginalPacket(w);
+                w.Write(captureIndex); w.Write(IsReleased ? 6 : MotionPolls == 0 ? 11 : 10); Startup.WriteOriginalPacket(w);
                 w.Write(PhaseBefore); w.Write(PhaseCounter); w.Write(0); w.Write(DriverCalled ? 1u : 0u); w.Write(CallerScratch);
                 w.Write(0u); w.Write(0u); w.Write(CopyOrders()); w.Write(CopyCandidateScratch()); w.Write(CopySharedTail());
                 w.Write(SelectedWaypoint); w.Write(1); w.Write(2); w.Write(0);
@@ -160,4 +176,6 @@ namespace FleetLab
         }
     }
 }
+
+
 

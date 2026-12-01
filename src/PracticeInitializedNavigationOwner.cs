@@ -7,9 +7,9 @@ namespace FleetLab
     {
         readonly PracticeIntentPreparationRules rules;
         readonly PracticeOwnerVisibilityRules visibility;
-        internal PracticeInitializedNavigationOwner(string programs)
+        internal int MaximumPolls { get; private set; } internal PracticeInitializedNavigationOwner(string programs, int maximumPolls = 320)
         {
-            rules = new PracticeIntentPreparationRules(programs);
+            if(maximumPolls!=320&&maximumPolls!=8192)throw new NotSupportedException("Only compared initialized spans320/8192 are supported."); MaximumPolls=maximumPolls; rules = new PracticeIntentPreparationRules(programs);
             visibility = PracticeOwnerVisibilityRules.Load(programs);
         }
         static int I(byte[] b, int p) { return BitConverter.ToInt32(b, p); }
@@ -34,9 +34,9 @@ namespace FleetLab
         {
             if (ships == null || ships.Length != 402000 || terrain == null || terrain.Length != 246000 || scratch == null || scratch.Length != 1184)
                 throw new InvalidDataException("Complete copied ships, terrain and candidate scratch required.");
-            if (phase < 193 || phase > 512 || clock != 44346 + (phase - 192) * 40)
-                throw new NotSupportedException("Only the compared initialized 320-poll phase/clock sequence is admitted.");
-            PracticeInitializedNavigationContext.Validate(grid, fleets, backing, clock);
+            if (phase < 193 || phase > 192+MaximumPolls || clock != 44346 + (phase - 192) * 40)
+                throw new NotSupportedException("Only the compared initialized phase/clock sequence is admitted.");
+            PracticeInitializedNavigationContext.Validate(grid, fleets, backing, clock, MaximumPolls);
             for (int slot = 0; slot < 250; slot++)
             {
                 int at = slot * 492; var task = backing.CopyTaskRecord(slot);
@@ -63,7 +63,7 @@ namespace FleetLab
             }
             else
             {
-                var nav = PracticeQueuedNavigation.EvaluateForInitializedIntent(grid, fleets, terrain, backing, clock);
+                var nav = PracticeQueuedNavigation.EvaluateForInitializedIntent(grid, fleets, terrain, backing, clock, MaximumPolls);
                 fleets = nav.CopyFleetPool(); backing = nav.Backing; grid = nav.Grid; outcome = nav.Outcome;
             }
             var candidate = (byte[])scratch.Clone();
@@ -74,10 +74,10 @@ namespace FleetLab
             bool nonempty = W(fleets, actor + 40) != -1;
             if (nonempty && I(record, 304) == 0 && I(fleets, actor + 476) != 2)
             {
-                if (W(fleets, actor + 42) != -1) throw new NotSupportedException("Direct cached selector requires the compared single point.");
+                int count=0;while(count<5&&W(fleets,actor+40+count*2)!=-1)count++;if(count==0)throw new InvalidDataException("Nonempty source queue required."); // 41C6E9..41C708 rewrites LAST occupied point.
                 BitConverter.GetBytes(2).CopyTo(record, 200);
-                BitConverter.GetBytes((short)I(record, 8)).CopyTo(fleets, actor + 40);
-                BitConverter.GetBytes((short)I(record, 12)).CopyTo(fleets, actor + 50);
+                BitConverter.GetBytes((short)I(record, 8)).CopyTo(fleets, actor + 40 + (count-1)*2);
+                BitConverter.GetBytes((short)I(record, 12)).CopyTo(fleets, actor + 50 + (count-1)*2);
             }
             var scan = PracticeFleetCandidates.Evaluate(ships, fleets, record, rules.Metadata, rules.Ranges, 16, 1, 1);
             if (!scan.EquipmentFound || scan.Candidates.Count != 0 || scan.RouteUiRequests != 0)
@@ -90,7 +90,7 @@ namespace FleetLab
                 int goal = I(record, 200);
                 if (goal == 2 && I(record, 304) == 1)
                 {
-                    var route = PracticeGoalRoute.BuildForInitializedIntent(grid, fleets, terrain, backing, clock, false);
+                    var route = PracticeGoalRoute.BuildForInitializedIntent(grid, fleets, terrain, backing, clock, false, MaximumPolls);
                     backing = route.Backing; grid = route.Grid;
                 }
                 else if (goal == 2)
@@ -114,3 +114,4 @@ namespace FleetLab
         }
     }
 }
+

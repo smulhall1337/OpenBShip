@@ -89,15 +89,15 @@ namespace FleetLab
             return EvaluateCore(grid,fleets,secondaryFleets,backing,sourceClock,delayWeight,ownerPolicy,true,goal,true);
         }
         internal static PracticeGoalWaypointResult EvaluateForInitializedIntent(PracticeAiRouteGrid grid, byte[] fleets,
-            byte[] terrain, PracticeAiSharedBacking backing, int clock, bool collision)
+            byte[] terrain, PracticeAiSharedBacking backing, int clock, bool collision, int maximumPolls = 320)
         {
-            PracticeInitializedNavigationContext.Validate(grid,fleets,backing,clock);
+            PracticeInitializedNavigationContext.Validate(grid,fleets,backing,clock,maximumPolls);
             int goal=BitConverter.ToInt32(backing.CopyTaskRecord(16),200);
             if(goal!=2&&goal!=4)throw new NotSupportedException("Initialized waypoint requires compared goals2/4.");
-            return EvaluateCore(grid,fleets,terrain,backing,clock,32000,2,true,goal,collision,PracticeNavigationProfile.InitializedTask2);
+            return EvaluateCore(grid,fleets,terrain,backing,clock,32000,2,true,goal,collision,PracticeNavigationProfile.InitializedTask2,maximumPolls);
         }
         static PracticeGoalWaypointResult EvaluateCore(PracticeAiRouteGrid grid, byte[] fleets,
-            byte[] secondaryFleets, PracticeAiSharedBacking backing, int sourceClock, int delayWeight, int ownerPolicy, bool navigationArrival, int expectedGoal = 4, bool collisionReplan = false, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11)
+            byte[] secondaryFleets, PracticeAiSharedBacking backing, int sourceClock, int delayWeight, int ownerPolicy, bool navigationArrival, int expectedGoal = 4, bool collisionReplan = false, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11, int maximumPolls = 320)
         {
             if (grid == null || backing == null) throw new ArgumentNullException("grid");
             if (fleets == null || fleets.Length != 123000 || secondaryFleets == null || secondaryFleets.Length != 246000)
@@ -130,7 +130,7 @@ namespace FleetLab
                 Word(after, at + 40, cachedX); Word(after, at + 50, cachedY);
                 return new PracticeGoalWaypointResult(after, backing, grid, PracticeGoalWaypointOutcome.CachedWaypoint, null, null);
             }
-            var route = profile==PracticeNavigationProfile.InitializedTask2 ? PracticeGoalRoute.BuildForInitializedIntent(grid,fleets,secondaryFleets,backing,sourceClock,navigationArrival) : expectedGoal == 2
+            var route = profile==PracticeNavigationProfile.InitializedTask2 ? PracticeGoalRoute.BuildForInitializedIntent(grid,fleets,secondaryFleets,backing,sourceClock,navigationArrival,maximumPolls) : expectedGoal == 2
                 ? PracticeGoalRoute.BuildForQueuedNavigation(grid, fleets, secondaryFleets, backing, sourceClock, delayWeight, ownerPolicy)
                 : PracticeGoalRoute.BuildForWaypoint(grid, fleets, secondaryFleets, backing, sourceClock, delayWeight, ownerPolicy, navigationArrival);
             task = route.Backing.CopyTaskRecord(slot);
@@ -143,4 +143,5 @@ namespace FleetLab
         }
     }
 }
+
 
