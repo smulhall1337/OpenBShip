@@ -37,9 +37,9 @@ namespace FleetLab
             for(int f=23;f<29;f++){int at=f*492,kind=BitConverter.ToInt32(fleets,at);if(kind<6||kind>8||BitConverter.ToInt16(fleets,at+6)!=owner)continue;for(int m=0;m<6;m++)if(BitConverter.ToUInt32(fleets,at+16+m*4)!=0)UiRefreshRequests++;}
             ai=PracticeAiInitialization.Apply(World.CopyRuntimePool(),difficulty,new[]{32000,10000,40000},fill);World=World.WithInitializedRuntime(ai.CopyRuntime());Frame=2;Stage=2;nextVisit=0;
         }
-        PracticeInitializedStartup(PracticeInitializedStartup source,PracticeGeneratedReinforcements world,int stage,int next,bool released,byte[] copiedParticipants=null)
+        PracticeInitializedStartup(PracticeInitializedStartup source,PracticeGeneratedReinforcements world,int stage,int next,bool released,byte[] copiedParticipants=null,PracticeAiInitializationResult copiedAi=null)
         {
-            tables=source.tables;programs=source.programs;map=source.map;presetFile=source.presetFile;participants=copiedParticipants==null?source.participants:(byte[])copiedParticipants.Clone();presets=source.presets;ai=source.ai;StartupSeed=source.StartupSeed;LocalOwner=source.LocalOwner;Difficulty=source.Difficulty;DiagnosticFill=source.DiagnosticFill;CatchUp=source.CatchUp;CorpusProfile=source.CorpusProfile;SelectedFleet=source.SelectedFleet;SelectedUnit=source.SelectedUnit;World=world;Frame=source.Frame+1;Stage=stage;nextVisit=next;IsReleased=released;
+            tables=source.tables;programs=source.programs;map=source.map;presetFile=source.presetFile;participants=copiedParticipants==null?source.participants:(byte[])copiedParticipants.Clone();presets=source.presets;ai=copiedAi??source.ai;StartupSeed=source.StartupSeed;LocalOwner=source.LocalOwner;Difficulty=source.Difficulty;DiagnosticFill=source.DiagnosticFill;CatchUp=source.CatchUp;CorpusProfile=source.CorpusProfile;SelectedFleet=source.SelectedFleet;SelectedUnit=source.SelectedUnit;World=world;Frame=source.Frame+1;Stage=stage;nextVisit=next;IsReleased=released;
             foreach(var created in world.LastCreated)if(created.Group==LocalOwner)UiRefreshRequests+=created.Units.Count;
         }
         void Select(byte[] ships,byte[] fleets,int owner)
@@ -54,6 +54,11 @@ namespace FleetLab
         {
             if(copiedParticipants==null||copiedParticipants.Length!=176)throw new InvalidDataException("Four complete participant records required.");
             return new PracticeInitializedStartup(this,world,stage,0,released,copiedParticipants);
+        }
+        internal PracticeInitializedStartup AdoptNavigationWorld(PracticeGeneratedReinforcements world,PracticeAiRouteGrid grid,int stage,bool released)
+        {
+            if(world==null||grid==null||grid.TaskSlot!=16||BitConverter.ToUInt32(world.CopyRuntimePool(),16*312+208)!=grid.NormalizedTableReference)throw new InvalidDataException("Initialized route heap identity must match actor16's runtime table.");
+            return new PracticeInitializedStartup(this,world,stage,0,released,participants,ai.WithComparedRouteGrid(grid));
         }
         public PracticeInitializedStartup Step()
         {
@@ -70,4 +75,5 @@ namespace FleetLab
         }
     }
 }
+
 

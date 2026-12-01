@@ -9,6 +9,14 @@ namespace FleetLab
         public int DiagnosticArenaBytes{get{return 1608000;}}
         internal PracticeAiInitializationResult(byte[] r,byte[] t,byte[] p,int[] w){records=r;tables=t;rows=p;weights=w;}
         public byte[] CopyRuntime(){return(byte[])records.Clone();}public byte[] CopyTables(){return(byte[])tables.Clone();}public byte[] CopyRows(){return(byte[])rows.Clone();}public int[] CopyWeights(){return(int[])weights.Clone();}
+        internal PracticeAiInitializationResult WithComparedRouteGrid(PracticeAiRouteGrid grid)
+        {
+            if(grid==null||grid.TaskSlot!=16)throw new InvalidDataException("Only actor16 route rows were compared in the initialized composition.");
+            byte[] cells=grid.CopyCells();int start=16*4096;bool changed=false;
+            for(int n=0;n<4096;n++)if(rows[start+n]!=cells[n]){changed=true;break;}
+            if(!changed)return this;var copy=(byte[])rows.Clone();cells.CopyTo(copy,start);
+            return new PracticeAiInitializationResult(records,tables,copy,weights);
+        }
         internal void WriteHeap(BinaryWriter w){w.Write(tables.Length);w.Write(tables);w.Write(rows.Length);w.Write(rows);}
     }
     // RIP B9A8...6A569:whole41B5C0. Original51 lifecycle contexts and the
@@ -34,3 +42,4 @@ namespace FleetLab
         static void Put(byte[] b,int p,int value){BitConverter.GetBytes(value).CopyTo(b,p);}
     }
 }
+

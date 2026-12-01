@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.153**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.154**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -803,3 +803,15 @@ Playback is an accelerated inspection aid; it uses the supplied 40 ms source clo
 For seed 731, first arrival is poll 6,586 at 250,0; the following wait has deadline 340,026 ms. Equality at poll 7,392 holds goal 3, and poll 7,424 emits the cached point. Seed 0 arrives at poll 4,539 at 530,490, holds its deadline at poll 5,344 and emits at 5,376. Arrival clears the selected fleet 14's runtime fields while fleet 16 is the arriving actor; inspect runtime fleet 14 to see the retained-state difference.
 
 Evidence covers **16,384 scalar visits and 1,219 sampled complete original states across two long histories**. Full samples include the first 128 polls, each 32-poll boundary, position/route/goal/deadline changes, the intent prefix and cleanup. Sampling record ordinals are diagnostics, not natural game frames. The cached destination remains fixed after arrival in this controlled profile. This does not establish a full patrol system, natural pacing, new-target selection, collision/replanning, combat or complete Practice missions. Export nine previews with `--render-long-intent` and a fresh directory.
+
+## Initialized collision and route study
+
+From **Waypoint movement (separate copy)…**, open **Collision / route study (separate copy)…**. The default uses startup seed **731** and **One synthetic kind-1 obstacle**. **Prepare waypoint + terrain** runs the unchanged intent prefix and inserts that single obstacle into copied runtime terrain. Source files remain intact.
+
+Use **Next change** to stop at the blocked first move: poll **3**, fleet **230,420**, collision **FE**, navigation **0**. One normal poll then builds the route grid and queues the rounded current position; the next poll emits **240,420** as the first detour point. The actor retains source task **2**, owner **1** and the actual selected fleet **14** / unit **20**. It is not converted into the older task-11 study fixture.
+
+**Finish + release** reaches the 320-poll diagnostic cap. Seed 731 ends at **250,410**, with first waypoint **250,400** and navigation **1**. Its clear baseline ends at **230,398**, goal **2**, navigation **0**. Seed 0's obstacle copy ends at **260,210**, waypoint **270,220**; its clear baseline ends at **262,222**. These bounded runs do not reach the final destination.
+
+The chart displays the original actor's 64 × 64 X-major cost bytes and a local view. Gold identifies the fleet cell and recorded trail, cyan the first waypoint cell, and a red cross the copied obstacle. **FF** is blocked, **FE** unvisited, and **CD** is the untouched initialized byte before route construction. Colors and outlines are modern inspection aids. The last 192 history states remain available; choosing a historical row does not change the applied world. Seed and terrain edits apply with **Load selected copy**; **Reset applied copy** retains the applied choices. Close remains visible when the contents scroll. Stepping is manual; no background playback runs.
+
+Evidence covers **1,316 complete original state packets and 1,280 sixteen-field scalar visits across four histories**, independently replayed from a source-only archive. The composition preserves every initialized heap row except actor 16's changed grid, all normalized table identities, the shared task/movement backing and cleanup lifecycle. Existing task-11 entry points retain their admission checks. The clock, geometry and allocator are supplied comparison inputs; other obstacles, active fleets, natural pacing, new target planning, combat and complete Practice missions remain unproved. Export ten form previews with `--render-initialized-navigation` and a fresh directory.

@@ -47,9 +47,15 @@ namespace FleetLab
             int sourceClock, int delayWeight, int ownerPolicy)
         { return EvaluateCore(grid,fleets,terrain,backing,selectedFleet,selectedPoint,sourceClock,delayWeight,ownerPolicy,true); }
 
+        internal static PracticeQueuedNavigationResult EvaluateForInitializedIntent(PracticeAiRouteGrid grid, byte[] fleets,
+            byte[] terrain, PracticeAiSharedBacking backing, int clock)
+        {
+            PracticeInitializedNavigationContext.Validate(grid,fleets,backing,clock);
+            return EvaluateCore(grid,fleets,terrain,backing,14,-1,clock,32000,2,true,PracticeNavigationProfile.InitializedTask2);
+        }
         static PracticeQueuedNavigationResult EvaluateCore(PracticeAiRouteGrid grid, byte[] fleets,
             byte[] secondary, PracticeAiSharedBacking backing, int selectedFleet, int selectedPoint,
-            int sourceClock, int delayWeight, int ownerPolicy, bool movementCollision)
+            int sourceClock, int delayWeight, int ownerPolicy, bool movementCollision, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11)
         {
             if(grid==null||backing==null) throw new ArgumentNullException("grid");
             if(grid.TaskSlot!=16) throw new NotSupportedException("The queued-navigation comparison uses actor16.");
@@ -57,7 +63,7 @@ namespace FleetLab
                 throw new InvalidDataException("Queued navigation requires complete primary and secondary fleet pools.");
             if((ownerPolicy!=0&&ownerPolicy!=2)||delayWeight!=32000)
                 throw new NotSupportedException("The start histories use owner policy0/2 and delay weight32000.");
-            if(selectedFleet!=16&&selectedFleet!=249)
+            if(profile==PracticeNavigationProfile.InitializedTask2 ? selectedFleet!=14||selectedPoint!=-1 : selectedFleet!=16&&selectedFleet!=249)
                 throw new NotSupportedException("The compared selected fleet is actor16 or dormant249.");
             if(BitConverter.ToInt16(fleets,selectedFleet*492+4)!=selectedFleet)
                 throw new InvalidDataException("Selected fleet identity does not agree with its slot.");
@@ -73,14 +79,14 @@ namespace FleetLab
             int actor=16*492,kind=BitConverter.ToInt32(fleets,actor); var task=backing.CopyTaskRecord(16);
             int goal=BitConverter.ToInt32(task,200),nav=BitConverter.ToInt32(task,304);
             if((kind!=1&&kind!=9)||BitConverter.ToInt16(fleets,actor+4)!=16||BitConverter.ToInt16(fleets,actor+6)!=1||
-                BitConverter.ToInt32(task,0)!=11||BitConverter.ToUInt32(task,208)!=grid.NormalizedTableReference)
+                BitConverter.ToInt32(task,0)!=(profile==PracticeNavigationProfile.InitializedTask2?2:11)||BitConverter.ToUInt32(task,208)!=grid.NormalizedTableReference)
                 throw new NotSupportedException("Queued navigation requires the compared owner1 task11 kind1/9 identity.");
             int x=BitConverter.ToInt16(fleets,actor+12),y=BitConverter.ToInt16(fleets,actor+14);
             if(x<0||x>630||y<0||y>630) throw new NotSupportedException("Compared world coordinates lie in0..630.");
             var after=(byte[])fleets.Clone();
             if(nav==0)
             {
-                if(goal!=2||fleets[actor+482]!=254||BitConverter.ToInt16(fleets,actor+40)==-1||
+                if((goal!=2&&!(profile==PracticeNavigationProfile.InitializedTask2&&goal==4))||fleets[actor+482]!=254||BitConverter.ToInt16(fleets,actor+40)==-1||
                     (selectedFleet==249&&selectedPoint!=4)||(selectedFleet==16&&selectedPoint!=4&&selectedPoint!=-1))
                     throw new NotSupportedException("The initial start requires queued goal2/collisionFE and a compared selection context.");
                 Put(task,304,1);
@@ -91,7 +97,7 @@ namespace FleetLab
                 }
                 int nextSelection=selectedFleet==16&&selectedPoint!=-1?unchecked((short)(selectedPoint+1)):selectedPoint;
                 Put(task,296,BitConverter.ToInt16(after,actor+40)); Put(task,300,BitConverter.ToInt16(after,actor+50));
-                var route=PracticeGoalRoute.BuildForQueuedNavigation(grid,after,secondary,backing.WithTaskRecord(16,task),sourceClock,delayWeight,ownerPolicy);
+                var route=profile==PracticeNavigationProfile.InitializedTask2 ? PracticeGoalRoute.BuildForInitializedIntent(grid,after,secondary,backing.WithTaskRecord(16,task),sourceClock,true) : PracticeGoalRoute.BuildForQueuedNavigation(grid,after,secondary,backing.WithTaskRecord(16,task),sourceClock,delayWeight,ownerPolicy);
                 Word(after,actor+40,x/10*10); Word(after,actor+50,y/10*10); after[actor+482]=255;
                 return new PracticeQueuedNavigationResult(after,route.Backing,route.Grid,selectedFleet,nextSelection,
                     PracticeQueuedNavigationOutcome.Started,route,null);
@@ -111,11 +117,11 @@ namespace FleetLab
             {
                 int firstX=BitConverter.ToInt16(after,actor+40),firstY=BitConverter.ToInt16(after,actor+50);
                 bool currentOrEmpty=firstX==-1||(firstX==x&&firstY==y);
-                if(selectedFleet!=249||selectedPoint!=4||kind!=1||(currentOrEmpty&&(goal!=4||after[actor+482]!=254))||
+                if((profile==PracticeNavigationProfile.InitializedTask2 ? selectedFleet!=14||selectedPoint!=-1 : selectedFleet!=249||selectedPoint!=4)||kind!=1||(currentOrEmpty&&(goal!=4||after[actor+482]!=254))||
                     (after[actor+482]==30&&BitConverter.ToInt32(after,30*492)!=11))
                     throw new NotSupportedException("Collision replan requires a compared kind1 waypoint/collision and selected-other context.");
-                var route=PracticeGoalRoute.BuildForQueuedNavigation(grid,after,secondary,backing,sourceClock,delayWeight,ownerPolicy);
-                var waypoint=PracticeGoalWaypoint.EvaluateAfterCollision(route.Grid,after,secondary,route.Backing,sourceClock,delayWeight,ownerPolicy);
+                var route=profile==PracticeNavigationProfile.InitializedTask2 ? PracticeGoalRoute.BuildForInitializedIntent(grid,after,secondary,backing,sourceClock,true) : PracticeGoalRoute.BuildForQueuedNavigation(grid,after,secondary,backing,sourceClock,delayWeight,ownerPolicy);
+                var waypoint=profile==PracticeNavigationProfile.InitializedTask2 ? PracticeGoalWaypoint.EvaluateForInitializedIntent(route.Grid,after,secondary,route.Backing,sourceClock,true) : PracticeGoalWaypoint.EvaluateAfterCollision(route.Grid,after,secondary,route.Backing,sourceClock,delayWeight,ownerPolicy);
                 after=waypoint.CopyFleetPool();after[actor+482]=255;var nextBacking=waypoint.Backing;var nextGrid=waypoint.Grid;PracticeGoalWaypointResult second=null;
                 if(BitConverter.ToInt16(after,actor+40)==x&&BitConverter.ToInt16(after,actor+50)==y)
                 {
@@ -123,7 +129,7 @@ namespace FleetLab
                         throw new NotSupportedException("The counted repeated callback requires the compared goal4/current-or-empty terrainFE input.");
                     // Original900 counts this ONE extra call,including contexts
                     // where a future deadline makes its output idempotent.
-                    second=PracticeGoalWaypoint.EvaluateAfterCollision(nextGrid,after,secondary,nextBacking,sourceClock,delayWeight,ownerPolicy);
+                    second=profile==PracticeNavigationProfile.InitializedTask2 ? PracticeGoalWaypoint.EvaluateForInitializedIntent(nextGrid,after,secondary,nextBacking,sourceClock,true) : PracticeGoalWaypoint.EvaluateAfterCollision(nextGrid,after,secondary,nextBacking,sourceClock,delayWeight,ownerPolicy);
                     after=second.CopyFleetPool();nextBacking=second.Backing;nextGrid=second.Grid;
                 }
                 return new PracticeQueuedNavigationResult(after,nextBacking,nextGrid,selectedFleet,selectedPoint,
@@ -131,7 +137,7 @@ namespace FleetLab
             }
             if(BitConverter.ToInt16(after,actor+40)==x&&BitConverter.ToInt16(after,actor+50)==y)
             {
-                var next=PracticeGoalWaypoint.EvaluateAfterQueuedNavigation(grid,after,secondary,backing,sourceClock,delayWeight,ownerPolicy);
+                var next=profile==PracticeNavigationProfile.InitializedTask2 ? PracticeGoalWaypoint.EvaluateForInitializedIntent(grid,after,secondary,backing,sourceClock,false) : PracticeGoalWaypoint.EvaluateAfterQueuedNavigation(grid,after,secondary,backing,sourceClock,delayWeight,ownerPolicy);
                 return new PracticeQueuedNavigationResult(next.CopyFleetPool(),next.Backing,next.Grid,selectedFleet,selectedPoint,
                     PracticeQueuedNavigationOutcome.ReachedWaypoint,null,next);
             }
@@ -140,3 +146,4 @@ namespace FleetLab
         }
     }
 }
+

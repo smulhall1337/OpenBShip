@@ -88,8 +88,16 @@ namespace FleetLab
             if(goal!=2&&goal!=4)throw new NotSupportedException("Collision navigation requires the compared goals2/4.");
             return EvaluateCore(grid,fleets,secondaryFleets,backing,sourceClock,delayWeight,ownerPolicy,true,goal,true);
         }
+        internal static PracticeGoalWaypointResult EvaluateForInitializedIntent(PracticeAiRouteGrid grid, byte[] fleets,
+            byte[] terrain, PracticeAiSharedBacking backing, int clock, bool collision)
+        {
+            PracticeInitializedNavigationContext.Validate(grid,fleets,backing,clock);
+            int goal=BitConverter.ToInt32(backing.CopyTaskRecord(16),200);
+            if(goal!=2&&goal!=4)throw new NotSupportedException("Initialized waypoint requires compared goals2/4.");
+            return EvaluateCore(grid,fleets,terrain,backing,clock,32000,2,true,goal,collision,PracticeNavigationProfile.InitializedTask2);
+        }
         static PracticeGoalWaypointResult EvaluateCore(PracticeAiRouteGrid grid, byte[] fleets,
-            byte[] secondaryFleets, PracticeAiSharedBacking backing, int sourceClock, int delayWeight, int ownerPolicy, bool navigationArrival, int expectedGoal = 4, bool collisionReplan = false)
+            byte[] secondaryFleets, PracticeAiSharedBacking backing, int sourceClock, int delayWeight, int ownerPolicy, bool navigationArrival, int expectedGoal = 4, bool collisionReplan = false, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11)
         {
             if (grid == null || backing == null) throw new ArgumentNullException("grid");
             if (fleets == null || fleets.Length != 123000 || secondaryFleets == null || secondaryFleets.Length != 246000)
@@ -99,7 +107,7 @@ namespace FleetLab
                 throw new InvalidDataException("Waypoint callback task and fleet identities must agree.");
             int kind = BitConverter.ToInt32(fleets, at);
             if ((kind != 1 && kind != 9 && kind != 3 && kind != 4 && kind != 5) ||
-                BitConverter.ToInt16(fleets, at + 6) != 1 || BitConverter.ToInt32(task, 0) != 11 ||
+                BitConverter.ToInt16(fleets, at + 6) != 1 || BitConverter.ToInt32(task, 0) != (profile==PracticeNavigationProfile.InitializedTask2?2:11) ||
                 BitConverter.ToInt32(task, 200) != expectedGoal || (!navigationArrival && BitConverter.ToInt16(fleets, at + 40) != -1))
                 throw new NotSupportedException("Waypoint callback admits compared owner1 task11/goal4 and fleet kinds1/3/4/5/9 with no first waypoint.");
             if (navigationArrival && !collisionReplan && BitConverter.ToInt16(fleets, at + 40) != -1 &&
@@ -122,7 +130,7 @@ namespace FleetLab
                 Word(after, at + 40, cachedX); Word(after, at + 50, cachedY);
                 return new PracticeGoalWaypointResult(after, backing, grid, PracticeGoalWaypointOutcome.CachedWaypoint, null, null);
             }
-            var route = expectedGoal == 2
+            var route = profile==PracticeNavigationProfile.InitializedTask2 ? PracticeGoalRoute.BuildForInitializedIntent(grid,fleets,secondaryFleets,backing,sourceClock,navigationArrival) : expectedGoal == 2
                 ? PracticeGoalRoute.BuildForQueuedNavigation(grid, fleets, secondaryFleets, backing, sourceClock, delayWeight, ownerPolicy)
                 : PracticeGoalRoute.BuildForWaypoint(grid, fleets, secondaryFleets, backing, sourceClock, delayWeight, ownerPolicy, navigationArrival);
             task = route.Backing.CopyTaskRecord(slot);
@@ -135,3 +143,4 @@ namespace FleetLab
         }
     }
 }
+

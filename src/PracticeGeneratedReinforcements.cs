@@ -84,6 +84,12 @@ namespace FleetLab
             Array.Copy(fleetPool,next.fleets,fleetPool.Length);Array.Copy(records,next.runtime,records.Length);
             next.Clock=clock;next.InputRandomState=RandomState;next.RandomState=random;return next;
         }
+        internal PracticeGeneratedReinforcements WithNavigationTerrain(byte[] copiedTerrain)
+        {
+            if(copiedTerrain==null||copiedTerrain.Length!=246000)throw new InvalidDataException("Complete copied terrain required.");
+            var next=new PracticeGeneratedReinforcements(this,new List<PracticeReinforcementCreation>(created),true);
+            Array.Copy(copiedTerrain,next.terrain,copiedTerrain.Length);next.InputRandomState=InputRandomState;next.RefreshRequests=RefreshRequests;return next;
+        }
         internal byte[] CopyDriverDeadlines(){var bytes=new byte[64];for(int n=0;n<16;n++)BitConverter.GetBytes(deadlines[n]).CopyTo(bytes,n*4);return bytes;}
         internal PracticeGeneratedReinforcements WithDriverDeadlines(byte[] bytes)
         {
@@ -183,3 +189,4 @@ namespace FleetLab
         static int I(byte[] b,int at){return PracticeReinforcementTables.I(b,at);}static int W(byte[] b,int at){return PracticeReinforcementTables.W(b,at);}static void I(byte[] b,int at,int value){PracticeReinforcementTables.I(b,at,value);}static void W(byte[] b,int at,int value){PracticeReinforcementTables.W(b,at,value);}
     }
 }
+
