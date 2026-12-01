@@ -27,8 +27,9 @@ namespace FleetLab
         internal bool IsPlaying {get{return playback!=Target.Stopped;}}
         [DllImport("user32.dll")]static extern short GetAsyncKeyState(int key);
 
-        internal PracticePairedClockStudy(string programs,bool cadence=false)
+        internal PracticePairedClockStudy(string programs,bool cadence=false,int rawDifficulty=0)
         {
+            if(rawDifficulty!=0&&rawDifficulty!=3||rawDifficulty==3&&!cadence)throw new NotSupportedException("Only the compared raw0/raw3 cadence study settings are admitted.");
             this.programs=programs;tables=PracticeReinforcementTables.Load(programs);
             string graphics=Path.Combine(Path.GetDirectoryName(programs),"Assets","Graphics");
             map=File.ReadAllBytes(Path.Combine(graphics,"BSSB202.SCN"));presets=File.ReadAllBytes(Path.Combine(graphics,"WORLDDOM.FLT"));
@@ -43,7 +44,7 @@ namespace FleetLab
             content.Controls.Add(Caption("The original header samples time before active AI and completes the clock afterward.\r\nContinuous phase starts at 31; two original fleets choose their first tasks under this supplied clock. This is a partial Practice study."));
             var choices=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true};
             choices.Controls.Add(Caption("Seed"));Choice(seed,"clockPairSeed",new object[]{731u,0u},0,85);choices.Controls.Add(seed);
-            choices.Controls.Add(Caption("Clock experiment"));Choice(profile,"clockPairProfile",new object[]{"1,000 ms sample steps","Repeat sample at frame 65","Repeat + pause frames 65–67","40 ms · 1,024 frames"},cadence?3:1,245);choices.Controls.Add(profile);
+            choices.Controls.Add(Caption("Clock experiment"));Choice(profile,"clockPairProfile",new object[]{"1,000 ms sample steps","Repeat sample at frame 65","Repeat + pause frames 65–67","40 ms · 1,024 frames","40 ms · raw difficulty 3"},rawDifficulty==3?4:cadence?3:1,245);choices.Controls.Add(profile);
             Choice(terrain,"clockPairTerrain",new object[]{"Clear terrain","One copied obstacle for F16"},1,195);choices.Controls.Add(terrain);
             choices.Controls.Add(Caption("Inspect actor"));Choice(actor,"clockPairActor",new object[]{16,17},0,70);choices.Controls.Add(actor);content.Controls.Add(choices);
             var actions=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill};
@@ -60,7 +61,7 @@ namespace FleetLab
             trace.VirtualMode=true;trace.CellValueNeeded+=delegate(object sender,DataGridViewCellValueEventArgs e){if(e.RowIndex>=0&&e.RowIndex<history.Count)e.Value=TraceValue(history[e.RowIndex],e.ColumnIndex);};content.Controls.Add(trace);
             details.Name="clockPairDetails";details.Multiline=true;details.ReadOnly=true;details.WordWrap=false;details.ScrollBars=ScrollBars.Both;
             details.Dock=DockStyle.Fill;details.Height=260;details.MinimumSize=new Size(880,260);details.BackColor=trace.BackgroundColor;details.ForeColor=ForeColor;content.Controls.Add(details);
-            content.Controls.Add(Caption("Evidence: 3,108 original records / twelve 256-frame histories; separate 4,108 original records / four 1,024-frame 40 ms histories.\r\nA frame includes the header even when pause holds AI and movement. An active update includes the recovered owner and two movement batches.\r\nThe 40 ms / 1,000 ms samples, repeated timestamp, pause words and terrain are supplied experiments. Playback is accelerated; natural pacing, general AI and a complete Practice battle remain unfinished.\r\nHistory is limited to 192 inspection snapshots. Selecting a row pauses playback and changes only the table, map and details; it does not rewind the applied copy."));
+            content.Controls.Add(Caption("Evidence: 3,108 records / twelve original 256-frame histories; separate 4,108 / four raw-0 and 4,108 / four raw-3 40 ms histories.\r\nA frame includes the header even when pause holds AI and movement. An active update includes the recovered owner and two movement batches.\r\nThe 40 ms / 1,000 ms samples, repeated timestamp, pause words and terrain are supplied experiments. Playback is accelerated; natural pacing, general AI and a complete Practice battle remain unfinished.\r\nHistory is limited to 192 inspection snapshots. Selecting a row pauses playback and changes only the table, map and details; it does not rewind the applied copy."));
             var footer=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.RightToLeft,Padding=new Padding(5)};
             var close=Button("clockPairClose","Close");close.Click+=delegate{Close();};footer.Controls.Add(close);
             var pause=Button("clockPairPause","Pause playback");pause.Click+=delegate{Stop("Playback paused.");};footer.Controls.Add(pause);
@@ -91,7 +92,7 @@ namespace FleetLab
         void Safe(Action action){try{action();}catch(Exception exception){Stop("Study stopped: "+exception.Message);}}
         void LoadCopy(bool reset)
         {
-            Stop(null);var next=reset?Snapshot.Reset():profile.SelectedIndex==3?PracticePairedClock.CreateCadence(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex):PracticePairedClock.Create(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex,(PracticePairedClockProfile)profile.SelectedIndex);
+            Stop(null);var next=reset?Snapshot.Reset():profile.SelectedIndex==4?PracticePairedClock.CreateDifficultyCadence(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex,3):profile.SelectedIndex==3?PracticePairedClock.CreateCadence(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex):PracticePairedClock.Create(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex,(PracticePairedClockProfile)profile.SelectedIndex);
             Snapshot=next;history.Clear();history.Add(next);status.Text="Prepared task-0 copy. Apply copied terrain before stepping the source clock.";Sync(true);
         }
         void Remember(PracticePairedClock next){Snapshot=next;history.Add(next);if(history.Count>192)history.RemoveAt(0);}
@@ -107,7 +108,7 @@ namespace FleetLab
             foreach(string name in new[]{"clockPair64","clockPair65","clockPair68","clockPairOwner","clockPairMove","clockPairNav","clockPairEnd"})C<Button>(name).Enabled=s.CanStep&&s.TerrainApplied&&!IsPlaying;
             C<Button>("clockPair64").Enabled&=s.WorldFrames<Milestone(Target.Frame64);C<Button>("clockPair65").Enabled&=s.WorldFrames<Milestone(Target.Frame65);C<Button>("clockPair68").Enabled&=s.WorldFrames<Milestone(Target.Frame68);C<Button>("clockPairOwner").Enabled&=s.WorldFrames<s.FrameLimit;C<Button>("clockPairMove").Enabled&=s.WorldFrames<s.FrameLimit;C<Button>("clockPairNav").Enabled&=s.WorldFrames<s.FrameLimit;C<Button>("clockPairPause").Enabled=IsPlaying;
             foreach(var pair in new[]{new[]{"clockPair64",Milestone(Target.Frame64).ToString()},new[]{"clockPair65",Milestone(Target.Frame65).ToString()},new[]{"clockPair68",Milestone(Target.Frame68).ToString()}})C<Button>(pair[0]).Text="Watch to frame "+pair[1];
-            summary.Text="Applied seed "+s.Startup.StartupSeed+" · "+profile.Items[(int)s.Profile]+" · "+terrain.Items[(int)s.TerrainProfile]+"\r\nWorld frames "+s.WorldFrames+" /"+s.FrameLimit+" · active updates "+s.ActivePolls+" · phase "+s.PhaseBefore+" → "+s.PhaseCounter+" · pause WORD "+s.PauseWord+"\r\n"+
+            summary.Text="Applied seed "+s.Startup.StartupSeed+" · "+profile.Items[(int)s.Profile]+" · "+terrain.Items[(int)s.TerrainProfile]+"\r\nRaw difficulty "+s.Startup.Difficulty+" · copied weights "+string.Join(" / ",Array.ConvertAll(s.Startup.CopyWeights(),x=>x.ToString()))+"\r\nWorld frames "+s.WorldFrames+" /"+s.FrameLimit+" · active updates "+s.ActivePolls+" · phase "+s.PhaseBefore+" → "+s.PhaseCounter+" · pause WORD "+s.PauseWord+"\r\n"+
                 "F16 "+s.Fleet(16).Position+" · goal "+s.Fleet(16).Goal+" · deadline "+s.Fleet(16).Deadline+" · nav "+s.Fleet(16).NavigationFlag+"   |   F17 "+s.Fleet(17).Position+" · goal "+s.Fleet(17).Goal+" · deadline "+s.Fleet(17).Deadline+"\r\n"+
                 "Header sample/body calls "+(s.HeaderCalled?"1 / 1":"0 / 0")+" · AI/movement "+(s.DriverCalled?"advanced":"held / not called")+" · UI requests "+s.RouteUiRequests+" · live/freed leases "+s.Startup.LiveAllocations+" / "+s.Startup.FreedAllocations;
             if(changed)
@@ -129,7 +130,15 @@ namespace FleetLab
             text.AppendLine("Phase "+s.PhaseBefore+" → "+s.PhaseCounter+"; pause WORD "+s.PauseWord+"; driver called "+s.DriverCalled+"; aligned owner visit "+(s.DriverCalled&&(s.PhaseCounter&31)==0)+".");
             foreach(int slot in new[]{16,17}){var f=s.Fleet(slot);text.AppendLine("F"+slot+" "+f.Position+"; task "+f.TaskKind+" / goal "+f.Goal+"; cached target "+f.Destination+"; first point "+f.FirstWaypoint+"; deadline "+f.Deadline+"; navigation "+f.NavigationFlag+"; speed WORD "+f.SpeedWord+".");}
             text.AppendLine("Both fleets share RNG "+s.World.RandomState+" and candidate/backing state. Cursor "+s.Cursor+" / cycles "+s.CompletedCycles+". Selected waypoint "+s.SelectedWaypoint+"; route UI requests "+s.RouteUiRequests+".");
-            if(s.Profile==PracticePairedClockProfile.Cadence40Milliseconds)
+            if(s.Profile==PracticePairedClockProfile.Difficulty3Cadence)
+            {
+                text.AppendLine("Raw difficulty 3: the original initializer scales 32000/10000/40000 to 4000/1250/5000. The original menu labels are not yet verified.");
+                text.AppendLine("First wait at frame 65: body time 14905 + 4000 = deadline 18905. The aligned visit at 161 holds before the deadline; equality at 165 is unaligned.");
+                text.AppendLine("Frame 193 emits the waypoint with both positions unchanged. The scheduler first visits these fleets at 223; clear fleets move, while the copied obstacle blocks F16.");
+                text.AppendLine("F16 starts navigation at 224 with deadline 25265, then first moves along its detour at 255. Raw 0 retains equality 865, emission 897 and first movement 916.");
+                text.AppendLine("Only F16 navigates in these 1024-frame histories. The weights come from original data; playback and schematic views are modern inspection aids.");
+            }
+            else if(s.Profile==PracticePairedClockProfile.Cadence40Milliseconds)
             {
                 text.AppendLine("Supplied 40 ms cadence: first wait65/deadline46905; aligned equality865 holds. A nonaligned frame after the deadline still does not emit.");
                 text.AppendLine("Frame897 emits the waypoint with both positions unchanged. The two-batch scheduler first admits these fleets at916; clear fleets then move.");
@@ -145,7 +154,13 @@ namespace FleetLab
             }
             text.AppendLine("No natural clock,busy wait,render/input/network loop,general opponent AI or complete Practice battle is established. Table/map/colors/playback/history are modern inspection aids.");details.Text=text.ToString();
         }
-        int Milestone(Target target){bool cadence=Snapshot!=null&&Snapshot.Profile==PracticePairedClockProfile.Cadence40Milliseconds;return target==Target.Frame64?(cadence?864:64):target==Target.Frame65?(cadence?865:65):(cadence?897:68);}
+        int Milestone(Target target)
+        {
+            if(Snapshot!=null&&Snapshot.Profile==PracticePairedClockProfile.Difficulty3Cadence)
+                return target==Target.Frame64?65:target==Target.Frame65?165:193;
+            bool cadence=Snapshot!=null&&Snapshot.Profile==PracticePairedClockProfile.Cadence40Milliseconds;
+            return target==Target.Frame64?(cadence?864:64):target==Target.Frame65?(cadence?865:65):(cadence?897:68);
+        }
         void Start(Target target)
         {
             Safe(delegate{Stop(null);if(!Snapshot.CanStep||!Snapshot.TerrainApplied)return;playback=target;startedFrame=Snapshot.WorldFrames;startedActor=(int)actor.SelectedItem;startedPosition=Snapshot.Fleet(startedActor).Position;startedNavigation=Snapshot.Fleet(startedActor).NavigationFlag;status.Text="Accelerated source-frame playback. Pause, focus loss, edits, history selection, Reset, Load or Close stops it.";timer.Start();Sync(false);});

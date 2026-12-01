@@ -100,7 +100,7 @@ namespace FleetLab {
             solo=new SoloSetup(assets);solo.Visible=false;solo.StartClassicRequested+=delegate{OpenFleet();};solo.ReturnRequested+=delegate{solo.Pause();solo.Visible=false;front.Visible=true;front.Begin();SuppressHeldControls();};
             fleet=new FleetSetup(assets);fleet.Visible=false;fleet.ReturnRequested+=delegate{fleet.Reset();fleet.Visible=false;solo.Visible=true;solo.BringToFront();solo.Canvas.Focus();SuppressHeldControls();UpdateView();};entry=new EntryPlayer(assets);entry.Visible=false;entry.Ready+=delegate{CommitFleet();};entry.ReturnRequested+=delegate{entry.Reset();entry.Visible=false;fleet.Visible=true;fleet.BringToFront();fleet.Canvas.Focus();SuppressHeldControls();UpdateView();};fleet.StartRequested+=delegate{OpenEntry();};
             ending.MenuRequested+=delegate{if(!disposed&&tabs.SelectedIndex==3){startupPage.Reset();startupPage.Visible=false;creditsPage.Reset();creditsPage.Visible=false;prefsPage.Reset();prefsPage.Visible=false;entry.Reset();entry.Visible=false;fleet.Reset();fleet.Visible=false;solo.Reset();solo.Visible=false;front.Visible=true;front.Reset();tabs.SelectedIndex=4;}};
-            Text="Battleship Fleet Lab 0.160 — 40 ms initialized fleets";
+            Text="Battleship Fleet Lab 0.161 — Recovered AI difficulty";
             ClientSize=new Size(1220,840);
             MinimumSize=new Size(1040,780);
             StartPosition=FormStartPosition.CenterScreen;
@@ -336,6 +336,9 @@ namespace FleetLab {
             var mixedMovingButton=new Button{Text="Policy + moving fleets (study)…",Name="openMixedMovingStudy",AutoSize=true};
             mixedMovingButton.AccessibleDescription="Compare recovered carrier policy, ship navigation and two scheduler movement batches in seven bounded copied scenarios.";mapHeader.Controls.Add(mixedMovingButton);
             mixedMovingButton.Click+=delegate{try{string programs=Path.Combine(Path.GetDirectoryName(assets),"Programs");var startup=PracticeMapStartup.CreateBssb202(programs,File.ReadAllBytes(Path.Combine(assets,"Graphics","BSSB202.SCN")),731);using(var study=new PracticeMixedNavigationStudy(programs,startup,true))study.ShowDialog(this);}catch(IOException e){MessageBox.Show(this,e.Message,"Policy + moving fleets study");}catch(NotSupportedException e){MessageBox.Show(this,e.Message,"Policy + moving fleets study");}catch(UnauthorizedAccessException e){MessageBox.Show(this,e.Message,"Policy + moving fleets study");}SuppressHeldControls();};
+            var pairedDifficultyButton=new Button{Text="AI difficulty comparison (study)…",Name="openPairedDifficultyStudy",AutoSize=true};mapHeader.Controls.Add(pairedDifficultyButton);
+            pairedDifficultyButton.AccessibleDescription="Compare original rawdifficulty0 and3 initializer weights,AI wait and route timing under the same40ms samples and movement scheduler.";
+            pairedDifficultyButton.Click+=delegate{try{using(var study=new PracticePairedClockStudy(Path.Combine(Path.GetDirectoryName(assets),"Programs"),true,3))study.ShowDialog(this);}catch(IOException e){MessageBox.Show(this,e.Message,"AI difficulty study");}catch(NotSupportedException e){MessageBox.Show(this,e.Message,"AI difficulty study");}SuppressHeldControls();};
             var pairedCadenceButton=new Button{Text="40 ms initialized fleets (study)…",Name="openPairedCadenceStudy",AutoSize=true};mapHeader.Controls.Add(pairedCadenceButton);
             pairedCadenceButton.AccessibleDescription="Compare continuous 40 ms source samples, long AI wait, strict equality, waypoint emission and later scheduler movement in a separate 1024-frame copy.";
             pairedCadenceButton.Click+=delegate{try{using(var study=new PracticePairedClockStudy(Path.Combine(Path.GetDirectoryName(assets),"Programs"),true))study.ShowDialog(this);}catch(IOException e){MessageBox.Show(this,e.Message,"40 ms fleet study");}catch(NotSupportedException e){MessageBox.Show(this,e.Message,"40 ms fleet study");}SuppressHeldControls();};
@@ -501,7 +504,7 @@ namespace FleetLab {
             string reason=timedStudy.Enabled?"":!practiceInspection.CanIncludeMapObjects?
                 "Run Setup again to import the Practice tables.":map.PreviewProblem!=null?
                 map.PreviewProblem:map.Deployment==null||!map.Deployment.IncludesMapObjects?
-                "Requires BSSB201, seeded deployment and map objects.":
+                "Timed objects / waypoints: Requires BSSB201, seeded deployment and map objects.":
                 "Select a player 1 grouped fleet, or use Set up timed objects.";
             timedStudyHint.Text=reason;
             timedStudyHint.Visible=reason.Length!=0;
@@ -1054,6 +1057,7 @@ namespace FleetLab {
             PracticePairedArrivalFormChecks.Run(check,assets,this);
             PracticePairedClockFormChecks.Run(check,assets,this);
             PracticePairedCadenceFormChecks.Run(check,assets,this);
+            PracticePairedDifficultyFormChecks.Run(check,assets,this);
             PracticeNavigationClockFormChecks.Run(check,assets,this);
             PracticeNavigationPhaseFormChecks.Run(check,assets,this);
             check("Map spawn-zone tab exposes recovered sectors and supplied reservation counts",delegate {

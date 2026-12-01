@@ -93,6 +93,8 @@ namespace FleetLab
         {
             if (profile == PracticeNavigationProfile.PairedInitializedTask2)
                 PracticeInitializedNavigationContext.ValidatePaired(grid,fleets,backing,clock,maximumPolls);
+            else if (profile == PracticeNavigationProfile.DifficultyPairedTask2)
+                PracticeInitializedNavigationContext.ValidateDifficultyPair(grid,fleets,backing,clock,maximumPolls);
             else if (profile == PracticeNavigationProfile.CadencedPairedTask2)
                 PracticeInitializedNavigationContext.ValidateCadencedPair(grid,fleets,backing,clock,maximumPolls);
             else if (profile == PracticeNavigationProfile.ClockedPairedTask2)
@@ -102,7 +104,7 @@ namespace FleetLab
             else throw new NotSupportedException("Initialized leaf requires an explicit initialized profile.");
             int goal=BitConverter.ToInt32(backing.CopyTaskRecord(grid.TaskSlot),200);
             if(goal!=2&&goal!=4)throw new NotSupportedException("Initialized waypoint requires compared goals2/4.");
-            return EvaluateCore(grid,fleets,terrain,backing,clock,32000,2,true,goal,collision,profile,maximumPolls);
+            return EvaluateCore(grid,fleets,terrain,backing,clock,profile==PracticeNavigationProfile.DifficultyPairedTask2?4000:32000,2,true,goal,collision,profile,maximumPolls);
         }
         static PracticeGoalWaypointResult EvaluateCore(PracticeAiRouteGrid grid, byte[] fleets,
             byte[] secondaryFleets, PracticeAiSharedBacking backing, int sourceClock, int delayWeight, int ownerPolicy, bool navigationArrival, int expectedGoal = 4, bool collisionReplan = false, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11, int maximumPolls = 320)

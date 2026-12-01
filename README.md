@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.160**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.161**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -97,6 +97,16 @@ From **Two fleets (separate copy)…**, open **Collision with two fleets (separa
 With seed 731, advance three single polls. Fleet 16 stays at `230,420` with collision byte `FE`, while fleet 17 moves to `227,252`. Poll 4 starts navigation only for fleet 16; poll 5 emits the detour point `240,420`. **Finish + release** stops at 320 polls and frees the copied heap. Fleet 16 ends at `250,410`; fleet 17 ends at `197,272`. Loading **Clear baseline** gives fleet-16 endpoint `230,398` and the same fleet-17 endpoint. Seed 0 also has distinct clear/blocked fleet-16 endpoints and identical fleet-17 endpoints.
 
 Evidence covers **1,316 complete original states** and **2,560 nineteen-field actor observations across 1,280 world polls**, in four controlled histories. Full pools, terrain, shared backing, heap, random state, selection and scheduler match an independent reconstruction and a fresh data-only replay. Only fleet 16's cost-grid rows change. The earlier 128-poll paired API and single-fleet APIs retain their limits. This supports the supplied obstacle profile with both actors active; other collisions, combat, arrival, natural pacing and complete Practice missions remain unfinished. Export eight previews with `--render-paired-navigation` and a fresh directory.
+
+## Original AI difficulty study
+
+Open **Recovered maps → AI difficulty comparison (study)…** directly. It starts a separate copied **raw difficulty 3** profile with supplied 40 ms samples. The original initializer scales the copied weights from **32000 / 10000 / 40000** to **4000 / 1250 / 5000**. The view shows their effect on the admitted AI wait and route timing. Original menu labels such as Easy/Hard have not been verified for these raw values.
+
+Choose clear terrain, Load and apply terrain. **Watch to frame 65** reaches deadline **18,905 ms**. At **165**, the clock equals that deadline while the owner update is unscheduled. At **193**, the next scheduled owner update emits the waypoint with both positions unchanged. **Watch next movement** reaches **223**. With the copied obstacle, **Watch next nav change** reaches **224**, and the first detour movement occurs at **255**. Both starting seeds are compared.
+
+Choose **40 ms · 1,024 frames** and Load to restore raw difficulty 0: its deadline is 46,905, aligned equality holds at 865, emission occurs at 897 and first movement at 916. Reset retains the applied setting and pending selector edits. All earlier clock/navigation factories retain their guards; raw 3 has a separate prepared startup and navigation admission. The normal battle and settings are preserved.
+
+The raw-3 composition matches **4,108 complete original states across four controlled histories**, independently checked and replayed from a source-only archive. These compare all three initialized weights, runtime pools, heap rows, shared RNG/backing, phase, clocks, scheduler, selection and cleanup. Other AI policies, visible targets, natural pacing and complete Practice gameplay remain unfinished. This release admits raw 0 and 3 in the copied cadence study; the intermediate values require separate composition evidence and implementation. Export twelve software previews with `--render-paired-difficulty` and a fresh directory.
 
 ## Clock and initialized fleets
 

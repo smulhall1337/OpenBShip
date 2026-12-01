@@ -27,6 +27,12 @@ namespace FleetLab
             if(profile<0||profile>=16)throw new ArgumentOutOfRangeException("profile");
             return new PracticeInitializedStartup(tables,programs,map,file,seed,0,0,0xcd,false,profile);
         }
+        // Original1455/independent1456/fresh1458: separate prepared pair context.
+        internal static PracticeInitializedStartup CreateDifficultyIntentFixture(PracticeReinforcementTables tables,string programs,byte[] map,byte[] file,uint seed,int profile,int rawDifficulty)
+        {
+            if(rawDifficulty!=3||(seed!=731&&seed!=0)||profile!=(seed==731?7:15))throw new NotSupportedException("Only the compared rawdifficulty3 pair fixture is admitted.");
+            return new PracticeInitializedStartup(tables,programs,map,file,seed,0,3,0xcd,false,profile);
+        }
         PracticeInitializedStartup(PracticeReinforcementTables tables,string programs,byte[] map,byte[] file,uint seed,int owner,int difficulty,byte fill,bool catchUp,int fixture=-1)
         {
             this.tables=tables;this.programs=programs;this.map=(byte[])map.Clone();presetFile=(byte[])file.Clone();StartupSeed=seed;LocalOwner=owner;Difficulty=difficulty;DiagnosticFill=fill;CatchUp=catchUp;CorpusProfile=fixture>=0?fixture:(catchUp?24:0)+(seed==731?0:12)+(difficulty==0?0:6)+(owner==-2?0:owner==0?2:4)+(fill==0xcd?0:1);

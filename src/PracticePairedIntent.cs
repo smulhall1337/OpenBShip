@@ -67,13 +67,23 @@ namespace FleetLab
         public static PracticePairedIntent Create(PracticeReinforcementTables tables, string programs,
             byte[] map, byte[] presets, uint seed, uint firstPhase)
         {
+            return CreatePrepared(tables,programs,map,presets,seed,firstPhase,0);
+        }
+        internal static PracticePairedIntent CreateDifficultyFixture(PracticeReinforcementTables tables,string programs,
+            byte[] map,byte[] presets,uint seed,int rawDifficulty)
+        {
+            if(rawDifficulty!=3)throw new NotSupportedException("Only separately compared rawdifficulty3 is admitted.");
+            return CreatePrepared(tables,programs,map,presets,seed,32,3);
+        }
+        static PracticePairedIntent CreatePrepared(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,uint seed,uint firstPhase,int rawDifficulty)
+        {
             if (tables == null || programs == null) throw new ArgumentNullException("tables/programs");
             if (seed != 731 && seed != 0 || firstPhase != 31 && firstPhase != 32)
                 throw new NotSupportedException("Paired comparison supports seeds731/0 and first phases31/32 only.");
             Pin(map, 8890, "1355582241BD807AE2943F5A67D32BB23EA58A77A388BE8928AEA41F5E892F4F");
             Pin(presets, 20137, "DB37974B1A6A343D4534EB769F5069B01457CA04DAB8AC8C7E15C103B4F588C5");
             int profile = (seed == 731 ? 0 : 8) + 6 + (firstPhase == 31 ? 0 : 1);
-            var startup = PracticeInitializedStartup.CreateIntentFixture(tables, programs, map, presets, seed, profile);
+            var startup = rawDifficulty==0?PracticeInitializedStartup.CreateIntentFixture(tables, programs, map, presets, seed, profile):PracticeInitializedStartup.CreateDifficultyIntentFixture(tables,programs,map,presets,seed,profile,rawDifficulty);
             var players = startup.CopyParticipants(); BitConverter.GetBytes(2).CopyTo(players, 44); BitConverter.GetBytes(0).CopyTo(players, 52);
             startup = startup.AdoptIntentWorld(startup.World.PreparePairedIntentFixture(), 9, false, players);
             var orders = new byte[78000]; for (int n = 0; n < orders.Length; n++) orders[n] = (byte)(n * 17 + 3);
@@ -100,9 +110,10 @@ namespace FleetLab
         }
         public PracticePairedFleetState Fleet(int actor)
         { if (actor == 16) return fleet16; if (actor == 17) return fleet17; throw new ArgumentOutOfRangeException("actor", "Only the two compared actors16/17 are exposed."); }
-        public PracticePairedIntent Reset() { return Create(tables, programs, map, presets, Startup.StartupSeed, FirstPhase); }
+        public PracticePairedIntent Reset() { return Startup.Difficulty==0?Create(tables, programs, map, presets, Startup.StartupSeed, FirstPhase):CreateDifficultyFixture(tables,programs,map,presets,Startup.StartupSeed,Startup.Difficulty); }
         public PracticePairedIntent Step()
         {
+            if(Startup.Difficulty!=0)throw new NotSupportedException("Rawdifficulty3 uses the separate clocked pair composition,not the128-poll profile.");
             if (IsReleased) throw new InvalidOperationException("Paired study heap released; reset the applied copy.");
             var shared = backing;
             if (shared == null) { var bytes = new byte[78560]; World.CopyRuntimePool().CopyTo(bytes, 0); initialTail.CopyTo(bytes, 78000); shared = new PracticeAiSharedBacking(bytes); }
