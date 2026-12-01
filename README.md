@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.150**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.151**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -781,3 +781,11 @@ With seed 731, admitted owner and first phase 32, step to task 2/goal 1, destina
 All **256 complete original packets across 32 controlled histories** match, including participant and preset data, full runtime and normalized heap, RNG, candidate scratch, shared tail, source selection, UI requests and cleanup. Six explicit driver visits use supplied phase/clock jumps. Difficulty 0, heap fill CD, zero objects and a single active fleet are fixed comparison inputs. The original task meaning remains provisional; this does not run natural pacing, movement, combat or a full Practice battle.
 
 Historical rows and the runtime selector inspect copies without changing source selection. Reset preserves pending edits; Enter loads once per press; Escape closes. Finish completes six visits plus supplied mode-20 cleanup, retaining the diagnostic bytes for inspection. Export eight previews with `--render-initialized-intent` and a fresh directory. The existing startup, idle phase and service-study input limits remain unchanged.
+
+## Initialized waypoint movement study
+
+Open **Recovered maps → Generated reinforcements (study)… → Initialized startup → Initialized AI intent… → Waypoint movement (separate copy)…**. This starts a separate admitted-owner copy with startup seed 731 or 0 and first AI phase 31 or 32. **Prepare first waypoint** performs the six compared intent visits. **1 normal poll** then advances the recovered scheduler by two batches; fleet 16 first moves on poll 3. **32 normal polls** batches these supplied visits. **Finish + release** stops at 128 movement polls and releases the study heap.
+
+The world map shows the destination and fleet position; a fixed local zoom makes the small integer steps visible. The source selection remains fleet 14 / unit 20 while fleet 16 moves. By poll 128, seed 731 moves from 230,420 to 230,412; seed 0 moves from 240,200 to 248,208. Select historical trace rows to inspect past positions, cursor and completed cycles. Reset restores the applied copy while retaining pending edits; Enter loads once per press. Close stays visible when the content scrolls.
+
+All **544 complete original states across four controlled histories** match, including the initialized intent prefix, 128 movement polls and cleanup. Each movement poll runs the verified inactive mode-5 interlude and two recovered fleet batches. The AI stops after creating its first waypoint; clock increments of 40 ms, zero geometry and the single active fleet are supplied comparison inputs. This does not establish destination arrival, collision/replanning, interleaved AI, natural pacing, combat or a complete Practice mission. Export nine software previews with `--render-initialized-motion` and a fresh directory.

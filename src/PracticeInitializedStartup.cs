@@ -11,7 +11,7 @@ namespace FleetLab
         public int SelectedFleet{get;private set;}public int SelectedUnit{get;private set;}public int UiRefreshRequests{get;private set;}public int Frame{get;private set;}public int Stage{get;private set;}public bool IsReleased{get;private set;}
         public int CorpusProfile{get;private set;}public int LiveAllocations{get{return IsReleased?0:ai.AllocationCount;}}public int FreedAllocations{get{return IsReleased?ai.AllocationCount:0;}}public int AllocationCount{get{return ai.AllocationCount;}}public int RequestedBytes{get{return ai.RequestedBytes;}}
         public bool CanStep{get{return!IsReleased;}}public int SourceMode{get{return IsReleased?20:5;}}public int[] CopyWeights(){return ai.CopyWeights();}public byte[] CopyParticipants(){return(byte[])participants.Clone();}public byte[] CopyHeapTables(){return ai.CopyTables();}public byte[] CopyHeapRows(){return ai.CopyRows();}
-        public string StageDescription{get{return Stage==2?"Startup complete in the supplied study":Stage==3?"Exact deadline: held":Stage==4?"After deadline: consume due events":Stage==5?"Repeat clock: no duplicate events":Stage==7?"Bounded original phase driver":Stage==8?"Initialized idle-driver copy prepared":Stage==9?"Initialized owner-intent copy prepared":"Supplied mode-20 cleanup: leases released";}}
+        public string StageDescription{get{return Stage==2?"Startup complete in the supplied study":Stage==3?"Exact deadline: held":Stage==4?"After deadline: consume due events":Stage==5?"Repeat clock: no duplicate events":Stage==7?"Bounded original phase driver":Stage==8?"Initialized idle-driver copy prepared":Stage==9?"Initialized owner-intent copy prepared":Stage==10?"Initialized waypoint movement":"Supplied mode-20 cleanup: leases released";}}
         public static PracticeInitializedStartup Create(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,uint seed,int localOwner,int difficulty,byte fill,bool catchUp)
         {
             if(map==null)throw new ArgumentNullException("map");if(presets==null)throw new ArgumentNullException("presets");
@@ -70,3 +70,4 @@ namespace FleetLab
         }
     }
 }
+
