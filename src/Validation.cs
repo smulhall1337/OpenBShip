@@ -326,6 +326,7 @@ namespace FleetLab {
             PracticeNavigationArrivalChecks.Run(check,assets);
             PracticePairedIntentChecks.Run(check,assets);
             PracticePairedNavigationChecks.Run(check,assets);
+            PracticePairedArrivalChecks.Run(check,assets);
             PracticeNavigationCollisionChecks.Run(check,checkEvidence,assets);
             PracticeNavigationTraceChecks.Run(check,checkEvidence,assets);
             PracticeServiceWaypointStudyStateChecks.Run(check,assets);

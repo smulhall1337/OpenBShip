@@ -60,6 +60,17 @@ namespace FleetLab
             if(world==null||grid==null||grid.TaskSlot!=16||BitConverter.ToUInt32(world.CopyRuntimePool(),16*312+208)!=grid.NormalizedTableReference)throw new InvalidDataException("Initialized route heap identity must match actor16's runtime table.");
             return new PracticeInitializedStartup(this,world,stage,0,released,participants,ai.WithComparedRouteGrid(grid));
         }
+        internal PracticeInitializedStartup AdoptPairedArrivalWorld(PracticeGeneratedReinforcements world,
+            PracticeAiRouteGrid first, PracticeAiRouteGrid second, int stage, bool released)
+        {
+            if (world == null || first == null || second == null || first.TaskSlot != 16 || second.TaskSlot != 17)
+                throw new InvalidDataException("Paired arrival requires complete initialized actors16/17.");
+            var records = world.CopyRuntimePool();
+            foreach (var grid in new[] { first, second })
+                if (BitConverter.ToUInt32(records, grid.TaskSlot * 312 + 208) != grid.NormalizedTableReference)
+                    throw new InvalidDataException("Paired route heap identities must match their runtime tables.");
+            return new PracticeInitializedStartup(this,world,stage,0,released,participants,ai.WithPairedArrivalGrids(first,second));
+        }
         public PracticeInitializedStartup Step()
         {
             if(IsReleased)throw new InvalidOperationException("Study heap already released; reset the applied copy.");

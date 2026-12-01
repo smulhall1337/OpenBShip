@@ -97,12 +97,16 @@ namespace FleetLab
         // Original1325R2/independent1326/fresh1328 retain task2 and its
         // initialized A7 opaque flag. Legacy callers keep task11 admission.
         internal static PracticeGoalRouteResult BuildForInitializedIntent(PracticeAiRouteGrid grid, byte[] fleets,
-            byte[] terrain, PracticeAiSharedBacking backing, int clock, bool navigationArrival, int maximumPolls = 320)
+            byte[] terrain, PracticeAiSharedBacking backing, int clock, bool navigationArrival, int maximumPolls = 320, PracticeNavigationProfile profile = PracticeNavigationProfile.InitializedTask2)
         {
-            PracticeInitializedNavigationContext.Validate(grid,fleets,backing,clock,maximumPolls);
-            int goal=BitConverter.ToInt32(backing.CopyTaskRecord(16),200);
+            if (profile == PracticeNavigationProfile.PairedInitializedTask2)
+                PracticeInitializedNavigationContext.ValidatePaired(grid,fleets,backing,clock,maximumPolls);
+            else if (profile == PracticeNavigationProfile.InitializedTask2)
+                PracticeInitializedNavigationContext.Validate(grid,fleets,backing,clock,maximumPolls);
+            else throw new NotSupportedException("Initialized leaf requires an explicit initialized profile.");
+            int goal=BitConverter.ToInt32(backing.CopyTaskRecord(grid.TaskSlot),200);
             if(goal!=2&&goal!=4)throw new NotSupportedException("Initialized route requires compared goals2/4.");
-            return BuildCore(grid,fleets,terrain,backing,clock,32000,2,goal,navigationArrival,PracticeNavigationProfile.InitializedTask2);
+            return BuildCore(grid,fleets,terrain,backing,clock,32000,2,goal,navigationArrival,profile);
         }
         static PracticeGoalRouteResult BuildCore(PracticeAiRouteGrid previous, byte[] fleets,
             byte[] secondaryFleets, PracticeAiSharedBacking backing, int sourceClock, int delayWeight, int ownerPolicy, int expectedGoal, bool navigationArrival, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11)
@@ -117,9 +121,9 @@ namespace FleetLab
                 BitConverter.ToUInt32(task, 208) != previous.NormalizedTableReference)
                 throw new InvalidDataException("Route grid, task and fleet identities must agree.");
             if ((kind != 1 && kind != 9) || BitConverter.ToInt16(fleets, actor + 6) != 1 ||
-                (ownerPolicy != 0 && ownerPolicy != 2) || BitConverter.ToInt32(task, 0) != (profile==PracticeNavigationProfile.InitializedTask2?2:11) ||
+                (ownerPolicy != 0 && ownerPolicy != 2) || BitConverter.ToInt32(task, 0) != (profile!=PracticeNavigationProfile.LegacyTask11?2:11) ||
                 BitConverter.ToInt32(task, 200) != expectedGoal || BitConverter.ToInt32(task, 304) != 1 ||
-                (!navigationArrival && BitConverter.ToInt16(fleets, actor + 40) != -1) || (task[284] > 1 && !(profile==PracticeNavigationProfile.InitializedTask2 && task[284]==0xa7)))
+                (!navigationArrival && BitConverter.ToInt16(fleets, actor + 40) != -1) || (task[284] > 1 && !(profile!=PracticeNavigationProfile.LegacyTask11 && task[284]==0xa7)))
                 throw new NotSupportedException("Route building requires the compared task11 goal, owner1, kind1/9 navigation context.");
             var grid = new byte[4096]; for (int n = 0; n < grid.Length; n++) grid[n] = 254;
             // Clearing precedes the signed cooldown test. Unreached coordinates

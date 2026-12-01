@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.157**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.158**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -98,6 +98,17 @@ With seed 731, advance three single polls. Fleet 16 stays at `230,420` with coll
 
 Evidence covers **1,316 complete original states** and **2,560 nineteen-field actor observations across 1,280 world polls**, in four controlled histories. Full pools, terrain, shared backing, heap, random state, selection and scheduler match an independent reconstruction and a fresh data-only replay. Only fleet 16's cost-grid rows change. The earlier 128-poll paired API and single-fleet APIs retain their limits. This supports the supplied obstacle profile with both actors active; other collisions, combat, arrival, natural pacing and complete Practice missions remain unfinished. Export eight previews with `--render-paired-navigation` and a fresh directory.
 
+## Two-fleet arrival and wait
+
+Open **Recovered maps → Two-fleet arrival + wait (study)…** directly. It is also available from **Collision with two fleets → Arrival + wait with two fleets (separate copy)…**. This independent copy extends the compared run to 8,192 supplied polls, with separate original navigation grids for fleets 16 and 17. Earlier 128- and 320-poll studies retain their bounds.
+
+Choose seed **0**, load it, then **Prepare waypoints + terrain** and select playback actor **17**. **Watch next nav change** stops at poll **2083**, after its collision at 2082. **Watch position arrival** stops at **2617**, with navigation still active. **Watch queue empty** stops at **2680**, after navigation clears at 2618. Successive **Watch next wait milestone** actions show the wait at **2688**, exact-deadline hold at **3488**, and later cached-point emission at **3520**.
+
+With seed **731**, fleet 17 arrives without navigation at poll 1546, while fleet 16 takes the detour and reaches its destination at 6775. The world view fits both routes; the selected actor's local cost grid follows its current or historical position. Gold marks fleet 16 and coral marks fleet 17. The trail shows only retained history.
+
+Playback supplies up to eight recovered polls per UI tick, starts off, and stops at the requested milestone or finite end. **Pause playback**, focus loss, selector edits, history selection, Load, Reset and Close stop it without automatic resume. Reset retains the applied seed while leaving edits pending. History is limited to 192 inspection snapshots and does not rewind the applied state. **Watch to end + release** frees all copied leases after poll 8192.
+
+Evidence covers **1,263 sampled complete original states** and **32,768 nineteen-field actor observations across two 8,192-poll histories**. Original-only digests, complete heap/pool/backing comparisons, actor order, scheduler and lifecycle are checked. Position arrival, navigation clear and queue consumption remain distinct. Clock visits, geometry, other fleets, visibility and policy are supplied comparison inputs; this does not establish natural application pacing, general AI, combat or a complete Practice battle. Export twelve previews with `--render-paired-arrival` and a fresh directory.
 ## Scenario position study
 
 Open **Recovered maps → Scenario positions (study)…**. Choose a scenario, group, seed and copied blocker profile, then **Load selected copy**. Gold marks the accepted point; orange marks rejected candidates. The details list the rejecting primary or terrain record and show RNG progression. **Reset applied copy** reproduces the applied inputs while retaining pending control changes. Enter loads once per press; Escape closes. The footer stays visible while the map and details scroll.

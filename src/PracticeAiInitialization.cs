@@ -17,6 +17,17 @@ namespace FleetLab
             if(!changed)return this;var copy=(byte[])rows.Clone();cells.CopyTo(copy,start);
             return new PracticeAiInitializationResult(records,tables,copy,weights);
         }
+        internal PracticeAiInitializationResult WithPairedArrivalGrids(PracticeAiRouteGrid first, PracticeAiRouteGrid second)
+        {
+            if (first == null || second == null || first.TaskSlot != 16 || second.TaskSlot != 17)
+                throw new InvalidDataException("Paired arrival requires exactly initialized grids16/17.");
+            var a = first.CopyCells(); var b = second.CopyCells(); bool changed = false;
+            for (int n = 0; n < 4096; n++)
+                if (rows[16 * 4096 + n] != a[n] || rows[17 * 4096 + n] != b[n]) { changed = true; break; }
+            if (!changed) return this;
+            var copy = (byte[])rows.Clone(); a.CopyTo(copy, 16 * 4096); b.CopyTo(copy, 17 * 4096);
+            return new PracticeAiInitializationResult(records,tables,copy,weights);
+        }
         internal void WriteHeap(BinaryWriter w){w.Write(tables.Length);w.Write(tables);w.Write(rows.Length);w.Write(rows);}
     }
     // RIP B9A8...6A569:whole41B5C0. Original51 lifecycle contexts and the

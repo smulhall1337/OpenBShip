@@ -7,7 +7,7 @@ namespace FleetLab
     // Separate admission, shared algorithms. Public task11 entry points retain
     // their existing profile; original1325R2/1326/1328 establish only this new
     // initialized task2 context, not arbitrary tasks or source worlds.
-    internal enum PracticeNavigationProfile { LegacyTask11, InitializedTask2 }
+    internal enum PracticeNavigationProfile { LegacyTask11, InitializedTask2, PairedInitializedTask2 }
 
     internal static class PracticeInitializedNavigationContext
     {
@@ -30,6 +30,26 @@ namespace FleetLab
                 throw new NotSupportedException("Initialized navigation requires the compared actor16/task2/owner1/speed3/intent2 and supplied compared clock span.");
         }
 
+        // Original1387/independent1388/fresh1390. Separate internal admission;
+        // the single-fleet and public paired320 contracts keep their guards.
+        internal static void ValidatePaired(PracticeAiRouteGrid grid, byte[] fleets,
+            PracticeAiSharedBacking backing, int clock, int maximumPolls)
+        {
+            if (grid == null || backing == null) throw new ArgumentNullException("grid/backing");
+            if (fleets == null || fleets.Length != 123000) throw new InvalidDataException("Complete fleet pool required.");
+            if (maximumPolls != 8192 || (grid.TaskSlot != 16 && grid.TaskSlot != 17))
+                throw new NotSupportedException("Paired arrival admits only the compared8192-poll actors16/17.");
+            int slot = grid.TaskSlot, at = slot * 492;
+            var task = backing.CopyTaskRecord(slot); int nav = BitConverter.ToInt32(task, 304);
+            if (BitConverter.ToInt32(fleets, at) != 1 || BitConverter.ToInt16(fleets, at + 4) != slot ||
+                BitConverter.ToInt16(fleets, at + 6) != 1 || BitConverter.ToInt32(task, 0) != 2 ||
+                BitConverter.ToInt32(task, 308) != -2 || BitConverter.ToUInt32(task, 204) != 0x4b47a0u + (uint)at ||
+                BitConverter.ToUInt32(task, 208) != grid.NormalizedTableReference || (nav != 0 && nav != 1) ||
+                BitConverter.ToInt16(fleets, at + 60) != (slot == 16 ? 3 : 5) || fleets[at + 485] != 2 ||
+                (fleets[at + 482] != 254 && fleets[at + 482] != 255) ||
+                clock < 44386 || clock > 44346 + maximumPolls * 40 || (clock - 44346) % 40 != 0)
+                throw new NotSupportedException("Paired arrival retains original task2/owner1/roster speed/intent2 and supplied clock.");
+        }
         internal static void Pin(byte[] bytes, int length, string expected)
         {
             if (bytes == null) throw new ArgumentNullException("map/presets");
