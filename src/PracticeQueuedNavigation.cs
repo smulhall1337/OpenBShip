@@ -59,6 +59,12 @@ namespace FleetLab
             PracticeInitializedNavigationContext.ValidatePaired(grid,fleets,backing,clock,8192);
             return EvaluateCore(grid,fleets,terrain,backing,14,-1,clock,32000,2,true,PracticeNavigationProfile.PairedInitializedTask2,8192);
         }
+        internal static PracticeQueuedNavigationResult EvaluateForClockedPair(PracticeAiRouteGrid grid, byte[] fleets,
+            byte[] terrain, PracticeAiSharedBacking backing, int bodyClock)
+        {
+            PracticeInitializedNavigationContext.ValidateClockedPair(grid,fleets,backing,bodyClock,256);
+            return EvaluateCore(grid,fleets,terrain,backing,14,-1,bodyClock,32000,2,true,PracticeNavigationProfile.ClockedPairedTask2,256);
+        }
         static PracticeQueuedNavigationResult EvaluateCore(PracticeAiRouteGrid grid, byte[] fleets,
             byte[] secondary, PracticeAiSharedBacking backing, int selectedFleet, int selectedPoint,
             int sourceClock, int delayWeight, int ownerPolicy, bool movementCollision, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11, int maximumPolls = 320)

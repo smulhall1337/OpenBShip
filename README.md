@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.158**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.159**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -97,6 +97,18 @@ From **Two fleets (separate copy)…**, open **Collision with two fleets (separa
 With seed 731, advance three single polls. Fleet 16 stays at `230,420` with collision byte `FE`, while fleet 17 moves to `227,252`. Poll 4 starts navigation only for fleet 16; poll 5 emits the detour point `240,420`. **Finish + release** stops at 320 polls and frees the copied heap. Fleet 16 ends at `250,410`; fleet 17 ends at `197,272`. Loading **Clear baseline** gives fleet-16 endpoint `230,398` and the same fleet-17 endpoint. Seed 0 also has distinct clear/blocked fleet-16 endpoints and identical fleet-17 endpoints.
 
 Evidence covers **1,316 complete original states** and **2,560 nineteen-field actor observations across 1,280 world polls**, in four controlled histories. Full pools, terrain, shared backing, heap, random state, selection and scheduler match an independent reconstruction and a fresh data-only replay. Only fleet 16's cost-grid rows change. The earlier 128-poll paired API and single-fleet APIs retain their limits. This supports the supplied obstacle profile with both actors active; other collisions, combat, arrival, natural pacing and complete Practice missions remain unfinished. Export eight previews with `--render-paired-navigation` and a fresh directory.
+
+## Clock and initialized fleets
+
+Open **Recovered maps → Clock + initialized fleets (study)…** directly. This separate 256-frame copy starts both fleets before their first AI task, with a continuous source phase counter. Apply the copied terrain, then use **Watch next AI visit** to follow task selection, shared random targets, waiting and waypoint emission. The earlier two-fleet windows remain available.
+
+The default **Repeat sample at frame 65** shows why the clock table has three rows. **Watch to frame 65** stops with body game time **75,345 ms**, prior delta **1,000 ms** and AI deadline **107,345 ms**. The completed clock then resets current/game/delta to **1**. One more source frame shows that the body still sees delta **1**, before completion calculates **77,344**. Changing the clock after the AI update would produce a different deadline.
+
+With **Repeat + pause frames 65–67**, the header continues while AI, movement and phase hold at 64 active updates / phase 95. **Watch to frame 68** resumes at phase 96 and sets deadline **111,345 ms**. The next AI visit at frame 100 holds at equality; the following visit at 132 emits the point before that frame's movement. With **1,000 ms sample steps**, equality holds at 97 and emission occurs at 129. Clock intervals, pause words and terrain are supplied experiments; playback speed is a modern inspection aid.
+
+The table, map and read-only details follow the selected history row without rewinding the applied copy. Actor selection changes only inspection. Load applies pending selectors; Reset restores the applied inputs. Playback pauses on edits, history selection, focus loss and close, without automatic resumption. The latest 192 snapshots are retained, and Pause/Close remain fixed while content scrolls. **Watch to end + release** reaches 256 frames and releases the study heap.
+
+Evidence covers **3,108 complete original world-and-clock records across twelve controlled histories**, independently replayed from a sealed source-only archive. Both initialized fleets, shared RNG/backing, scheduler, source selection, heap rows and before/body/after clocks are compared. Only fleet 16 replans in these histories; fleet 17 retains its opaque CD-initialized grid. This does not establish natural application pacing, busy wait/render/input/network behavior, general AI or a complete Practice battle. Earlier public and internal admission bounds remain separate. Export fifteen software previews with `--render-paired-clock` and a fresh directory.
 
 ## Two-fleet arrival and wait
 

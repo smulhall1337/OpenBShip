@@ -79,9 +79,9 @@ namespace FleetLab
             var world=nextVisit==0?World.AtNextDeadline():nextVisit==1?(CatchUp?World.JumpPastRemaining():World.JustAfterNextDeadline()):World.RepeatClock();
             return new PracticeInitializedStartup(this,world,stage,(nextVisit+1)%3,false);
         }
-        internal void WriteOriginalPacket(BinaryWriter writer)
+        internal void WriteOriginalPacket(BinaryWriter writer,uint? diagnosticRandom=null)
         {
-            World.WriteOriginalSnapshot(writer);writer.Write(participants);writer.Write(2);writer.Write(2);writer.Write(SourceMode);writer.Write(1);writer.Write(presets.CopyTable());writer.Write(40u);writer.Write(16081);writer.Write(1);for(int n=0;n<4;n++)writer.Write(1u);
+            World.WriteOriginalSnapshot(writer,diagnosticRandom);writer.Write(participants);writer.Write(2);writer.Write(2);writer.Write(SourceMode);writer.Write(1);writer.Write(presets.CopyTable());writer.Write(40u);writer.Write(16081);writer.Write(1);for(int n=0;n<4;n++)writer.Write(1u);
             writer.Write(SelectedFleet);writer.Write(SelectedUnit);writer.Write((uint)UiRefreshRequests);writer.Write(0x4b4300u);writer.Write(Difficulty);foreach(int weight in ai.CopyWeights())writer.Write(weight);writer.Write(ai.AllocationCount);writer.Write(FreedAllocations);writer.Write(ai.RequestedBytes);writer.Write(ai.DiagnosticArenaBytes);writer.Write(LiveAllocations);ai.WriteHeap(writer);
         }
     }

@@ -7,7 +7,7 @@ namespace FleetLab
     // Separate admission, shared algorithms. Public task11 entry points retain
     // their existing profile; original1325R2/1326/1328 establish only this new
     // initialized task2 context, not arbitrary tasks or source worlds.
-    internal enum PracticeNavigationProfile { LegacyTask11, InitializedTask2, PairedInitializedTask2 }
+    internal enum PracticeNavigationProfile { LegacyTask11, InitializedTask2, PairedInitializedTask2, ClockedPairedTask2 }
 
     internal static class PracticeInitializedNavigationContext
     {
@@ -49,6 +49,24 @@ namespace FleetLab
                 (fleets[at + 482] != 254 && fleets[at + 482] != 255) ||
                 clock < 44386 || clock > 44346 + maximumPolls * 40 || (clock - 44346) % 40 != 0)
                 throw new NotSupportedException("Paired arrival retains original task2/owner1/roster speed/intent2 and supplied clock.");
+        }
+        // Original1422 / independent1423 / fresh1425:256 supplied clock frames.
+        // Only actor16 navigates in these profiles; actor17 remains active but
+        // its collision byte and initialized grid retain their earlier values.
+        internal static void ValidateClockedPair(PracticeAiRouteGrid grid, byte[] fleets,
+            PracticeAiSharedBacking backing, int clock, int maximumFrames)
+        {
+            if (maximumFrames != 256) throw new NotSupportedException("Only the compared256-frame clock span is admitted.");
+            if (grid == null || backing == null) throw new ArgumentNullException("grid/backing");
+            if (fleets == null || fleets.Length != 123000) throw new InvalidDataException("Complete fleet pool required.");
+            int at = 16 * 492; var task = backing.CopyTaskRecord(16); int nav = BitConverter.ToInt32(task,304);
+            if (grid.TaskSlot != 16 || BitConverter.ToInt32(fleets,at) != 1 || BitConverter.ToInt16(fleets,at+4) != 16 ||
+                BitConverter.ToInt16(fleets,at+6) != 1 || BitConverter.ToInt16(fleets,at+60) != 3 || fleets[at+485] != 2 ||
+                BitConverter.ToInt32(task,0) != 2 || BitConverter.ToInt32(task,308) != -2 ||
+                BitConverter.ToUInt32(task,204) != 0x4b47a0u+(uint)at || BitConverter.ToUInt32(task,208) != grid.NormalizedTableReference ||
+                (nav != 0 && nav != 1) || (fleets[at+482] != 254 && fleets[at+482] != 255) ||
+                clock < 12345 || clock > 267345 || (clock-12345)%1000 != 0)
+                throw new NotSupportedException("Clocked navigation retains compared actor16/task2/owner1 and supplied body samples.");
         }
         internal static void Pin(byte[] bytes, int length, string expected)
         {
