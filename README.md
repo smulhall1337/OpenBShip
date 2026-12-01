@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.165**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.166**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,14 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## First consumer flight study
+
+Open **Recovered maps -> First consumer flight (study)...**. The separate copy starts after the verified first consumer pass, using timer 12345 and an empty initial projectile pool. Click **1 supplied update**, **Up to 32 updates**, or **Watch to boundary** to inspect the two projectiles. The close-up shows source world X across and Y down; numeric rows show the recovered coordinates and deadlines. Integer rounding can leave a coordinate unchanged on a step.
+
+The default supplied delta is 40 ms. **Advance to first deadline - 1** stops at clock 15554 for seed 731 or 15654 for seed 0, retaining both active projectile records. A final shorter clock jump retains the applied prior delta; no expiry or hit is executed. Compare the original-checked deltas 1, 16 and 333, then **Load selected copy**. These are explicit diagnostic clock inputs; the 60 ms playback cadence is a modern viewing aid.
+
+Reset restores the applied seed/delta while retaining pending edits. History and **Inspect unit** change only the view and pause playback; focus loss also pauses without automatic resume. Scroll to see the complete history table, while Pause and Close stay fixed. Enter loads once per press; Escape closes. This composition matches **1,535 complete original future states across eight supplied histories**, with a separate fresh data-only replay. Ships, consumed requests, ammunition and RNG remain at their copied launch values. Flight stops strictly before the first expiry, including the other projectile's later deadline. Impact, effects, damage, further AI firing, the complete parent frame and natural battle pacing remain outside this study. Earlier guarded flight studies retain their contracts. Export eleven previews with `--render-first-flight`; `--first-flight-ui-check <report>` checks the four new form groups against packaged resources.
 
 ## First consumer pass study
 

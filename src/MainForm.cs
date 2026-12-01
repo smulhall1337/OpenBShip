@@ -100,7 +100,7 @@ namespace FleetLab {
             solo=new SoloSetup(assets);solo.Visible=false;solo.StartClassicRequested+=delegate{OpenFleet();};solo.ReturnRequested+=delegate{solo.Pause();solo.Visible=false;front.Visible=true;front.Begin();SuppressHeldControls();};
             fleet=new FleetSetup(assets);fleet.Visible=false;fleet.ReturnRequested+=delegate{fleet.Reset();fleet.Visible=false;solo.Visible=true;solo.BringToFront();solo.Canvas.Focus();SuppressHeldControls();UpdateView();};entry=new EntryPlayer(assets);entry.Visible=false;entry.Ready+=delegate{CommitFleet();};entry.ReturnRequested+=delegate{entry.Reset();entry.Visible=false;fleet.Visible=true;fleet.BringToFront();fleet.Canvas.Focus();SuppressHeldControls();UpdateView();};fleet.StartRequested+=delegate{OpenEntry();};
             ending.MenuRequested+=delegate{if(!disposed&&tabs.SelectedIndex==3){startupPage.Reset();startupPage.Visible=false;creditsPage.Reset();creditsPage.Visible=false;prefsPage.Reset();prefsPage.Visible=false;entry.Reset();entry.Visible=false;fleet.Reset();fleet.Visible=false;solo.Reset();solo.Visible=false;front.Visible=true;front.Reset();tabs.SelectedIndex=4;}};
-            Text="Battleship Fleet Lab 0.165 — First consumer pass";
+            Text="Battleship Fleet Lab 0.166 — First consumer flight";
             ClientSize=new Size(1220,840);
             MinimumSize=new Size(1040,780);
             StartPosition=FormStartPosition.CenterScreen;
@@ -336,6 +336,9 @@ namespace FleetLab {
             var mixedMovingButton=new Button{Text="Policy + moving fleets (study)…",Name="openMixedMovingStudy",AutoSize=true};
             mixedMovingButton.AccessibleDescription="Compare recovered carrier policy, ship navigation and two scheduler movement batches in seven bounded copied scenarios.";mapHeader.Controls.Add(mixedMovingButton);
             mixedMovingButton.Click+=delegate{try{string programs=Path.Combine(Path.GetDirectoryName(assets),"Programs");var startup=PracticeMapStartup.CreateBssb202(programs,File.ReadAllBytes(Path.Combine(assets,"Graphics","BSSB202.SCN")),731);using(var study=new PracticeMixedNavigationStudy(programs,startup,true))study.ShowDialog(this);}catch(IOException e){MessageBox.Show(this,e.Message,"Policy + moving fleets study");}catch(NotSupportedException e){MessageBox.Show(this,e.Message,"Policy + moving fleets study");}catch(UnauthorizedAccessException e){MessageBox.Show(this,e.Message,"Policy + moving fleets study");}SuppressHeldControls();};
+            var firstFlightButton=new Button{Text="First consumer flight (study)...",Name="openFirstFlightStudy",AutoSize=true};mapHeader.Controls.Add(firstFlightButton);
+            firstFlightButton.AccessibleDescription="Inspect copied future-only motion after the first consumer pass. Supplied clock updates stop before expiry;no impact or damage.";
+            firstFlightButton.Click+=delegate{try{using(var study=new PracticeFirstFlightStudy(Path.Combine(Path.GetDirectoryName(assets),"Programs")))study.ShowDialog(this);}catch(IOException e){MessageBox.Show(this,e.Message,"First consumer flight");}catch(NotSupportedException e){MessageBox.Show(this,e.Message,"First consumer flight");}SuppressHeldControls();};
             var firstConsumerButton=new Button{Text="First consumer pass (study)...",Name="openFirstConsumerStudy",AutoSize=true};mapHeader.Controls.Add(firstConsumerButton);
             firstConsumerButton.AccessibleDescription="Inspect one original consumer pass on copied frame65 requests with explicit timer and capacity fixtures. No flight or damage.";
             firstConsumerButton.Click+=delegate{try{using(var study=new PracticeFirstConsumerStudy(Path.Combine(Path.GetDirectoryName(assets),"Programs")))study.ShowDialog(this);}catch(IOException e){MessageBox.Show(this,e.Message,"First consumer study");}catch(NotSupportedException e){MessageBox.Show(this,e.Message,"First consumer study");}SuppressHeldControls();};
@@ -996,6 +999,17 @@ namespace FleetLab {
         }
         // A fresh public checkout can verify this new asset-dependent flow
         // without repeating every unchanged study after the full suite passes.
+        public int CheckFirstFlightUi(string report)
+        {
+            previewMode=true;sound.Enabled=false;clip.SetSound(false);battleMovie.SetSound(false);ending.SetSound(false);creditsPage.SetSound(false);startupPage.SetSound(false);if(archive!=null)archive.SetSound(false);
+            ShowInTaskbar=false;StartPosition=FormStartPosition.Manual;Location=new Point(-20000,-20000);Show();Application.DoEvents();
+            var results=new List<string>();int failed=0;
+            Action<string,Action> check=delegate(string name,Action test){try{test();results.Add("PASS "+name);}catch(Exception e){failed++;results.Add("FAIL "+name+": "+e.Message);}};
+            PracticeFirstFlightFormChecks.Run(check,assets,this);
+            results.Add("First flight UI checks passed="+(results.Count-failed)+" failed="+failed);
+            results.Add("Actual packaged forms with copied public resources;input/focus edges are simulated. No audible playback or physical display/controller acceptance inferred.");
+            File.WriteAllLines(report,results.ToArray());Close();return failed==0?0:1;
+        }
         public int CheckFirstConsumerUi(string report)
         {
             previewMode=true;sound.Enabled=false;clip.SetSound(false);battleMovie.SetSound(false);ending.SetSound(false);creditsPage.SetSound(false);startupPage.SetSound(false);if(archive!=null)archive.SetSound(false);
@@ -1101,7 +1115,7 @@ namespace FleetLab {
             PracticePairedArrivalFormChecks.Run(check,assets,this);
             PracticePairedClockFormChecks.Run(check,assets,this);
             PracticePairedCadenceFormChecks.Run(check,assets,this);
-            PracticeFirstConsumerFormChecks.Run(check,assets,this);PracticeOwnerRequestsFormChecks.Run(check,assets,this);PracticeVisibleOwnerFormChecks.Run(check,assets,this);PracticePairedLevelsFormChecks.Run(check,assets,this);PracticePairedDifficultyFormChecks.Run(check,assets,this);
+            PracticeFirstFlightFormChecks.Run(check,assets,this);PracticeFirstConsumerFormChecks.Run(check,assets,this);PracticeOwnerRequestsFormChecks.Run(check,assets,this);PracticeVisibleOwnerFormChecks.Run(check,assets,this);PracticePairedLevelsFormChecks.Run(check,assets,this);PracticePairedDifficultyFormChecks.Run(check,assets,this);
             PracticeNavigationClockFormChecks.Run(check,assets,this);
             PracticeNavigationPhaseFormChecks.Run(check,assets,this);
             check("Map spawn-zone tab exposes recovered sectors and supplied reservation counts",delegate {
