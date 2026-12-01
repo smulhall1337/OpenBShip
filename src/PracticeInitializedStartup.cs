@@ -33,6 +33,12 @@ namespace FleetLab
             if(rawDifficulty!=3||(seed!=731&&seed!=0)||profile!=(seed==731?7:15))throw new NotSupportedException("Only the compared rawdifficulty3 pair fixture is admitted.");
             return new PracticeInitializedStartup(tables,programs,map,file,seed,0,3,0xcd,false,profile);
         }
+        // Original1474 / independent1475 / fresh1477: additional explicit fixtures.
+        internal static PracticeInitializedStartup CreateIntermediateDifficultyIntentFixture(PracticeReinforcementTables tables,string programs,byte[] map,byte[] file,uint seed,int profile,int rawDifficulty)
+        {
+            if((rawDifficulty!=1&&rawDifficulty!=2)||(seed!=731&&seed!=0)||profile!=(seed==731?7:15))throw new NotSupportedException("Only compared intermediate difficulty pair fixtures are admitted.");
+            return new PracticeInitializedStartup(tables,programs,map,file,seed,0,rawDifficulty,0xcd,false,profile);
+        }
         PracticeInitializedStartup(PracticeReinforcementTables tables,string programs,byte[] map,byte[] file,uint seed,int owner,int difficulty,byte fill,bool catchUp,int fixture=-1)
         {
             this.tables=tables;this.programs=programs;this.map=(byte[])map.Clone();presetFile=(byte[])file.Clone();StartupSeed=seed;LocalOwner=owner;Difficulty=difficulty;DiagnosticFill=fill;CatchUp=catchUp;CorpusProfile=fixture>=0?fixture:(catchUp?24:0)+(seed==731?0:12)+(difficulty==0?0:6)+(owner==-2?0:owner==0?2:4)+(fill==0xcd?0:1);

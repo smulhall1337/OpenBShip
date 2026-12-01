@@ -77,7 +77,13 @@ namespace FleetLab
             PracticeInitializedNavigationContext.ValidateDifficultyPair(grid,fleets,backing,bodyClock,1024);
             return EvaluateCore(grid,fleets,terrain,backing,14,-1,bodyClock,4000,2,true,PracticeNavigationProfile.DifficultyPairedTask2,1024);
         }
-        static PracticeQueuedNavigationResult EvaluateCore(PracticeAiRouteGrid grid, byte[] fleets,
+        internal static PracticeQueuedNavigationResult EvaluateForIntermediateDifficultyPair(PracticeAiRouteGrid grid,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,int bodyClock,int rawDifficulty)
+        {
+            if(rawDifficulty!=1&&rawDifficulty!=2)throw new NotSupportedException("Only compared intermediate difficulty is admitted.");
+            PracticeInitializedNavigationContext.ValidateIntermediateDifficultyPair(grid,fleets,backing,bodyClock,1024);
+            var profile=rawDifficulty==1?PracticeNavigationProfile.DifficultyOnePairedTask2:PracticeNavigationProfile.DifficultyTwoPairedTask2;
+            return EvaluateCore(grid,fleets,terrain,backing,14,-1,bodyClock,PracticeInitializedNavigationContext.DelayFor(profile),2,true,profile,1024);
+        }        static PracticeQueuedNavigationResult EvaluateCore(PracticeAiRouteGrid grid, byte[] fleets,
             byte[] secondary, PracticeAiSharedBacking backing, int selectedFleet, int selectedPoint,
             int sourceClock, int delayWeight, int ownerPolicy, bool movementCollision, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11, int maximumPolls = 320)
         {
@@ -87,7 +93,7 @@ namespace FleetLab
                 throw new NotSupportedException("Queued navigation actor lies outside its explicit comparison profile.");
             if(fleets==null||fleets.Length!=123000||secondary==null||secondary.Length!=246000)
                 throw new InvalidDataException("Queued navigation requires complete primary and secondary fleet pools.");
-            if((ownerPolicy!=0&&ownerPolicy!=2)||delayWeight!=(profile==PracticeNavigationProfile.DifficultyPairedTask2?4000:32000))
+            if((ownerPolicy!=0&&ownerPolicy!=2)||delayWeight!=PracticeInitializedNavigationContext.DelayFor(profile))
                 throw new NotSupportedException("The start histories use owner policy0/2 and delay weight32000.");
             if(profile!=PracticeNavigationProfile.LegacyTask11 ? selectedFleet!=14||selectedPoint!=-1 : selectedFleet!=16&&selectedFleet!=249)
                 throw new NotSupportedException("The compared selected fleet is actor16 or dormant249.");

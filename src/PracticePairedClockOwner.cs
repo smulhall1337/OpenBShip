@@ -41,7 +41,7 @@ namespace FleetLab
                 clock!=PracticePairedClock.SourceSampleAt(profile,frame)||selectedWaypoint!=4&&selectedWaypoint!=-1)
                 throw new NotSupportedException("Only the compared active clock/phase/frame sequence is admitted.");
             if(first==null||second==null||first.TaskSlot!=16||second.TaskSlot!=17)throw new InvalidDataException("Initialized pair grids16/17 required.");
-            int delayWeight=profile==PracticePairedClockProfile.Difficulty3Cadence?4000:32000;
+            int delayWeight=profile==PracticePairedClockProfile.Difficulty1Cadence?16000:profile==PracticePairedClockProfile.Difficulty2Cadence?8000:profile==PracticePairedClockProfile.Difficulty3Cadence?4000:32000;
             for(int slot=0;slot<250;slot++)
             {
                 int at=slot*492;var task=backing.CopyTaskRecord(slot);bool actor=slot==16||slot==17;
@@ -71,7 +71,7 @@ namespace FleetLab
             {
                 if(slot==16&&(I(backing.CopyTaskRecord(slot),304)!=0||fleets[slot*492+482]!=255))
                 {
-                    var nav=profile==PracticePairedClockProfile.Difficulty3Cadence?PracticeQueuedNavigation.EvaluateForDifficultyPair(first,fleets,terrain,backing,clock):profile==PracticePairedClockProfile.Cadence40Milliseconds?PracticeQueuedNavigation.EvaluateForCadencedPair(first,fleets,terrain,backing,clock):PracticeQueuedNavigation.EvaluateForClockedPair(first,fleets,terrain,backing,clock);
+                    var nav=(profile==PracticePairedClockProfile.Difficulty1Cadence||profile==PracticePairedClockProfile.Difficulty2Cadence)?PracticeQueuedNavigation.EvaluateForIntermediateDifficultyPair(first,fleets,terrain,backing,clock,profile==PracticePairedClockProfile.Difficulty1Cadence?1:2):profile==PracticePairedClockProfile.Difficulty3Cadence?PracticeQueuedNavigation.EvaluateForDifficultyPair(first,fleets,terrain,backing,clock):profile==PracticePairedClockProfile.Cadence40Milliseconds?PracticeQueuedNavigation.EvaluateForCadencedPair(first,fleets,terrain,backing,clock):PracticeQueuedNavigation.EvaluateForClockedPair(first,fleets,terrain,backing,clock);
                     fleets=nav.CopyFleetPool();backing=nav.Backing;first=nav.Grid;
                 }
                 else backing=PracticeNavigationGate.Evaluate(fleets,backing,slot).Backing;
@@ -107,7 +107,7 @@ namespace FleetLab
                     else if(goal==2&&I(record,304)==1)
                     {
                         if(slot!=16)throw new NotSupportedException("Only clocked actor16 navigation was compared.");
-                        var route=PracticeGoalRoute.BuildForInitializedIntent(first,fleets,terrain,backing,clock,false,(profile==PracticePairedClockProfile.Cadence40Milliseconds||profile==PracticePairedClockProfile.Difficulty3Cadence)?1024:256,profile==PracticePairedClockProfile.Difficulty3Cadence?PracticeNavigationProfile.DifficultyPairedTask2:profile==PracticePairedClockProfile.Cadence40Milliseconds?PracticeNavigationProfile.CadencedPairedTask2:PracticeNavigationProfile.ClockedPairedTask2);
+                        var route=PracticeGoalRoute.BuildForInitializedIntent(first,fleets,terrain,backing,clock,false,(profile==PracticePairedClockProfile.Cadence40Milliseconds||profile==PracticePairedClockProfile.Difficulty3Cadence||profile==PracticePairedClockProfile.Difficulty1Cadence||profile==PracticePairedClockProfile.Difficulty2Cadence)?1024:256,profile==PracticePairedClockProfile.Difficulty1Cadence?PracticeNavigationProfile.DifficultyOnePairedTask2:profile==PracticePairedClockProfile.Difficulty2Cadence?PracticeNavigationProfile.DifficultyTwoPairedTask2:profile==PracticePairedClockProfile.Difficulty3Cadence?PracticeNavigationProfile.DifficultyPairedTask2:profile==PracticePairedClockProfile.Cadence40Milliseconds?PracticeNavigationProfile.CadencedPairedTask2:PracticeNavigationProfile.ClockedPairedTask2);
                         backing=route.Backing;first=route.Grid;
                     }
                     else if(goal==2||goal==3)

@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.161**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.162**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -100,13 +100,20 @@ Evidence covers **1,316 complete original states** and **2,560 nineteen-field ac
 
 ## Original AI difficulty study
 
-Open **Recovered maps → AI difficulty comparison (study)…** directly. It starts a separate copied **raw difficulty 3** profile with supplied 40 ms samples. The original initializer scales the copied weights from **32000 / 10000 / 40000** to **4000 / 1250 / 5000**. The view shows their effect on the admitted AI wait and route timing. Original menu labels such as Easy/Hard have not been verified for these raw values.
+Open **Recovered maps → AI difficulty comparison (study)…**. The **Clock experiment** selector now includes all four recovered raw difficulty values. Choose a profile, **Load selected copy**, then **Apply copied terrain**. The raw-0 profile is **40 ms · 1,024 frames**; the other three identify their raw value. Original menu names remain unverified.
 
-Choose clear terrain, Load and apply terrain. **Watch to frame 65** reaches deadline **18,905 ms**. At **165**, the clock equals that deadline while the owner update is unscheduled. At **193**, the next scheduled owner update emits the waypoint with both positions unchanged. **Watch next movement** reaches **223**. With the copied obstacle, **Watch next nav change** reaches **224**, and the first detour movement occurs at **255**. Both starting seeds are compared.
+Each profile uses the same copied fleets, supplied 40 ms samples and bounded 1,024-frame history. The original initializer supplies these weights and observed boundaries:
 
-Choose **40 ms · 1,024 frames** and Load to restore raw difficulty 0: its deadline is 46,905, aligned equality holds at 865, emission occurs at 897 and first movement at 916. Reset retains the applied setting and pending selector edits. All earlier clock/navigation factories retain their guards; raw 3 has a separate prepared startup and navigation admission. The normal battle and settings are preserved.
+| Raw value | Copied weights | Wait deadline | Clock equality | Waypoint emitted | First clear movement | Obstacle navigation / first detour |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 32000 / 10000 / 40000 | 46905 | frame 865, aligned and held | 897 | 916 | 917 / 948 |
+| 1 | 16000 / 5000 / 20000 | 30905 | frame 465, unaligned | 481 | 507 | 508 / 538 |
+| 2 | 8000 / 2500 / 10000 | 22905 | frame 265, unaligned | 289 | 318 | 319 / 349 |
+| 3 | 4000 / 1250 / 5000 | 18905 | frame 165, unaligned | 193 | 223 | 224 / 255 |
 
-The raw-3 composition matches **4,108 complete original states across four controlled histories**, independently checked and replayed from a source-only archive. These compare all three initialized weights, runtime pools, heap rows, shared RNG/backing, phase, clocks, scheduler, selection and cleanup. Other AI policies, visible targets, natural pacing and complete Practice gameplay remain unfinished. This release admits raw 0 and 3 in the copied cadence study; the intermediate values require separate composition evidence and implementation. Export twelve software previews with `--render-paired-difficulty` and a fresh directory.
+The first wait starts at frame 65 in each profile. Reaching clock equality, emitting a waypoint and moving are distinct source events. The intermediate values match 8,216 complete original state packets across eight supplied histories; raw 0 and raw 3 each retain their separate 4,108-packet baselines. Only fleet 16 navigates in these controlled histories.
+
+Use **Watch next movement**, **Watch next nav change**, the clock table and history to compare the boundaries. Editing choices stays pending until Load; Reset restores the applied copy. Focus loss, history selection, reset and close stop accelerated playback. The maps, colors, history and playback controls are modern inspection aids. These comparisons establish specific recovered wait and route timing, while general AI, visible-target behavior, natural application pacing and a complete Practice battle remain unfinished. The earlier repeated-sample and pause experiments retain their 256-frame limits.
 
 ## Clock and initialized fleets
 

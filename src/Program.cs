@@ -8,6 +8,7 @@ namespace FleetLab {
             try {
                 if(args.Length==2&&args[0]=="--audio-check")return WaveOutput.CheckDevice(Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-initialized-startup")return PracticeInitializedStartupFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
+                if(args.Length==2&&args[0]=="--render-paired-levels")return PracticePairedLevelsFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-paired-difficulty")return PracticePairedDifficultyFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-paired-cadence")return PracticePairedCadenceFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-paired-clock")return PracticePairedClockFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));

@@ -29,7 +29,7 @@ namespace FleetLab
 
         internal PracticePairedClockStudy(string programs,bool cadence=false,int rawDifficulty=0)
         {
-            if(rawDifficulty!=0&&rawDifficulty!=3||rawDifficulty==3&&!cadence)throw new NotSupportedException("Only the compared raw0/raw3 cadence study settings are admitted.");
+            if(rawDifficulty<0||rawDifficulty>3||rawDifficulty!=0&&!cadence)throw new NotSupportedException("Only the four compared raw difficulty cadence settings are admitted.");
             this.programs=programs;tables=PracticeReinforcementTables.Load(programs);
             string graphics=Path.Combine(Path.GetDirectoryName(programs),"Assets","Graphics");
             map=File.ReadAllBytes(Path.Combine(graphics,"BSSB202.SCN"));presets=File.ReadAllBytes(Path.Combine(graphics,"WORLDDOM.FLT"));
@@ -44,7 +44,7 @@ namespace FleetLab
             content.Controls.Add(Caption("The original header samples time before active AI and completes the clock afterward.\r\nContinuous phase starts at 31; two original fleets choose their first tasks under this supplied clock. This is a partial Practice study."));
             var choices=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true};
             choices.Controls.Add(Caption("Seed"));Choice(seed,"clockPairSeed",new object[]{731u,0u},0,85);choices.Controls.Add(seed);
-            choices.Controls.Add(Caption("Clock experiment"));Choice(profile,"clockPairProfile",new object[]{"1,000 ms sample steps","Repeat sample at frame 65","Repeat + pause frames 65–67","40 ms · 1,024 frames","40 ms · raw difficulty 3"},rawDifficulty==3?4:cadence?3:1,245);choices.Controls.Add(profile);
+            choices.Controls.Add(Caption("Clock experiment"));Choice(profile,"clockPairProfile",new object[]{"1,000 ms sample steps","Repeat sample at frame 65","Repeat + pause frames 65–67","40 ms · 1,024 frames","40 ms · raw difficulty 3","40 ms · raw difficulty 1","40 ms · raw difficulty 2"},rawDifficulty==1?5:rawDifficulty==2?6:rawDifficulty==3?4:cadence?3:1,245);choices.Controls.Add(profile);
             Choice(terrain,"clockPairTerrain",new object[]{"Clear terrain","One copied obstacle for F16"},1,195);choices.Controls.Add(terrain);
             choices.Controls.Add(Caption("Inspect actor"));Choice(actor,"clockPairActor",new object[]{16,17},0,70);choices.Controls.Add(actor);content.Controls.Add(choices);
             var actions=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill};
@@ -92,7 +92,7 @@ namespace FleetLab
         void Safe(Action action){try{action();}catch(Exception exception){Stop("Study stopped: "+exception.Message);}}
         void LoadCopy(bool reset)
         {
-            Stop(null);var next=reset?Snapshot.Reset():profile.SelectedIndex==4?PracticePairedClock.CreateDifficultyCadence(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex,3):profile.SelectedIndex==3?PracticePairedClock.CreateCadence(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex):PracticePairedClock.Create(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex,(PracticePairedClockProfile)profile.SelectedIndex);
+            Stop(null);var next=reset?Snapshot.Reset():profile.SelectedIndex>=5?PracticePairedClock.CreateIntermediateDifficultyCadence(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex,profile.SelectedIndex-4):profile.SelectedIndex==4?PracticePairedClock.CreateDifficultyCadence(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex,3):profile.SelectedIndex==3?PracticePairedClock.CreateCadence(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex):PracticePairedClock.Create(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex,(PracticePairedClockProfile)profile.SelectedIndex);
             Snapshot=next;history.Clear();history.Add(next);status.Text="Prepared task-0 copy. Apply copied terrain before stepping the source clock.";Sync(true);
         }
         void Remember(PracticePairedClock next){Snapshot=next;history.Add(next);if(history.Count>192)history.RemoveAt(0);}
@@ -130,7 +130,16 @@ namespace FleetLab
             text.AppendLine("Phase "+s.PhaseBefore+" → "+s.PhaseCounter+"; pause WORD "+s.PauseWord+"; driver called "+s.DriverCalled+"; aligned owner visit "+(s.DriverCalled&&(s.PhaseCounter&31)==0)+".");
             foreach(int slot in new[]{16,17}){var f=s.Fleet(slot);text.AppendLine("F"+slot+" "+f.Position+"; task "+f.TaskKind+" / goal "+f.Goal+"; cached target "+f.Destination+"; first point "+f.FirstWaypoint+"; deadline "+f.Deadline+"; navigation "+f.NavigationFlag+"; speed WORD "+f.SpeedWord+".");}
             text.AppendLine("Both fleets share RNG "+s.World.RandomState+" and candidate/backing state. Cursor "+s.Cursor+" / cycles "+s.CompletedCycles+". Selected waypoint "+s.SelectedWaypoint+"; route UI requests "+s.RouteUiRequests+".");
-            if(s.Profile==PracticePairedClockProfile.Difficulty3Cadence)
+            if(s.Profile==PracticePairedClockProfile.Difficulty1Cadence||s.Profile==PracticePairedClockProfile.Difficulty2Cadence)
+            {
+                bool one=s.Startup.Difficulty==1;
+                text.AppendLine("Raw difficulty "+s.Startup.Difficulty+": original copied weights "+string.Join(" / ",Array.ConvertAll(s.Startup.CopyWeights(),x=>x.ToString()))+". Original menu names remain unverified.");
+                text.AppendLine("Wait at frame 65; deadline "+(one?30905:22905)+". Clock equality at "+(one?465:265)+" is unaligned, so it does not execute an owner visit.");
+                text.AppendLine("Frame "+(one?481:289)+" emits the waypoint with positions unchanged. First scheduler admission at "+(one?507:318)+" moves clear fleets or blocks F16 on the copied obstacle.");
+                text.AppendLine("F16 starts navigation at "+(one?508:319)+" and first moves along the detour at "+(one?538:349)+". Only F16 navigates in these histories.");
+                text.AppendLine("All four raw levels use the same prepared fleets and supplied 40 ms clock. This isolates original initializer scaling; it does not establish every difficulty policy.");
+            }
+            else if(s.Profile==PracticePairedClockProfile.Difficulty3Cadence)
             {
                 text.AppendLine("Raw difficulty 3: the original initializer scales 32000/10000/40000 to 4000/1250/5000. The original menu labels are not yet verified.");
                 text.AppendLine("First wait at frame 65: body time 14905 + 4000 = deadline 18905. The aligned visit at 161 holds before the deadline; equality at 165 is unaligned.");
@@ -156,7 +165,8 @@ namespace FleetLab
         }
         int Milestone(Target target)
         {
-            if(Snapshot!=null&&Snapshot.Profile==PracticePairedClockProfile.Difficulty3Cadence)
+            if(Snapshot!=null&&(Snapshot.Profile==PracticePairedClockProfile.Difficulty1Cadence||Snapshot.Profile==PracticePairedClockProfile.Difficulty2Cadence))
+                return target==Target.Frame64?65:target==Target.Frame65?(Snapshot.Startup.Difficulty==1?465:265):(Snapshot.Startup.Difficulty==1?481:289);            if(Snapshot!=null&&Snapshot.Profile==PracticePairedClockProfile.Difficulty3Cadence)
                 return target==Target.Frame64?65:target==Target.Frame65?165:193;
             bool cadence=Snapshot!=null&&Snapshot.Profile==PracticePairedClockProfile.Cadence40Milliseconds;
             return target==Target.Frame64?(cadence?864:64):target==Target.Frame65?(cadence?865:65):(cadence?897:68);

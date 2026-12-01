@@ -329,7 +329,7 @@ namespace FleetLab {
             PracticePairedArrivalChecks.Run(check,assets);
             PracticePairedClockChecks.Run(check,assets);
             PracticePairedCadenceChecks.Run(check,assets);
-            PracticePairedDifficultyChecks.Run(check,assets);
+            PracticePairedLevelsChecks.Run(check,assets);PracticePairedDifficultyChecks.Run(check,assets);
             PracticeNavigationCollisionChecks.Run(check,checkEvidence,assets);
             PracticeNavigationTraceChecks.Run(check,checkEvidence,assets);
             PracticeServiceWaypointStudyStateChecks.Run(check,assets);

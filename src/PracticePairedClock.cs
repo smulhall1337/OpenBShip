@@ -4,14 +4,14 @@ using System.Drawing;
 
 namespace FleetLab
 {
-    internal enum PracticePairedClockProfile { FastSamples, RepeatedSample, RepeatedAndPaused, Cadence40Milliseconds, Difficulty3Cadence }
+    internal enum PracticePairedClockProfile { FastSamples, RepeatedSample, RepeatedAndPaused, Cadence40Milliseconds, Difficulty3Cadence, Difficulty1Cadence, Difficulty2Cadence }
 
     // Separate original1422/independent1423/archive1424R2/fresh1425 contract.
     // Clock samples and pause words are supplied,not a natural application loop.
     internal sealed class PracticePairedClock
     {
         internal const int MaximumFrames=256;
-        internal int FrameLimit {get{return (Profile==PracticePairedClockProfile.Cadence40Milliseconds||Profile==PracticePairedClockProfile.Difficulty3Cadence)?1024:MaximumFrames;}}
+        internal int FrameLimit {get{return (Profile==PracticePairedClockProfile.Cadence40Milliseconds||Profile==PracticePairedClockProfile.Difficulty3Cadence||Profile==PracticePairedClockProfile.Difficulty1Cadence||Profile==PracticePairedClockProfile.Difficulty2Cadence)?1024:MaximumFrames;}}
         readonly PracticePairedIntent initial;
         readonly PracticePairedClockOwner owner;
         readonly PracticeAiSharedBacking backing;
@@ -62,11 +62,11 @@ namespace FleetLab
         internal static uint CadenceSampleAt(int frame)
         {if(frame<1||frame>1024)throw new ArgumentOutOfRangeException("frame");return(uint)(12345+(frame-1)*40);}
         internal static uint SourceSampleAt(PracticePairedClockProfile profile,int frame)
-        {return (profile==PracticePairedClockProfile.Cadence40Milliseconds||profile==PracticePairedClockProfile.Difficulty3Cadence)?CadenceSampleAt(frame):SampleAt(profile,frame);}
+        {return (profile==PracticePairedClockProfile.Cadence40Milliseconds||profile==PracticePairedClockProfile.Difficulty3Cadence||profile==PracticePairedClockProfile.Difficulty1Cadence||profile==PracticePairedClockProfile.Difficulty2Cadence)?CadenceSampleAt(frame):SampleAt(profile,frame);}
         internal static short SourcePauseAt(PracticePairedClockProfile profile,int frame)
-        {if(profile==PracticePairedClockProfile.Cadence40Milliseconds||profile==PracticePairedClockProfile.Difficulty3Cadence){CadenceSampleAt(frame);return 0;}return PauseAt(profile,frame);}
+        {if(profile==PracticePairedClockProfile.Cadence40Milliseconds||profile==PracticePairedClockProfile.Difficulty3Cadence||profile==PracticePairedClockProfile.Difficulty1Cadence||profile==PracticePairedClockProfile.Difficulty2Cadence){CadenceSampleAt(frame);return 0;}return PauseAt(profile,frame);}
         internal static int SourceActiveAt(PracticePairedClockProfile profile,int frame)
-        {if(profile==PracticePairedClockProfile.Cadence40Milliseconds||profile==PracticePairedClockProfile.Difficulty3Cadence){if(frame<0||frame>1024)throw new ArgumentOutOfRangeException("frame");return frame;}return ActiveAt(profile,frame);}
+        {if(profile==PracticePairedClockProfile.Cadence40Milliseconds||profile==PracticePairedClockProfile.Difficulty3Cadence||profile==PracticePairedClockProfile.Difficulty1Cadence||profile==PracticePairedClockProfile.Difficulty2Cadence){if(frame<0||frame>1024)throw new ArgumentOutOfRangeException("frame");return frame;}return ActiveAt(profile,frame);}
         internal static PracticePairedClock CreateCadence(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,
             uint seed,PracticeIntentTerrainProfile terrain)
         {
@@ -82,7 +82,11 @@ namespace FleetLab
                 throw new NotSupportedException("Only compared rawdifficulty3 clear/copied terrain is admitted here.");
             return Initial(PracticePairedIntent.CreateDifficultyFixture(tables,programs,map,presets,seed,3),new PracticePairedClockOwner(programs),terrain,PracticePairedClockProfile.Difficulty3Cadence);
         }
-        internal static PracticePairedClock Create(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,
+        internal static PracticePairedClock CreateIntermediateDifficultyCadence(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,uint seed,PracticeIntentTerrainProfile terrain,int rawDifficulty)
+        {
+            if((rawDifficulty!=1&&rawDifficulty!=2)||(terrain!=PracticeIntentTerrainProfile.Clear&&terrain!=PracticeIntentTerrainProfile.SingleCopiedObstacle))throw new NotSupportedException("Only compared raw difficulty 1/2 clear/copied terrain is admitted here.");
+            return Initial(PracticePairedIntent.CreateIntermediateDifficultyFixture(tables,programs,map,presets,seed,rawDifficulty),new PracticePairedClockOwner(programs),terrain,rawDifficulty==1?PracticePairedClockProfile.Difficulty1Cadence:PracticePairedClockProfile.Difficulty2Cadence);
+        }        internal static PracticePairedClock Create(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,
             uint seed,PracticeIntentTerrainProfile terrain,PracticePairedClockProfile profile)
         {
             ValidateProfile(profile);if(terrain!=PracticeIntentTerrainProfile.Clear&&terrain!=PracticeIntentTerrainProfile.SingleCopiedObstacle)throw new NotSupportedException("Only compared clear/copied-obstacle terrain is admitted.");
