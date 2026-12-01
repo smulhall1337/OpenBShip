@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.152**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.153**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -793,3 +793,13 @@ All **544 complete original states across four controlled histories** match, inc
 The **Moving AI** selector retains **Frozen after first waypoint** as the default and adds **Recovered interleaved owner**. Load applies the selection; Reset retains the applied mode. In interleaved mode, the recovered phase/owner driver runs before each supplied movement poll. At poll 31, source phase 223 still has goal 4; poll 32 reaches phase 224 and the existing-route handler sets goal 2. The reference stays -2, so the cached destination and RNG remain unchanged. By poll 128, phase is 320 with four aligned owner visits. Fleet positions match the frozen baseline.
 
 An additional **544 complete original states** match for this closed interleaved profile. Exact paired original captures differ only in phase/driver/caller diagnostics and the goal field; the source fleet pools and other recorded state remain identical. The AI and movement views carry their overlapping runtime bytes between visits. Other policies, targets, navigation, extra waypoints and arrival remain outside this contract. This establishes a bounded interleaved owner/movement sequence; natural clock pacing and a full Practice game remain incomplete. Export eight interleaved form previews with `--render-interleaved-intent` and a fresh directory.
+
+## Arrival and wait study
+
+From **Waypoint movement**, open **Arrival / wait study (separate copy)…**. This separate long profile fixes the first phase at 32 and supports startup seeds 731 and 0. **Play to first arrival** advances the copied intent and movement sequence. **Play to next boundary** then stops at the post-arrival wait, exact deadline hold, and later cached-point emission. **Play to cap + release** stops after 8,192 motion polls and releases the recorded heap. Manual stepping, 32-poll batches and bounded change searches remain available.
+
+Playback is an accelerated inspection aid; it uses the supplied 40 ms source clock. **Pause playback** and **Close** remain visible while content scrolls. Focus loss pauses playback without automatic resumption. Reset stops playback and restores the applied seed while retaining pending edits. The history retains the latest 192 inspection states to bound memory; earlier rows are dropped. The world trail joins recorded integer positions, and the local zoom follows the fleet.
+
+For seed 731, first arrival is poll 6,586 at 250,0; the following wait has deadline 340,026 ms. Equality at poll 7,392 holds goal 3, and poll 7,424 emits the cached point. Seed 0 arrives at poll 4,539 at 530,490, holds its deadline at poll 5,344 and emits at 5,376. Arrival clears the selected fleet 14's runtime fields while fleet 16 is the arriving actor; inspect runtime fleet 14 to see the retained-state difference.
+
+Evidence covers **16,384 scalar visits and 1,219 sampled complete original states across two long histories**. Full samples include the first 128 polls, each 32-poll boundary, position/route/goal/deadline changes, the intent prefix and cleanup. Sampling record ordinals are diagnostics, not natural game frames. The cached destination remains fixed after arrival in this controlled profile. This does not establish a full patrol system, natural pacing, new-target selection, collision/replanning, combat or complete Practice missions. Export nine previews with `--render-long-intent` and a fresh directory.
