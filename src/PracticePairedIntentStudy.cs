@@ -51,6 +51,7 @@ namespace FleetLab
             choices.Controls.Add(Caption("Inspect actor (view only)")); Combo(viewed, "pairActor", new object[] { 16, 17 }, 0); choices.Controls.Add(viewed); content.Controls.Add(choices);
             var actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
             foreach (var item in new[] { new[] { "pairLoad", "Load selected copy" }, new[] { "pairReset", "Reset applied copy" }, new[] { "pairPrepare", "Prepare both waypoints" }, new[] { "pairStep", "Next source visit" }, new[] { "pair32", "32 normal polls" }, new[] { "pairFinish", "Finish + release" } }) actions.Controls.Add(Button(item[0], item[1]));
+            var navigation=Button("pairNavigationStudy","Collision with two fleets (separate copy)...");actions.Controls.Add(navigation);navigation.Click+=delegate{using(var f=new PracticePairedNavigationStudy(programs)){f.ShowDialog(this);}};
             content.Controls.Add(actions); pending.Name = "pairPending"; pending.AutoSize = true; pending.Dock = DockStyle.Fill; pending.Padding = new Padding(4, 6, 4, 6); content.Controls.Add(pending);
             summary.Name = "pairSummary"; summary.AutoSize = true; summary.Dock = DockStyle.Fill; summary.MinimumSize = new Size(880, 135); summary.Padding = new Padding(8); summary.BackColor = Color.FromArgb(26, 51, 66); content.Controls.Add(summary);
             chart.Name = "pairMap"; chart.Dock = DockStyle.Fill; chart.Height = 355; chart.MinimumSize = new Size(880, 355); content.Controls.Add(chart);

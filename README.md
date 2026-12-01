@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.156**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.157**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -89,6 +89,14 @@ Click **Prepare both waypoints**, then **1 normal poll** three times. With seed 
 Compare first owner phases **31** and **32**. Phase 31 holds both tasks on its first visit; the next aligned visit pushes both tasks and reports two queue UI requests. Phase 32 pushes both immediately. Pending seed/phase edits apply only with Load; actor and historical selections affect inspection only. Source selection remains fleet 14 / unit 20. Close stays visible while the details scroll; Enter loads once per press and Escape closes.
 
 Four controlled original histories support **544 complete state comparisons** and **1,024 nineteen-field actor observations across 512 world polls**. Both actors' destinations and the shared RNG are compared, so equal final RNG alone cannot hide reversed actor order. Geometry, visibility, policies, other fleets and the 40 ms clock remain supplied comparison inputs. This does not establish interactions, collision, arrival, combat, natural pacing or a complete Practice battle. Earlier single-fleet admission contracts remain unchanged. Export eight previews with `--render-paired-intent` and a fresh directory.
+
+## Collision with two fleets
+
+From **Two fleets (separate copy)…**, open **Collision with two fleets (separate copy)…**. This separate comparison preserves the two original actors and adds the recovered fleet-16 navigation grid. First owner phase is fixed at 32. Choose **One obstacle for F16**, then **Prepare waypoints + terrain**; the copied kind-1 obstacle is applied after the six original intent visits. Original map files remain intact.
+
+With seed 731, advance three single polls. Fleet 16 stays at `230,420` with collision byte `FE`, while fleet 17 moves to `227,252`. Poll 4 starts navigation only for fleet 16; poll 5 emits the detour point `240,420`. **Finish + release** stops at 320 polls and frees the copied heap. Fleet 16 ends at `250,410`; fleet 17 ends at `197,272`. Loading **Clear baseline** gives fleet-16 endpoint `230,398` and the same fleet-17 endpoint. Seed 0 also has distinct clear/blocked fleet-16 endpoints and identical fleet-17 endpoints.
+
+Evidence covers **1,316 complete original states** and **2,560 nineteen-field actor observations across 1,280 world polls**, in four controlled histories. Full pools, terrain, shared backing, heap, random state, selection and scheduler match an independent reconstruction and a fresh data-only replay. Only fleet 16's cost-grid rows change. The earlier 128-poll paired API and single-fleet APIs retain their limits. This supports the supplied obstacle profile with both actors active; other collisions, combat, arrival, natural pacing and complete Practice missions remain unfinished. Export eight previews with `--render-paired-navigation` and a fresh directory.
 
 ## Scenario position study
 
@@ -840,4 +848,3 @@ From **Waypoint movement (separate copy)…**, open **Detour arrival / wait (sep
 The three derived arrival witnesses remain in the summary after earlier history rows are dropped. **Play to cap + release** ends the bounded comparison and releases all recorded leases. Playback is accelerated; the source clock still advances by a supplied 40 ms per poll. Pause, focus loss, Load, Reset and Close stop playback, and focus return does not resume it. The latest 192 history states, the cost grid, local costs and the recorded integer trail remain inspectable. Pause and Close stay visible when the content scrolls.
 
 Evidence covers **16,384 nineteen-field scalar visits and 1,094 sampled complete original states across two long obstacle histories**, with an independent data-only comparison and fresh source-only archive replay. Samples include the first 128 polls, each 64-poll boundary, position/waypoint/goal/deadline/navigation/collision/task changes, the intent prefix, copied terrain and cleanup. Capture ordinals count samples, not natural game frames. The recovered route handler scans up to five occupied waypoint X words and rewrites the last occupied point after selecting the cached destination; it does not generally overwrite the first point. Existing short profiles and public task-11 entry points retain their bounds. The allocator, clock and obstacle remain supplied comparison inputs; natural map navigation, new target planning, combat and complete Practice missions remain incomplete. Export ten previews with `--render-navigation-arrival` and a fresh directory.
-

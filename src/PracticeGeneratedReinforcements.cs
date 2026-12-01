@@ -198,5 +198,3 @@ namespace FleetLab
         static int I(byte[] b,int at){return PracticeReinforcementTables.I(b,at);}static int W(byte[] b,int at){return PracticeReinforcementTables.W(b,at);}static void I(byte[] b,int at,int value){PracticeReinforcementTables.I(b,at,value);}static void W(byte[] b,int at,int value){PracticeReinforcementTables.W(b,at,value);}
     }
 }
-
-
