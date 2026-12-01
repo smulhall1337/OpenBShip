@@ -7,7 +7,7 @@ namespace FleetLab
     // Separate admission, shared algorithms. Public task11 entry points retain
     // their existing profile; original1325R2/1326/1328 establish only this new
     // initialized task2 context, not arbitrary tasks or source worlds.
-    internal enum PracticeNavigationProfile { LegacyTask11, InitializedTask2, PairedInitializedTask2, ClockedPairedTask2 }
+    internal enum PracticeNavigationProfile { LegacyTask11, InitializedTask2, PairedInitializedTask2, ClockedPairedTask2, CadencedPairedTask2 }
 
     internal static class PracticeInitializedNavigationContext
     {
@@ -67,6 +67,22 @@ namespace FleetLab
                 (nav != 0 && nav != 1) || (fleets[at+482] != 254 && fleets[at+482] != 255) ||
                 clock < 12345 || clock > 267345 || (clock-12345)%1000 != 0)
                 throw new NotSupportedException("Clocked navigation retains compared actor16/task2/owner1 and supplied body samples.");
+        }
+        // Separate original1440 four1024-frame histories;old256 admission unchanged.
+        internal static void ValidateCadencedPair(PracticeAiRouteGrid grid, byte[] fleets,
+            PracticeAiSharedBacking backing, int clock, int maximumFrames)
+        {
+            if (maximumFrames != 1024) throw new NotSupportedException("Only the compared1024-frame clock span is admitted.");
+            if (grid == null || backing == null) throw new ArgumentNullException("grid/backing");
+            if (fleets == null || fleets.Length != 123000) throw new InvalidDataException("Complete fleet pool required.");
+            int at = 16 * 492; var task = backing.CopyTaskRecord(16); int nav = BitConverter.ToInt32(task,304);
+            if (grid.TaskSlot != 16 || BitConverter.ToInt32(fleets,at) != 1 || BitConverter.ToInt16(fleets,at+4) != 16 ||
+                BitConverter.ToInt16(fleets,at+6) != 1 || BitConverter.ToInt16(fleets,at+60) != 3 || fleets[at+485] != 2 ||
+                BitConverter.ToInt32(task,0) != 2 || BitConverter.ToInt32(task,308) != -2 ||
+                BitConverter.ToUInt32(task,204) != 0x4b47a0u+(uint)at || BitConverter.ToUInt32(task,208) != grid.NormalizedTableReference ||
+                (nav != 0 && nav != 1) || (fleets[at+482] != 254 && fleets[at+482] != 255) ||
+                clock < 12345 || clock > 53265 || (clock-12345)%40 != 0)
+                throw new NotSupportedException("40ms cadence navigation retains compared actor16/task2/owner1 and supplied body samples.");
         }
         internal static void Pin(byte[] bytes, int length, string expected)
         {

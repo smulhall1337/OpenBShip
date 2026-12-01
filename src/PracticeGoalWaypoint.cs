@@ -93,6 +93,8 @@ namespace FleetLab
         {
             if (profile == PracticeNavigationProfile.PairedInitializedTask2)
                 PracticeInitializedNavigationContext.ValidatePaired(grid,fleets,backing,clock,maximumPolls);
+            else if (profile == PracticeNavigationProfile.CadencedPairedTask2)
+                PracticeInitializedNavigationContext.ValidateCadencedPair(grid,fleets,backing,clock,maximumPolls);
             else if (profile == PracticeNavigationProfile.ClockedPairedTask2)
                 PracticeInitializedNavigationContext.ValidateClockedPair(grid,fleets,backing,clock,maximumPolls);
             else if (profile == PracticeNavigationProfile.InitializedTask2)

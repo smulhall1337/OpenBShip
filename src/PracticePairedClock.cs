@@ -4,13 +4,14 @@ using System.Drawing;
 
 namespace FleetLab
 {
-    internal enum PracticePairedClockProfile { FastSamples, RepeatedSample, RepeatedAndPaused }
+    internal enum PracticePairedClockProfile { FastSamples, RepeatedSample, RepeatedAndPaused, Cadence40Milliseconds }
 
     // Separate original1422/independent1423/archive1424R2/fresh1425 contract.
     // Clock samples and pause words are supplied,not a natural application loop.
     internal sealed class PracticePairedClock
     {
         internal const int MaximumFrames=256;
+        internal int FrameLimit {get{return Profile==PracticePairedClockProfile.Cadence40Milliseconds?1024:MaximumFrames;}}
         readonly PracticePairedIntent initial;
         readonly PracticePairedClockOwner owner;
         readonly PracticeAiSharedBacking backing;
@@ -56,6 +57,22 @@ namespace FleetLab
         internal static int ActiveAt(PracticePairedClockProfile profile,int frame)
         {ValidateProfile(profile);if(frame<0||frame>MaximumFrames)throw new ArgumentOutOfRangeException("frame");return frame-(profile==PracticePairedClockProfile.RepeatedAndPaused?Math.Min(3,Math.Max(0,frame-64)):0);}
 
+        // Original1440/independent1441/archive1442/fresh1443. Separate admission;
+        // old Create/SampleAt/PauseAt/ActiveAt retain their256-frame contract.
+        internal static uint CadenceSampleAt(int frame)
+        {if(frame<1||frame>1024)throw new ArgumentOutOfRangeException("frame");return(uint)(12345+(frame-1)*40);}
+        internal static uint SourceSampleAt(PracticePairedClockProfile profile,int frame)
+        {return profile==PracticePairedClockProfile.Cadence40Milliseconds?CadenceSampleAt(frame):SampleAt(profile,frame);}
+        internal static short SourcePauseAt(PracticePairedClockProfile profile,int frame)
+        {if(profile==PracticePairedClockProfile.Cadence40Milliseconds){CadenceSampleAt(frame);return 0;}return PauseAt(profile,frame);}
+        internal static int SourceActiveAt(PracticePairedClockProfile profile,int frame)
+        {if(profile==PracticePairedClockProfile.Cadence40Milliseconds){if(frame<0||frame>1024)throw new ArgumentOutOfRangeException("frame");return frame;}return ActiveAt(profile,frame);}
+        internal static PracticePairedClock CreateCadence(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,
+            uint seed,PracticeIntentTerrainProfile terrain)
+        {
+            if(terrain!=PracticeIntentTerrainProfile.Clear&&terrain!=PracticeIntentTerrainProfile.SingleCopiedObstacle)throw new NotSupportedException("Only compared cadence clear/copied terrain is admitted.");
+            return Initial(PracticePairedIntent.Create(tables,programs,map,presets,seed,32),new PracticePairedClockOwner(programs),terrain,PracticePairedClockProfile.Cadence40Milliseconds);
+        }
         internal static PracticePairedClock Create(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,
             uint seed,PracticeIntentTerrainProfile terrain,PracticePairedClockProfile profile)
         {
@@ -97,13 +114,13 @@ namespace FleetLab
                 var startup=Startup.AdoptPairedArrivalWorld(World.WithNavigationTerrain(terrain),first,second,11,false);
                 return new PracticePairedClock(initial,owner,startup,null,null,first,second,null,TerrainProfile,Profile,true,0,0,Clock,Clock,Clock,12345,31,31,4,0,false,false,0x13579bdf,0);
             }
-            if(WorldFrames==MaximumFrames)
+            if(WorldFrames==FrameLimit)
             {
                 var startup=Startup.AdoptPairedArrivalWorld(World.PrepareDriverFrame(World.Clock),first,second,6,true);
                 return new PracticePairedClock(initial,owner,startup,backing,batch,first,second,scratch,TerrainProfile,Profile,true,WorldFrames,ActivePolls,
                     Clock,Clock,Clock,0,PhaseCounter,PhaseCounter,SelectedWaypoint,0,false,false,0x13579bdf,0);
             }
-            int frame=WorldFrames+1;uint sample=SampleAt(Profile,frame);short pause=PauseAt(Profile,frame);
+            int frame=WorldFrames+1;uint sample=SourceSampleAt(Profile,frame);short pause=SourcePauseAt(Profile,frame);
             var body=Clock.BeginFrame(sample,0);uint phase=new OriginalPracticePhase(PhaseCounter).Advance(pause).Value;
             var shared=backing;if(shared==null){var bytes=new byte[78560];World.CopyRuntimePool().CopyTo(bytes,0);initial.CopySharedTail().CopyTo(bytes,78000);shared=new PracticeAiSharedBacking(bytes);}
             var fleets=World.CopyFleetPool();var a=first;var b=second;var nextBatch=batch;var candidate=CopyCandidateScratch();

@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.159**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.160**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -99,6 +99,12 @@ With seed 731, advance three single polls. Fleet 16 stays at `230,420` with coll
 Evidence covers **1,316 complete original states** and **2,560 nineteen-field actor observations across 1,280 world polls**, in four controlled histories. Full pools, terrain, shared backing, heap, random state, selection and scheduler match an independent reconstruction and a fresh data-only replay. Only fleet 16's cost-grid rows change. The earlier 128-poll paired API and single-fleet APIs retain their limits. This supports the supplied obstacle profile with both actors active; other collisions, combat, arrival, natural pacing and complete Practice missions remain unfinished. Export eight previews with `--render-paired-navigation` and a fresh directory.
 
 ## Clock and initialized fleets
+
+Open **Recovered maps → 40 ms initialized fleets (study)…** for the separate 1,024-frame profile. Apply terrain, then use the frame milestones to inspect **864 → 865 → 897**. At 865 the AI holds exactly at deadline **46,905 ms**. At 897 it emits the waypoint, while both positions stay unchanged. **Watch next movement** stops at the movement scheduler's later visit, frame **916**.
+
+On clear terrain, both fleets first move at 916. With the copied obstacle, fleet 16 collides at 916, **Watch next nav change** stops at 917, and **Watch next movement** reaches its first detour movement at 948. Select seed 0, Load and apply terrain to compare the other original starting positions. Movement/navigation watches follow the inspected actor. Both watches pause at the next observed change, or finish at the bounded release if there is no further change.
+
+This profile matches **4,108 complete original states across four controlled histories**, independently checked and replayed from a source-only archive. The earlier Create/SampleAt APIs still reject this profile; a separate factory and navigation admission preserve their 256-frame limits. The clock selector can explicitly load either family, and the displayed milestones and cap follow the applied copy. Reset retains pending edits. These are supplied 40 ms samples; original application pacing, busy wait, rendering, input/network orchestration and complete Practice gameplay remain unfinished. Export eleven software previews with `--render-paired-cadence` and a fresh directory.
 
 Open **Recovered maps → Clock + initialized fleets (study)…** directly. This separate 256-frame copy starts both fleets before their first AI task, with a continuous source phase counter. Apply the copied terrain, then use **Watch next AI visit** to follow task selection, shared random targets, waiting and waypoint emission. The earlier two-fleet windows remain available.
 

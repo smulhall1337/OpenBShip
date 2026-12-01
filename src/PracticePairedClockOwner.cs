@@ -37,8 +37,8 @@ namespace FleetLab
         {
             if(ships==null||ships.Length!=402000||fleets==null||fleets.Length!=123000||terrain==null||terrain.Length!=246000||
                 backing==null||candidate==null||candidate.Length!=1184)throw new InvalidDataException("Complete clocked pair pools/backing required.");
-            if(PracticePairedClock.PauseAt(profile,frame)!=0||phase!=31+PracticePairedClock.ActiveAt(profile,frame)||
-                clock!=PracticePairedClock.SampleAt(profile,frame)||selectedWaypoint!=4&&selectedWaypoint!=-1)
+            if(PracticePairedClock.SourcePauseAt(profile,frame)!=0||phase!=31+PracticePairedClock.SourceActiveAt(profile,frame)||
+                clock!=PracticePairedClock.SourceSampleAt(profile,frame)||selectedWaypoint!=4&&selectedWaypoint!=-1)
                 throw new NotSupportedException("Only the compared active clock/phase/frame sequence is admitted.");
             if(first==null||second==null||first.TaskSlot!=16||second.TaskSlot!=17)throw new InvalidDataException("Initialized pair grids16/17 required.");
             for(int slot=0;slot<250;slot++)
@@ -69,7 +69,7 @@ namespace FleetLab
             {
                 if(slot==16&&(I(backing.CopyTaskRecord(slot),304)!=0||fleets[slot*492+482]!=255))
                 {
-                    var nav=PracticeQueuedNavigation.EvaluateForClockedPair(first,fleets,terrain,backing,clock);
+                    var nav=profile==PracticePairedClockProfile.Cadence40Milliseconds?PracticeQueuedNavigation.EvaluateForCadencedPair(first,fleets,terrain,backing,clock):PracticeQueuedNavigation.EvaluateForClockedPair(first,fleets,terrain,backing,clock);
                     fleets=nav.CopyFleetPool();backing=nav.Backing;first=nav.Grid;
                 }
                 else backing=PracticeNavigationGate.Evaluate(fleets,backing,slot).Backing;
@@ -105,7 +105,7 @@ namespace FleetLab
                     else if(goal==2&&I(record,304)==1)
                     {
                         if(slot!=16)throw new NotSupportedException("Only clocked actor16 navigation was compared.");
-                        var route=PracticeGoalRoute.BuildForInitializedIntent(first,fleets,terrain,backing,clock,false,256,PracticeNavigationProfile.ClockedPairedTask2);
+                        var route=PracticeGoalRoute.BuildForInitializedIntent(first,fleets,terrain,backing,clock,false,profile==PracticePairedClockProfile.Cadence40Milliseconds?1024:256,profile==PracticePairedClockProfile.Cadence40Milliseconds?PracticeNavigationProfile.CadencedPairedTask2:PracticeNavigationProfile.ClockedPairedTask2);
                         backing=route.Backing;first=route.Grid;
                     }
                     else if(goal==2||goal==3)

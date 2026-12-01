@@ -21,13 +21,13 @@ namespace FleetLab
         readonly List<PracticePairedClock> history=new List<PracticePairedClock>();
         readonly HashSet<Keys> held=new HashSet<Keys>();
         readonly Timer timer=new Timer{Interval=15};
-        enum Target {Stopped,Frame64,Frame65,Frame68,NextOwner,End}
-        Target playback;int startedFrame;bool closing,syncing;
+        enum Target {Stopped,Frame64,Frame65,Frame68,NextOwner,Movement,Navigation,End}
+        Target playback;int startedFrame,startedActor,startedNavigation;Point startedPosition;bool closing,syncing;
         internal PracticePairedClock Snapshot {get;private set;}
         internal bool IsPlaying {get{return playback!=Target.Stopped;}}
         [DllImport("user32.dll")]static extern short GetAsyncKeyState(int key);
 
-        internal PracticePairedClockStudy(string programs)
+        internal PracticePairedClockStudy(string programs,bool cadence=false)
         {
             this.programs=programs;tables=PracticeReinforcementTables.Load(programs);
             string graphics=Path.Combine(Path.GetDirectoryName(programs),"Assets","Graphics");
@@ -43,13 +43,13 @@ namespace FleetLab
             content.Controls.Add(Caption("The original header samples time before active AI and completes the clock afterward.\r\nContinuous phase starts at 31; two original fleets choose their first tasks under this supplied clock. This is a partial Practice study."));
             var choices=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true};
             choices.Controls.Add(Caption("Seed"));Choice(seed,"clockPairSeed",new object[]{731u,0u},0,85);choices.Controls.Add(seed);
-            choices.Controls.Add(Caption("Clock experiment"));Choice(profile,"clockPairProfile",new object[]{"1,000 ms sample steps","Repeat sample at frame 65","Repeat + pause frames 65–67"},1,245);choices.Controls.Add(profile);
+            choices.Controls.Add(Caption("Clock experiment"));Choice(profile,"clockPairProfile",new object[]{"1,000 ms sample steps","Repeat sample at frame 65","Repeat + pause frames 65–67","40 ms · 1,024 frames"},cadence?3:1,245);choices.Controls.Add(profile);
             Choice(terrain,"clockPairTerrain",new object[]{"Clear terrain","One copied obstacle for F16"},1,195);choices.Controls.Add(terrain);
             choices.Controls.Add(Caption("Inspect actor"));Choice(actor,"clockPairActor",new object[]{16,17},0,70);choices.Controls.Add(actor);content.Controls.Add(choices);
             var actions=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill};
             foreach(var item in new[]{new[]{"clockPairLoad","Load selected copy"},new[]{"clockPairReset","Reset applied copy"},new[]{"clockPairPrepare","Apply copied terrain"},new[]{"clockPairStep","1 source frame"},new[]{"clockPair32","32 source frames"}})actions.Controls.Add(Button(item[0],item[1]));content.Controls.Add(actions);
             var watching=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill};
-            foreach(var item in new[]{new[]{"clockPair64","Watch to frame 64"},new[]{"clockPair65","Watch to frame 65"},new[]{"clockPair68","Watch to frame 68"},new[]{"clockPairOwner","Watch next AI visit"},new[]{"clockPairEnd","Watch to end + release"}})watching.Controls.Add(Button(item[0],item[1]));content.Controls.Add(watching);
+            foreach(var item in new[]{new[]{"clockPair64","Watch to frame 64"},new[]{"clockPair65","Watch to frame 65"},new[]{"clockPair68","Watch to frame 68"},new[]{"clockPairOwner","Watch next AI visit"},new[]{"clockPairMove","Watch next movement"},new[]{"clockPairNav","Watch next nav change"},new[]{"clockPairEnd","Watch to end + release"}})watching.Controls.Add(Button(item[0],item[1]));content.Controls.Add(watching);
             pending.Name="clockPairPending";pending.AutoSize=true;pending.Dock=DockStyle.Fill;pending.Padding=new Padding(4,6,4,6);content.Controls.Add(pending);
             status.Name="clockPairStatus";status.AutoSize=true;status.Dock=DockStyle.Fill;content.Controls.Add(status);
             summary.Name="clockPairSummary";summary.AutoSize=true;summary.Dock=DockStyle.Fill;summary.MinimumSize=new Size(880,100);summary.Padding=new Padding(8);summary.BackColor=Color.FromArgb(26,51,66);content.Controls.Add(summary);
@@ -60,7 +60,7 @@ namespace FleetLab
             trace.VirtualMode=true;trace.CellValueNeeded+=delegate(object sender,DataGridViewCellValueEventArgs e){if(e.RowIndex>=0&&e.RowIndex<history.Count)e.Value=TraceValue(history[e.RowIndex],e.ColumnIndex);};content.Controls.Add(trace);
             details.Name="clockPairDetails";details.Multiline=true;details.ReadOnly=true;details.WordWrap=false;details.ScrollBars=ScrollBars.Both;
             details.Dock=DockStyle.Fill;details.Height=260;details.MinimumSize=new Size(880,260);details.BackColor=trace.BackgroundColor;details.ForeColor=ForeColor;content.Controls.Add(details);
-            content.Controls.Add(Caption("Evidence: 3,108 complete original world-and-clock records across twelve controlled histories.\r\nA frame includes the header even when pause holds AI and movement. An active update includes the recovered owner and two movement batches.\r\nThe 1,000 ms steps, repeated sample, pause words and terrain are supplied experiments. Playback is accelerated; natural pacing, general AI and a complete Practice battle remain unfinished.\r\nHistory is limited to 192 inspection snapshots. Selecting a row pauses playback and changes only the table, map and details; it does not rewind the applied copy."));
+            content.Controls.Add(Caption("Evidence: 3,108 original records / twelve 256-frame histories; separate 4,108 original records / four 1,024-frame 40 ms histories.\r\nA frame includes the header even when pause holds AI and movement. An active update includes the recovered owner and two movement batches.\r\nThe 40 ms / 1,000 ms samples, repeated timestamp, pause words and terrain are supplied experiments. Playback is accelerated; natural pacing, general AI and a complete Practice battle remain unfinished.\r\nHistory is limited to 192 inspection snapshots. Selecting a row pauses playback and changes only the table, map and details; it does not rewind the applied copy."));
             var footer=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.RightToLeft,Padding=new Padding(5)};
             var close=Button("clockPairClose","Close");close.Click+=delegate{Close();};footer.Controls.Add(close);
             var pause=Button("clockPairPause","Pause playback");pause.Click+=delegate{Stop("Playback paused.");};footer.Controls.Add(pause);
@@ -69,7 +69,7 @@ namespace FleetLab
             C<Button>("clockPairPrepare").Click+=delegate{Safe(delegate{Stop(null);if(!Snapshot.TerrainApplied)Remember(Snapshot.Step());status.Text="Terrain applied; no clock frames or AI visits yet.";Sync(true);});};
             C<Button>("clockPairStep").Click+=delegate{Safe(delegate{Advance(1);});};C<Button>("clockPair32").Click+=delegate{Safe(delegate{Advance(32);});};
             C<Button>("clockPair64").Click+=delegate{Start(Target.Frame64);};C<Button>("clockPair65").Click+=delegate{Start(Target.Frame65);};C<Button>("clockPair68").Click+=delegate{Start(Target.Frame68);};
-            C<Button>("clockPairOwner").Click+=delegate{Start(Target.NextOwner);};C<Button>("clockPairEnd").Click+=delegate{Start(Target.End);};
+            C<Button>("clockPairOwner").Click+=delegate{Start(Target.NextOwner);};C<Button>("clockPairMove").Click+=delegate{Start(Target.Movement);};C<Button>("clockPairNav").Click+=delegate{Start(Target.Navigation);};C<Button>("clockPairEnd").Click+=delegate{Start(Target.End);};
             foreach(var choice in new[]{seed,profile,terrain})choice.SelectedIndexChanged+=delegate{if(!syncing){Stop("Edits pending; Load applies them.");Pending();}};
             actor.SelectedIndexChanged+=delegate{if(!syncing){Stop("Inspection actor changed; playback paused.");Inspect();}};
             trace.CurrentCellChanged+=delegate{if(!syncing){Stop(null);Inspect();}};timer.Tick+=delegate{StudyTick();};LoadCopy(false);
@@ -91,7 +91,7 @@ namespace FleetLab
         void Safe(Action action){try{action();}catch(Exception exception){Stop("Study stopped: "+exception.Message);}}
         void LoadCopy(bool reset)
         {
-            Stop(null);var next=reset?Snapshot.Reset():PracticePairedClock.Create(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex,(PracticePairedClockProfile)profile.SelectedIndex);
+            Stop(null);var next=reset?Snapshot.Reset():profile.SelectedIndex==3?PracticePairedClock.CreateCadence(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex):PracticePairedClock.Create(tables,programs,map,presets,(uint)seed.SelectedItem,(PracticeIntentTerrainProfile)terrain.SelectedIndex,(PracticePairedClockProfile)profile.SelectedIndex);
             Snapshot=next;history.Clear();history.Add(next);status.Text="Prepared task-0 copy. Apply copied terrain before stepping the source clock.";Sync(true);
         }
         void Remember(PracticePairedClock next){Snapshot=next;history.Add(next);if(history.Count>192)history.RemoveAt(0);}
@@ -102,11 +102,12 @@ namespace FleetLab
         {
             if(closing||IsDisposed||Disposing||Snapshot==null)return;Pending();var s=Snapshot;
             foreach(string name in new[]{"clockPairPrepare","clockPairStep","clockPair32"})C<Button>(name).Enabled=s.CanStep&&!IsPlaying;
-            C<Button>("clockPairPrepare").Enabled&=!s.TerrainApplied;C<Button>("clockPair32").Enabled&=s.TerrainApplied&&s.WorldFrames<256;
-            C<Button>("clockPairStep").Text=s.WorldFrames==256?"Release study heap":s.TerrainApplied?"1 source frame":"Next source visit";
-            foreach(string name in new[]{"clockPair64","clockPair65","clockPair68","clockPairOwner","clockPairEnd"})C<Button>(name).Enabled=s.CanStep&&s.TerrainApplied&&!IsPlaying;
-            C<Button>("clockPair64").Enabled&=s.WorldFrames<64;C<Button>("clockPair65").Enabled&=s.WorldFrames<65;C<Button>("clockPair68").Enabled&=s.WorldFrames<68;C<Button>("clockPairOwner").Enabled&=s.WorldFrames<256;C<Button>("clockPairPause").Enabled=IsPlaying;
-            summary.Text="Applied seed "+s.Startup.StartupSeed+" · "+profile.Items[(int)s.Profile]+" · "+terrain.Items[(int)s.TerrainProfile]+"\r\nWorld frames "+s.WorldFrames+" /256 · active updates "+s.ActivePolls+" · phase "+s.PhaseBefore+" → "+s.PhaseCounter+" · pause WORD "+s.PauseWord+"\r\n"+
+            C<Button>("clockPairPrepare").Enabled&=!s.TerrainApplied;C<Button>("clockPair32").Enabled&=s.TerrainApplied&&s.WorldFrames<s.FrameLimit;
+            C<Button>("clockPairStep").Text=s.WorldFrames==s.FrameLimit?"Release study heap":s.TerrainApplied?"1 source frame":"Next source visit";
+            foreach(string name in new[]{"clockPair64","clockPair65","clockPair68","clockPairOwner","clockPairMove","clockPairNav","clockPairEnd"})C<Button>(name).Enabled=s.CanStep&&s.TerrainApplied&&!IsPlaying;
+            C<Button>("clockPair64").Enabled&=s.WorldFrames<Milestone(Target.Frame64);C<Button>("clockPair65").Enabled&=s.WorldFrames<Milestone(Target.Frame65);C<Button>("clockPair68").Enabled&=s.WorldFrames<Milestone(Target.Frame68);C<Button>("clockPairOwner").Enabled&=s.WorldFrames<s.FrameLimit;C<Button>("clockPairMove").Enabled&=s.WorldFrames<s.FrameLimit;C<Button>("clockPairNav").Enabled&=s.WorldFrames<s.FrameLimit;C<Button>("clockPairPause").Enabled=IsPlaying;
+            foreach(var pair in new[]{new[]{"clockPair64",Milestone(Target.Frame64).ToString()},new[]{"clockPair65",Milestone(Target.Frame65).ToString()},new[]{"clockPair68",Milestone(Target.Frame68).ToString()}})C<Button>(pair[0]).Text="Watch to frame "+pair[1];
+            summary.Text="Applied seed "+s.Startup.StartupSeed+" · "+profile.Items[(int)s.Profile]+" · "+terrain.Items[(int)s.TerrainProfile]+"\r\nWorld frames "+s.WorldFrames+" /"+s.FrameLimit+" · active updates "+s.ActivePolls+" · phase "+s.PhaseBefore+" → "+s.PhaseCounter+" · pause WORD "+s.PauseWord+"\r\n"+
                 "F16 "+s.Fleet(16).Position+" · goal "+s.Fleet(16).Goal+" · deadline "+s.Fleet(16).Deadline+" · nav "+s.Fleet(16).NavigationFlag+"   |   F17 "+s.Fleet(17).Position+" · goal "+s.Fleet(17).Goal+" · deadline "+s.Fleet(17).Deadline+"\r\n"+
                 "Header sample/body calls "+(s.HeaderCalled?"1 / 1":"0 / 0")+" · AI/movement "+(s.DriverCalled?"advanced":"held / not called")+" · UI requests "+s.RouteUiRequests+" · live/freed leases "+s.Startup.LiveAllocations+" / "+s.Startup.FreedAllocations;
             if(changed)
@@ -128,15 +129,26 @@ namespace FleetLab
             text.AppendLine("Phase "+s.PhaseBefore+" → "+s.PhaseCounter+"; pause WORD "+s.PauseWord+"; driver called "+s.DriverCalled+"; aligned owner visit "+(s.DriverCalled&&(s.PhaseCounter&31)==0)+".");
             foreach(int slot in new[]{16,17}){var f=s.Fleet(slot);text.AppendLine("F"+slot+" "+f.Position+"; task "+f.TaskKind+" / goal "+f.Goal+"; cached target "+f.Destination+"; first point "+f.FirstWaypoint+"; deadline "+f.Deadline+"; navigation "+f.NavigationFlag+"; speed WORD "+f.SpeedWord+".");}
             text.AppendLine("Both fleets share RNG "+s.World.RandomState+" and candidate/backing state. Cursor "+s.Cursor+" / cycles "+s.CompletedCycles+". Selected waypoint "+s.SelectedWaypoint+"; route UI requests "+s.RouteUiRequests+".");
+            if(s.Profile==PracticePairedClockProfile.Cadence40Milliseconds)
+            {
+                text.AppendLine("Supplied 40 ms cadence: first wait65/deadline46905; aligned equality865 holds. A nonaligned frame after the deadline still does not emit.");
+                text.AppendLine("Frame897 emits the waypoint with both positions unchanged. The two-batch scheduler first admits these fleets at916; clear fleets then move.");
+                text.AppendLine("With the copied obstacle, F16 collides at916, starts navigation at917 and first moves along its detour at948. F17 moves at916 without navigation.");
+                text.AppendLine("This separate profile stops at1,024 frames. These samples establish controlled clock/AI/movement ordering,not natural application pacing.");
+            }
+            else
+            {
             text.AppendLine("A repeated sample at frame65 resets the completed current/game/delta to1 AFTER AI observes75345 and schedules deadline107345. Frame66 body still sees delta1.");
             text.AppendLine("Pause frames65..67 hold phase95 and active update64 while the header continues. Resume68 schedules111345; aligned equality100 holds and132 emits.");
             text.AppendLine("Baseline fast samples schedule108345 at65,hold equality97,and emit+enqueue at129 before movement. These are supplied1-second samples,not real application pacing.");
             text.AppendLine("Only F16's grid changes in these256-frame profiles; F17 stays active with its CD-initialized grid. CD is opaque initialization,not known traversability.");
+            }
             text.AppendLine("No natural clock,busy wait,render/input/network loop,general opponent AI or complete Practice battle is established. Table/map/colors/playback/history are modern inspection aids.");details.Text=text.ToString();
         }
+        int Milestone(Target target){bool cadence=Snapshot!=null&&Snapshot.Profile==PracticePairedClockProfile.Cadence40Milliseconds;return target==Target.Frame64?(cadence?864:64):target==Target.Frame65?(cadence?865:65):(cadence?897:68);}
         void Start(Target target)
         {
-            Safe(delegate{Stop(null);if(!Snapshot.CanStep||!Snapshot.TerrainApplied)return;playback=target;startedFrame=Snapshot.WorldFrames;status.Text="Accelerated source-frame playback. Pause, focus loss, edits, history selection, Reset, Load or Close stops it.";timer.Start();Sync(false);});
+            Safe(delegate{Stop(null);if(!Snapshot.CanStep||!Snapshot.TerrainApplied)return;playback=target;startedFrame=Snapshot.WorldFrames;startedActor=(int)actor.SelectedItem;startedPosition=Snapshot.Fleet(startedActor).Position;startedNavigation=Snapshot.Fleet(startedActor).NavigationFlag;status.Text="Accelerated source-frame playback. Pause, focus loss, edits, history selection, Reset, Load or Close stops it.";timer.Start();Sync(false);});
         }
         internal void StudyTick()
         {
@@ -146,9 +158,10 @@ namespace FleetLab
                 for(int n=0;n<8&&IsPlaying&&Snapshot.CanStep;n++)
                 {
                     Remember(Snapshot.Step());var s=Snapshot;
-                    bool reached=playback==Target.Frame64&&s.WorldFrames>=64||playback==Target.Frame65&&s.WorldFrames>=65||playback==Target.Frame68&&s.WorldFrames>=68||
-                        playback==Target.NextOwner&&s.WorldFrames>startedFrame&&s.DriverCalled&&(s.PhaseCounter&31)==0;
-                    if(reached||s.IsReleased)Stop(s.IsReleased?"256-frame cap reached; all study leases released.":"Requested source boundary reached at frame "+s.WorldFrames+".");
+                    bool reached=playback==Target.Frame64&&s.WorldFrames>=Milestone(Target.Frame64)||playback==Target.Frame65&&s.WorldFrames>=Milestone(Target.Frame65)||playback==Target.Frame68&&s.WorldFrames>=Milestone(Target.Frame68)||
+                        playback==Target.NextOwner&&s.WorldFrames>startedFrame&&s.DriverCalled&&(s.PhaseCounter&31)==0||
+                        playback==Target.Movement&&s.Fleet(startedActor).Position!=startedPosition||playback==Target.Navigation&&s.Fleet(startedActor).NavigationFlag!=startedNavigation;
+                    if(reached||s.IsReleased)Stop(s.IsReleased?s.FrameLimit+"-frame cap reached; all study leases released.":"Requested source boundary reached at frame "+s.WorldFrames+".");
                 }
                 Sync(true);
             });
