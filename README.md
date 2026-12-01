@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.149**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.150**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -771,3 +771,13 @@ All **2,352 complete original prepared/driver/cleanup snapshots across 24 timeli
 From **Initialized startup…**, open **Map teardown study…**. Load a copied mode, diagnostic AI row fill and compared x87 control-word profile, then **Run source cleanup**. The inspector shows the 65 map columns and the exact source free order: modes 5 and -1 free columns 0–63, then the table, request compaction once and clear the map pointer. Column 64 remains leased in the supplied diagnostic arena. Modes 0 and 20 skip map cleanup. All 16,250 AI leases are released in every compared mode.
 
 All **32 complete original before/after packets across 16 contexts** match, including normalized AI/map payloads, retained pointer bytes and allocation/free order. The allocator and compaction counter are explicit adapters; this does not establish a natural CRT memory leak, complete map startup or whole-game exit. Freed blocks remain available for inspection in this study. Reset restores the applied copy while keeping edits pending; Enter loads once per press; Escape closes. Export four previews with `--render-teardown` and a fresh directory.
+
+### Initialized AI intent
+
+From **Initialized startup…**, open **Initialized AI intent…**. This separate copied profile joins recovered startup to owner admission, source task 2, a chosen destination, a delay and first-waypoint output. Gold marks the fixed fleet position, cyan its destination and green the emitted first waypoint. The dashed line shows intent; no fleet moves in this study.
+
+With seed 731, admitted owner and first phase 32, step to task 2/goal 1, destination (250,0), then deadline 44345. Equality at clock 44345 holds; clock 44346 emits the waypoint. Choose first phase 31 for an initially unaligned visit. The other three owner profiles demonstrate the raw-control, player-type and suppression filters. The paired initial intent-byte copy changes 0 to 2 when selection occurs; the original baseline already starts at 2.
+
+All **256 complete original packets across 32 controlled histories** match, including participant and preset data, full runtime and normalized heap, RNG, candidate scratch, shared tail, source selection, UI requests and cleanup. Six explicit driver visits use supplied phase/clock jumps. Difficulty 0, heap fill CD, zero objects and a single active fleet are fixed comparison inputs. The original task meaning remains provisional; this does not run natural pacing, movement, combat or a full Practice battle.
+
+Historical rows and the runtime selector inspect copies without changing source selection. Reset preserves pending edits; Enter loads once per press; Escape closes. Finish completes six visits plus supplied mode-20 cleanup, retaining the diagnostic bytes for inspection. Export eight previews with `--render-initialized-intent` and a fresh directory. The existing startup, idle phase and service-study input limits remain unchanged.

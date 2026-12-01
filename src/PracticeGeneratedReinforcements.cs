@@ -61,6 +61,29 @@ namespace FleetLab
             var next=new PracticeGeneratedReinforcements(this,new List<PracticeReinforcementCreation>(),true);
             Array.Clear(next.terrain,0,next.terrain.Length);next.fleets[249*492+480]=1;return next;
         }
+        internal PracticeGeneratedReinforcements PrepareInitializedIntentFixture(bool zeroIntent)
+        {
+            var next=new PracticeGeneratedReinforcements(this,new List<PracticeReinforcementCreation>(),true);
+            Array.Clear(next.terrain,0,next.terrain.Length);
+            for(int unit=0;unit<1500;unit++){int at=unit*268,kind=I(next.ships,at);if(kind>=5&&kind<=7)Array.Clear(next.ships,at+56,16);}
+            for(int fleet=0;fleet<250;fleet++)
+            {
+                int at=fleet*492;if(fleet!=16)I(next.fleets,at,0);
+                foreach(int p in new[]{464,465,466,467,480,481,486})next.fleets[at+p]=0;
+                next.fleets[at+482]=255;I(next.fleets,at+472,0);
+                for(int n=0;n<5;n++)BitConverter.GetBytes((short)-1).CopyTo(next.fleets,at+40+n*2);
+            }
+            if(zeroIntent)next.fleets[16*492+485]=0;
+            for(int n=0;n<16;n++)next.deadlines[n]=-1;
+            next.Clock=12345;next.InputRandomState=RandomState;return next;
+        }
+        internal PracticeGeneratedReinforcements WithIntentResult(byte[] fleetPool,byte[] records,uint random,uint clock)
+        {
+            if(fleetPool==null||fleetPool.Length!=123000||records==null||records.Length!=78000)throw new InvalidDataException("Complete intent fleet/runtime pools required.");
+            var next=new PracticeGeneratedReinforcements(this,new List<PracticeReinforcementCreation>());
+            Array.Copy(fleetPool,next.fleets,fleetPool.Length);Array.Copy(records,next.runtime,records.Length);
+            next.Clock=clock;next.InputRandomState=RandomState;next.RandomState=random;return next;
+        }
         internal byte[] CopyDriverDeadlines(){var bytes=new byte[64];for(int n=0;n<16;n++)BitConverter.GetBytes(deadlines[n]).CopyTo(bytes,n*4);return bytes;}
         internal PracticeGeneratedReinforcements WithDriverDeadlines(byte[] bytes)
         {
