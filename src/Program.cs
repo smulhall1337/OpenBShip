@@ -8,6 +8,7 @@ namespace FleetLab {
             try {
                 if(args.Length==2&&args[0]=="--audio-check")return WaveOutput.CheckDevice(Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-initialized-startup")return PracticeInitializedStartupFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
+                if(args.Length==2&&args[0]=="--render-sustained-fire")return PracticeSustainedFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-second-impact")return PracticeSecondVolleyFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-first-impact")return PracticeLocalVolleyFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-expanded-volley")return PracticeExpandedVolleyFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
@@ -90,6 +91,7 @@ namespace FleetLab {
                 if(args.Length==2&&args[0]=="--render-member-flight")return PracticeFleetRequestFlightFormChecks.SavePreviews(assets,args[1]);
                 if(args.Length==2&&args[0]=="--render-member-misses")return PracticeFleetRequestMissFormChecks.SavePreviews(assets,args[1]);
                 using(var form=new MainForm(assets)) {
+                    if(args.Length==2&&args[0]=="--sustained-fire-ui-check")return form.CheckSustainedUi(Path.GetFullPath(args[1]));
                     if(args.Length==2&&args[0]=="--second-impact-ui-check")return form.CheckSecondImpactUi(Path.GetFullPath(args[1]));
                     if(args.Length==2&&args[0]=="--first-impact-ui-check")return form.CheckFirstImpactUi(Path.GetFullPath(args[1]));
                     if(args.Length==2&&args[0]=="--expanded-volley-ui-check")return form.CheckExpandedVolleyUi(Path.GetFullPath(args[1]));

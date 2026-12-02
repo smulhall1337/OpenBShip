@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.169**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.170**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,18 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Sustained firing cycle study
+
+Open **Recovered maps -> Sustained firing cycle (study)...**, then **Place copied target**. No map setup is required. The earlier first-volley, first-impact and second-impact studies retain their original bounds. This separate study follows the carried firing queues through a second request-producer cycle, five constructed projectiles and four expiry outcomes.
+
+Use **Watch ready (129)** and **Watch third outcome**. In seed 731 the third expiry is stopped by the primary-defense branch at frame 130; seed 0 scatters and misses at frame 133. These events add no points and do not change hull HP. **Watch producer (161)** fills the carried queues to 10/10 without resetting their firing timers. Unit 33's range-invalid request is rejected again.
+
+**Watch timer (165)** reaches clock 18905 exactly: no new shot fires. Advance one frame to see weapon 18 launch at 166; **Watch next launches (167)** includes weapon 17. Their queues are now 9/9 and ammunition is 28/147. **Watch later outcome** shows seed 731's frame-184 cell result: cell 8,1 changes from 2 to 7, adding 175 points for a total of 375, while victim 28's hull HP stays 2. Seed 0 instead scatters and misses at frame 185; its total stays 200.
+
+**Watch bound (192)** stops at clock 19985 with one projectile still in flight, before owner visit 193 and its deadline 21087. **Finish + release** frees the copied heap and retains 195 inspection records. History selection changes only the view; Reset, focus loss, held Enter and Close follow the earlier studies' rules. Pause and Close stay fixed while the rest scrolls. A red ring marks a compared damage result; a blue cross marks the requested cell for a stopped or missed shot. The actual scattered impact position is not drawn.
+
+This composition matches **390 complete original state packets across two 192-frame histories**, including release, with independent fresh data-only replay. Reset-derived comparison buffers, isolated actors, restored sensors, raw difficulty 3, seeds 731/0, disabled media and supplied 40 ms samples are explicit inputs. The original UI refresh boundary is counted. The plot, result marks, history and 60 ms viewing timer are modern inspection aids. Actual source UI/media, owner visit 193, the remaining expiry, tracking, post-visibility, full startup/world orchestration and natural pacing remain outside this study. `--render-sustained-fire` exports sixteen previews; `--sustained-fire-ui-check <report>` checks its four form groups using packaged resources.
 
 ## Second impact and next launch study
 
