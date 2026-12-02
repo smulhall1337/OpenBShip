@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.171**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.172**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,20 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Readiness and volley expiry study
+
+Open **Recovered maps -> Readiness and volley expiry (study)...**, then **Place copied target**. This separate study carries the firing history through the next readiness transition, all six projectile expiries and the second scheduled fleet step. The earlier 65/81/96/128/192/224-frame studies retain their bounds.
+
+**Watch ready (225)** reaches clock 21305. Members 30/31/33 enter state 2 because deadline 21275 has passed; the stored deadline remains. Fleet 17 has a nonempty waypoint and navigation value 0, so the aligned owner changes goal 4 to goal 2 and rewrites its last occupied point from the cached destination. The one waypoint keeps its value, and deadline 18905 stays. The empty-route intent dispatcher does not run, so it schedules no new wait. No new shot or request is created here.
+
+**Watch sixth expiry** reaches frame 228 / clock 21425 for seed 731, or frame 233 / clock 21625 for seed 0. Projectile expiry includes equality with its deadline, unlike the strict firing timers shown earlier. Both outcomes are scattered misses against unit 26; the recovered search takes one attempt for seed 731 and two attempts for seed 0. Neither changes points, hull HP or target cells. Scores remain 375/200 respectively, unit 26 keeps 3 HP, and all six constructed projectiles have now retired. The blue cross marks the requested cell, 3,2 or 6,2; the actual scatter position is not drawn.
+
+**Watch before move (254)** and **Watch movement (255)** show the second source scheduler visit to fleet 17. Seed 731 moves to 230,244; seed 0 moves to 452,196. The close-up shows total displacement 0,-6 or 2,6 from the initial position. Goal 2, the first waypoint and navigation value 0 remain. The world route and movement close-up use original units with modern graphics and leave simulation timing unchanged.
+
+**Watch bound (256)** stops at clock 22545, before aligned owner visit 257 and further firing. The three members remain ready in state 2; carried queues are 9/8/0 and stocks 28/146/60. **Finish + release** frees the copied heap and retains 259 inspection records. Zero active projectiles here is not mission completion. History changes only the view; focus loss, Reset, held Enter, Pause and Close retain the earlier studies' behavior.
+
+This composition matches **518 complete original state packets across two 256-frame histories**, including release, with independent fresh data-only replay. Reset-derived buffers, isolated actors, restored sensors, raw difficulty 3, seeds 731/0, disabled media and supplied 40 ms samples are explicit inputs. Four phase-worker pairs are net no-ops only in this no-aircraft/no-yard fixture. The original UI refresh boundary is counted. Plots, result marks, history and the 60 ms viewing timer are modern inspection aids. Owner visit 257, further firing, actual source UI/media, tracking, post-visibility, full startup/world orchestration and natural pacing remain outside this study. `--render-moving-cycle` exports seventeen previews; `--moving-cycle-ui-check <report>` checks its four form groups using packaged resources.
 
 ## Waypoint and continuing fire study
 
