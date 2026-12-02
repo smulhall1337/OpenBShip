@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.170**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.171**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,20 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Waypoint and continuing fire study
+
+Open **Recovered maps -> Waypoint and continuing fire (study)...**, then **Place copied target**. This separate study carries the recovered firing history into AI waypoint emission and the first scheduled fleet movement. The earlier 65/81/96/128/192-frame studies retain their bounds.
+
+**Watch waypoint (193)** reaches clock 20025. The three firing members enter state 1 with deadline 21275. Fleet 17's task 2 advances from goal 3 to goal 4 and emits its first waypoint: 250,0 for seed 731 or 530,490 for seed 0. Its stored deadline remains 18905. Its world position stays fixed at this point.
+
+**Watch timer (217)** reaches unit 31's timer 20985 exactly, so no new shot fires. **Watch next shot (218)** creates the sixth projectile, taking its stock to 146 and queue to 8. Seed 731 requests cell 3,2 with deadline 21425; seed 0 requests 6,2 with deadline 21625. **Watch expiry (220)** resolves the remaining weapon-18 projectile: primary-defense stop against unit 25 for seed 731, or one-attempt scattered miss against unit 26 for seed 0. Neither adds points or changes hull HP. One weapon-17 projectile remains in flight.
+
+**Watch before move (222)** and **Watch movement (223)** expose the source scheduler's first visit to fleet 17 after waypoint emission. Seed 731 moves from 230,250 to 230,247; seed 0 moves from 450,190 to 451,193. Goal 4, the first waypoint and navigation value 0 remain. Below the flight plot, the route panel shows the world from 0 to 640 source units and a separate first-step close-up. Gold marks the current position, gray the initial position and cyan the requested waypoint. These are modern inspection aids; they do not move the fleet or change timing.
+
+**Watch bound (224)** stops at clock 21265, before owner visit 225, readiness deadline 21275 and the next expiry. **Finish + release** frees the copied heap and retains 227 inspection records. History selects a view without rewinding the applied state. Focus loss pauses; Reset, held Enter and Close follow the earlier studies' rules. Pause and Close stay fixed while the route, details and history scroll.
+
+The composition matches **454 complete original state packets across two 224-frame histories**, including release, and passed independent fresh data-only replay. Reset-derived buffers, isolated actors, restored sensors, raw difficulty 3, seeds 731/0, disabled media and supplied 40 ms samples are explicit inputs. The original UI refresh boundary is counted. The plots, result marks, history and 60 ms viewing timer are modern. The actual scattered impact position is not drawn. Owner visit 225, later expiry, actual source UI/media, tracking, post-visibility, full startup/world orchestration and natural pacing remain outside this study. `--render-moving-volley` exports seventeen previews; `--moving-volley-ui-check <report>` checks the four new form groups using packaged resources.
 
 ## Sustained firing cycle study
 
