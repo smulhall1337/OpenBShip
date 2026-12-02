@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.168**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.169**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,16 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Second impact and next launch study
+
+Open **Recovered maps -> Second impact and next launch (study)...**, then **Place copied target**. No map setup is required. Watch the first launch and equipment hit, then use **Watch next AI (97)**, **Watch next launch (116)** and **Watch second hit (126)**. The second hit reduces victim 28 from 3 HP to 2, changes cell 8,0 from 6 to 8, and brings attacker 1's total to 200 points: it adds 100 points.
+
+At frame 97 the three prepared members enter state 1 again, with deadline 17435; fleet 17 retains its earlier wait. The carried primary queue creates a third projectile at frame 116. Three have been constructed in total, two are active at that moment, and one remains after the second hit. The per-frame refresh becomes 1 on each damaging hit and then clears; its cumulative count reaches 2. The plot's hit caption distinguishes equipment damage from segment damage.
+
+**Watch bound (128)** stops at clock 17425, before the next readiness deadline, AI visit and third expiry. **Finish + release** retains all 131 history records while freeing the copied heap. History and unit selection pause viewing without rewinding the applied copy. Focus loss pauses, Reset keeps the applied seed and pending edits separate, Enter loads once per press, and Escape closes. The earlier 96-frame first-hit and 81-frame flight studies retain their bounds.
+
+This composition matches **262 complete original state packets across two 128-frame histories**, including release, with independent fresh data-only replay. Reset-derived empty buffers, isolated actors, restored sensors, raw difficulty 3, seeds 731/0, disabled media and supplied 40 ms samples are explicit inputs. The original UI refresh boundary is counted. The plot, hit ring, history and 60 ms playback timer are modern inspection aids. Actual source UI/media, owner visit 129, third expiry, lethal destruction, tracking, post-visibility, full startup/world orchestration and natural pacing remain outside this study. `--render-second-impact` exports twelve previews; `--second-impact-ui-check <report>` checks the four new form groups using packaged resources.
 
 ## First equipment impact study
 
