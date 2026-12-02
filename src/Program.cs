@@ -8,6 +8,7 @@ namespace FleetLab {
             try {
                 if(args.Length==2&&args[0]=="--audio-check")return WaveOutput.CheckDevice(Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-initialized-startup")return PracticeInitializedStartupFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
+                if(args.Length==2&&args[0]=="--render-expanded-volley")return PracticeExpandedVolleyFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-first-flight")return PracticeFirstFlightFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-first-consumer")return PracticeFirstConsumerFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-owner-requests")return PracticeOwnerRequestsFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
@@ -87,6 +88,7 @@ namespace FleetLab {
                 if(args.Length==2&&args[0]=="--render-member-flight")return PracticeFleetRequestFlightFormChecks.SavePreviews(assets,args[1]);
                 if(args.Length==2&&args[0]=="--render-member-misses")return PracticeFleetRequestMissFormChecks.SavePreviews(assets,args[1]);
                 using(var form=new MainForm(assets)) {
+                    if(args.Length==2&&args[0]=="--expanded-volley-ui-check")return form.CheckExpandedVolleyUi(Path.GetFullPath(args[1]));
                     if(args.Length==2&&args[0]=="--first-flight-ui-check")return form.CheckFirstFlightUi(Path.GetFullPath(args[1]));
                     if(args.Length==2&&args[0]=="--first-consumer-ui-check")return form.CheckFirstConsumerUi(Path.GetFullPath(args[1]));
                     if(args.Length==2&&args[0]=="--owner-requests-ui-check")return form.CheckOwnerRequestsUi(Path.GetFullPath(args[1]));
