@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.167**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.168**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -56,13 +56,21 @@ Restart restores the starting fleets, rule preset, opponent setting and random s
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
 
+## First equipment impact study
+
+Open **Recovered maps -> First equipment impact (study)...**, then **Place copied target -> Watch launch (65) -> Watch first impact**. With seed 731 the first hit occurs at frame 82 / clock 15585; seed 0 reaches it at frame 84 / clock 15665. The target's cell changes from 2 to 6 and attacker 1 gains 100 points while the victim's total HP stays at 3: this is equipment damage. One later projectile remains active. Scroll down for the orange-red hit ring and the view-only history.
+
+The per-frame refresh count is 1 on the hit frame, then returns to 0; its cumulative count remains 1. **Watch bound (96)** stops at clock 16145, before the next aligned AI visit and the second projectile's deadline. **Finish + release** frees the copied study heap and retains the inspection data. Reset preserves pending seed edits; history, unit selection and focus loss pause playback. Enter loads once per press; Escape closes. Earlier studies retain their bounds.
+
+This controlled composition matches **198 complete original state packets across two 96-frame histories**, with independent fresh data-only replay. Reset-derived orders, indexed empty projectile/effect pools, isolated actors, restored sensors, raw difficulty 3, seeds 731/0, disabled media and supplied 40 ms clock samples are explicit comparison inputs. The original selected-unit UI boundary is counted, not executed. The plot, hit ring, history and 60 ms playback timer are modern inspection aids. Actual source UI/media, the next AI visit, second impact, lethal destruction, early tracking, post-visibility, full startup, complete world orchestration and natural pacing remain outside this study. Export twelve previews with `--render-first-impact`; `--first-impact-ui-check <report>` runs its four form groups against packaged resources.
+
 ## First volley timeline study
 
 Open **Recovered maps -> First volley timeline (study)...**, then **Place copied target**. Use **Watch first AI visit**, **Watch ready (33)**, **Watch launch (65)** and **Watch flight (81)** to follow one continuous, supplied-clock copy. At frame 65 the original rules consume two requests and create two projectiles, reject unit 33's out-of-range request, and leave nine queued cells each for units 30 and 31. Ammunition reads 29 / 149 / 60.
 
 Motion runs before firing in the recovered source order, so the new projectiles first move on frame 66. At frame 81, clock 15545, both remain active and the study stops before first expiry. Scroll down for the close-up and history. Cyan is unit 30, orange unit 31, and the white ring marks the inspected unit. Destinations show requested cells, not confirmed hits. **Finish + release** releases the copied study heap while retaining history for inspection.
 
-Seed 731 and seed 0 match **168 complete original packets across two 81-frame histories**, with independent fresh data-only replay. Reset-derived empty order/projectile/effect buffers, isolated target, restored sensors and supplied 40 ms samples are explicit comparison inputs. The phase worker pair is a verified net no-op only in this no-aircraft/no-yard fixture. The 60 ms viewing timer, close-up and history are modern inspection aids. History/unit selection and focus loss pause; Reset restores the applied seed while pending edits remain; Enter loads once per press; Escape closes. Earlier studies remain separate. Impact, damage, early tracking, post-visibility, full startup, natural pacing and the complete Practice world frame remain unestablished. Export twelve previews with `--render-expanded-volley`; `--expanded-volley-ui-check <report>` checks the four new form groups with packaged resources.
+Seed 731 and seed 0 match **168 complete original packets across two 81-frame histories**, with independent fresh data-only replay. Reset-derived empty order/projectile/effect buffers, isolated target, restored sensors and supplied 40 ms samples are explicit comparison inputs. The phase worker pair is a verified net no-op only in this no-aircraft/no-yard fixture. The 60 ms viewing timer, close-up and history are modern inspection aids. History/unit selection and focus loss pause; Reset restores the applied seed while pending edits remain; Enter loads once per press; Escape closes. Earlier studies remain separate. This earlier study excludes impact and damage; early tracking, post-visibility, full startup, natural pacing and the complete Practice world frame remain unestablished. Export twelve previews with `--render-expanded-volley`; `--expanded-volley-ui-check <report>` checks the four new form groups with packaged resources.
 
 ## First consumer flight study
 

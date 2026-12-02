@@ -83,6 +83,9 @@ namespace FleetLab
                     throw new InvalidDataException("Paired route heap identities must match their runtime tables.");
             return new PracticeInitializedStartup(this,world,stage,0,released,participants,ai.WithPairedArrivalGrids(first,second));
         }
+        // Explicit comparison-host output; immutable clone, not source UI execution.
+        internal PracticeInitializedStartup WithComparedUiRefreshRequests(int requests)
+        {if(requests<0||requests>1)throw new ArgumentOutOfRangeException("requests");var n=(PracticeInitializedStartup)MemberwiseClone();n.UiRefreshRequests=requests;return n;}
         public PracticeInitializedStartup Step()
         {
             if(IsReleased)throw new InvalidOperationException("Study heap already released; reset the applied copy.");
