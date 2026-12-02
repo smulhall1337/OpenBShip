@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.172**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.173**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,18 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Third queue cycle study
+
+Open **Recovered maps -> Third queue cycle (study)...**, then **Place copied target**. This separate study follows a third ready-member request producer and the next two queued launches. The earlier 65/81/96/128/192/224/256-frame studies retain their bounds.
+
+**Watch producer (257)** reaches clock 22585. Members 30/31/33 execute and become state 0. Carried queues 9/8 fill to 10/10 without resetting their firing timers; unit 33's invalid request is rejected for the third time. No projectile is created at that visit, and stock, score, RNG and UI counters stay unchanged.
+
+**Watch timer (266)** reaches unit 30's firing timer 22945 exactly, so it holds. **Watch launch (267)** creates weapon 18 in slot 0, requesting 8,1 with deadline 25413; stock becomes 27 and its queue 9. **Watch timer (268)** reaches unit 31's timer 23025 exactly and holds. **Watch launches (269)** includes weapon 17 in slot 1, taking its stock to 145 and queue to 9. Eight projectiles have been constructed and consumed from requests; two remain active. New projectiles first interpolate on the following source frame.
+
+Seed 731's new weapon-17 request is 6,2 with deadline 23615; seed 0 requests 8,2 with deadline 23765. These requests establish no hit or miss outcome. **Watch bound (270)** stops at clock 23105 before both new impact callbacks. Fleet 17 remains at 230,244 or 452,196, with goal 2, navigation value 0 and its retained waypoint. The result marker and Last outcome still describe the earlier sixth expiry. **Finish + release** frees the copied heap and retains 273 inspection records; it is not mission completion. History, focus loss, Reset, held Enter, Pause and Close retain the earlier studies' behavior.
+
+The composition matches **546 complete original state packets across two 270-frame histories**, including release, with independent fresh data-only replay. The wider private 320-frame experiment stopped at an unsupported expiry guard and supplied no completed 320-frame match. Reset-derived buffers, isolated actors, restored sensors, raw difficulty 3, seeds 731/0, disabled media and supplied 40 ms samples remain explicit inputs. The original UI refresh boundary is counted. Plots, result marks, history and the 60 ms viewing timer are modern inspection aids; actual scatter positions are not drawn. New impacts, owner visit 289, further movement/firing, actual source UI/media, tracking, post-visibility, full startup/world orchestration and natural pacing remain outside this study. `--render-third-queue` exports seventeen previews; `--third-queue-ui-check <report>` checks its four form groups with packaged resources.
 
 ## Readiness and volley expiry study
 
