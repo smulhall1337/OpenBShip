@@ -5,7 +5,7 @@ using System.Collections.ObjectModel;
 
 namespace FleetLab
 {
-    internal enum PracticeScenarioStage { Cold, Initialized, Deadline, Arrived, Repeat, Decision, Following }
+    internal enum PracticeScenarioStage { Cold, Initialized, Deadline, Arrived, Repeat, Decision, Core, Following }
 
     // An owned comparison record. Inspector selection never changes this data.
     internal sealed class PracticeScenarioRecord
@@ -19,6 +19,7 @@ namespace FleetLab
         internal readonly uint? PrefixMarkerAfter;
         internal readonly int Boundary,PendingEvents,SelectedFleet,SelectedUnit,Waypoint;
         internal readonly int MemberVisits,GoalEmissions,ServiceDestinations,RouteRequests;
+        internal readonly int WorldCursor,VisibilityChanges;internal readonly bool CoversFirstWorldCore;
         internal PracticeScenarioRecord(PracticeScenarioStartup basis,PracticeGeneratedReinforcements convoys,PracticeScenarioDecision decision,PracticeScenarioStage stage,int boundary,uint? carriedPhase=null)
         {
             Stage=stage;Boundary=boundary;bool cold=stage==PracticeScenarioStage.Cold;
@@ -55,6 +56,16 @@ namespace FleetLab
             Stage=PracticeScenarioStage.Following;Label="Following unaligned AI pass";Boundary=previous.Boundary;PendingEvents=previous.PendingEvents;
             Clock=previous.Clock;Random=previous.Random;Phase=phase;PrefixMarkerAfter=0;GlobalNextFleet=previous.GlobalNextFleet;
             SelectedFleet=previous.SelectedFleet;SelectedUnit=previous.SelectedUnit;Waypoint=previous.Waypoint;
+            WorldCursor=previous.WorldCursor;VisibilityChanges=previous.VisibilityChanges;CoversFirstWorldCore=previous.CoversFirstWorldCore;
+        }
+        internal PracticeScenarioRecord(PracticeScenarioRecord previous,byte[] localFleets,int cursor,int changes)
+        {
+            regions=new Dictionary<string,byte[]>(previous.regions);regions["Fleets"]=(byte[])localFleets.Clone();
+            runtime=previous.runtime;shared=previous.shared;bank=previous.bank;candidates=previous.candidates;counters=previous.counters;
+            Stage=PracticeScenarioStage.Core;Label="First world core / local visibility";Boundary=previous.Boundary;PendingEvents=previous.PendingEvents;
+            Clock=previous.Clock;Random=previous.Random;Phase=previous.Phase;PrefixMarkerAfter=previous.PrefixMarkerAfter;GlobalNextFleet=previous.GlobalNextFleet;
+            SelectedFleet=previous.SelectedFleet;SelectedUnit=previous.SelectedUnit;Waypoint=previous.Waypoint;
+            WorldCursor=cursor;VisibilityChanges=changes;CoversFirstWorldCore=true;
         }
         internal byte[] CopyShared(){if(shared.Length==0)throw new InvalidOperationException("AI records are not initialized.");return(byte[])shared.Clone();}
         internal byte[] CopyRegion(string name){byte[] b;if(name==null||!regions.TryGetValue(name,out b))throw new ArgumentException("Unknown scenario region.","name");return(byte[])b.Clone();}
@@ -83,7 +94,8 @@ namespace FleetLab
         internal bool CanInitialize {get{return Current.Stage==PracticeScenarioStage.Cold;}}
         internal bool CanArrive {get{return convoys!=null&&convoys.PendingEvents>0&&Current.Stage!=PracticeScenarioStage.Decision;}}
         internal bool CanDecide {get{return convoys!=null&&convoys.PendingEvents==0&&Current.Stage==PracticeScenarioStage.Repeat;}}
-        internal bool CanFollow {get{return Current.Stage==PracticeScenarioStage.Decision;}}
+        internal bool CanFollow {get{return Current.Stage==PracticeScenarioStage.Decision||Current.Stage==PracticeScenarioStage.Core;}}
+        internal bool CanCompleteCore {get{return CarriesStartupPhase&&Current.Stage==PracticeScenarioStage.Decision;}}
         PracticeScenarioState(PracticeScenarioStartup startup,PracticeGeneratedReinforcements c,List<PracticeScenarioRecord> records,bool carryPhase){Startup=startup;convoys=c;history=records.AsReadOnly();CarriesStartupPhase=carryPhase;}
         internal static PracticeScenarioState Create(string programs,byte[] map,byte[] presets,uint seed,bool carryPhase=true)
         {
@@ -121,6 +133,20 @@ namespace FleetLab
             var d=PracticeScenarioDecision.Apply(Startup,convoys);var records=new List<PracticeScenarioRecord>(history);
             uint? phase=CarriesStartupPhase?(uint?)new OriginalPracticePhase(Current.Phase).Advance(0).Value:null;
             records.Add(new PracticeScenarioRecord(Startup,convoys,d,PracticeScenarioStage.Decision,8,phase));
+            return new PracticeScenarioState(Startup,convoys,records,CarriesStartupPhase);
+        }
+        internal PracticeScenarioState CompleteFirstWorldCore()
+        {
+            if(!CanCompleteCore)throw new InvalidOperationException("Complete the carried first decision before this one compared world core.");
+            if(Current.Phase!=0x13579be0||Current.WorldCursor!=0)throw new NotSupportedException("Only the first compared carried-phase core is admitted.");
+            byte[] fleets=Current.CopyRegion("Fleets");var poll=new PracticeFleetScheduler(0,0).TakeWorldPoll(false);int[] slots=poll.CopySlots();
+            foreach(int slot in slots)if(BitConverter.ToInt32(fleets,slot*492)!=2||fleets[slot*492+482]!=255)throw new NotSupportedException("Only the original first eight installation early-return bodies are compared here.");
+            // Original2200 executes352 source bytes and whole reached callees,
+            // retaining375terrain/64secondary objects and all65SCNcolumns.
+            // The admitted first core holds other pools and adds the local
+            // unfiltered visibility pass. No general secondary/movement skip.
+            var visible=PracticeOwnerVisibilityRules.Load(Startup.Programs).Apply(fleets,0,0,0,0,91);
+            var records=new List<PracticeScenarioRecord>(history);records.Add(new PracticeScenarioRecord(Current,visible.CopyFleetPool(),poll.Next.BatchStart,visible.ChangedFleets.Count));
             return new PracticeScenarioState(Startup,convoys,records,CarriesStartupPhase);
         }
         internal PracticeScenarioState FollowingSourcePass()
