@@ -8,6 +8,14 @@ namespace FleetLab
     internal sealed partial class PracticeContinuingSalvoState
     {
         internal const int MaximumFrames=422;
+        // Recorded4FB3D8 view context, distinct from Startup.SourceMode (4E3868 game state).
+        internal const int ComparedViewContext=5;
+        // Original2026 / independent2027 / fresh2029: original4141A0 context5 cache is separate
+        // from the existing packet layout. Visits are a modern diagnostic.
+        internal bool IncludesSelectionCache{get;private set;}
+        internal int SelectedRecordCache{get;private set;}
+        internal int SelectedCacheVisits{get;private set;}
+
         PracticePairedClock basis;PracticeContinuingSalvoVisit owner;PracticeAiSharedBacking backing;PracticeFleetScheduler schedule;
         PracticeAiRouteGrid first,second;byte[] scratch,orders;
         internal PracticeInitializedStartup Startup{get;private set;}internal PracticeGeneratedReinforcements World{get{return Startup.World;}}
@@ -17,14 +25,16 @@ namespace FleetLab
         internal int Level{get{return Startup.Difficulty;}}internal uint Seed{get{return Startup.StartupSeed;}}internal bool IsReleased{get{return Startup.IsReleased;}}internal bool CanStep{get{return !IsReleased;}}
         internal int RecordIndex{get{return (Prepared?1:0)+WorldFrames+(IsReleased?1:0);}}
         internal static PracticeContinuingSalvoState Create(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,uint seed,int level){return Create(tables,programs,map,presets,seed,level,false);}
-        internal static PracticeContinuingSalvoState Create(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,uint seed,int level,bool includePostVisibility)
+        internal static PracticeContinuingSalvoState Create(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,uint seed,int level,bool includePostVisibility){return Create(tables,programs,map,presets,seed,level,includePostVisibility,false);}
+        internal static PracticeContinuingSalvoState Create(PracticeReinforcementTables tables,string programs,byte[] map,byte[] presets,uint seed,int level,bool includePostVisibility,bool includeSelectionCache)
         {
+            if(includeSelectionCache&&!includePostVisibility)throw new NotSupportedException("The compared cache coupling requires the post-visibility profile.");
             if(level!=3)throw new NotSupportedException("The request composition admits only compared raw difficulty3.");
             var b=level==0?PracticePairedClock.CreateCadence(tables,programs,map,presets,seed,PracticeIntentTerrainProfile.Clear):level==3?PracticePairedClock.CreateDifficultyCadence(tables,programs,map,presets,seed,PracticeIntentTerrainProfile.Clear,3):PracticePairedClock.CreateIntermediateDifficultyCadence(tables,programs,map,presets,seed,PracticeIntentTerrainProfile.Clear,level);
-            var state=new PracticeContinuingSalvoState{basis=b,owner=new PracticeContinuingSalvoVisit(programs),Startup=b.Startup,first=b.CopyGrid(16),second=b.CopyGrid(17),scratch=b.CopyCandidateScratch(),orders=b.CopyOrders(),schedule=new PracticeFleetScheduler(0,0),BeforeClock=b.Clock,BodyClock=b.Clock,Clock=b.Clock,PhaseBefore=31,PhaseCounter=31,Sample=12345,Caller=0x13579bdf,SelectedWaypoint=4};state.InitializeBundle(programs,includePostVisibility);return state;
+            var state=new PracticeContinuingSalvoState{IncludesSelectionCache=includeSelectionCache,basis=b,owner=new PracticeContinuingSalvoVisit(programs),Startup=b.Startup,first=b.CopyGrid(16),second=b.CopyGrid(17),scratch=b.CopyCandidateScratch(),orders=b.CopyOrders(),schedule=new PracticeFleetScheduler(0,0),BeforeClock=b.Clock,BodyClock=b.Clock,Clock=b.Clock,PhaseBefore=31,PhaseCounter=31,Sample=12345,Caller=0x13579bdf,SelectedWaypoint=4};state.InitializeBundle(programs,includePostVisibility);return state;
         }
         internal PracticeContinuingSalvoState Reset()
-        {var n=(PracticeContinuingSalvoState)MemberwiseClone();n.Startup=basis.Startup;n.backing=null;n.first=basis.CopyGrid(16);n.second=basis.CopyGrid(17);n.scratch=basis.CopyCandidateScratch();n.orders=basis.CopyOrders();n.schedule=new PracticeFleetScheduler(0,0);n.Prepared=false;n.WorldFrames=0;n.BeforeClock=n.BodyClock=n.Clock=basis.Clock;n.PhaseBefore=n.PhaseCounter=31;n.Sample=12345;n.Caller=0x13579bdf;n.SelectedWaypoint=4;n.UiRequests=0;n.HeaderCalled=false;n.ResetBundle();return n;}
+        {var n=(PracticeContinuingSalvoState)MemberwiseClone();n.Startup=basis.Startup;n.backing=null;n.first=basis.CopyGrid(16);n.second=basis.CopyGrid(17);n.scratch=basis.CopyCandidateScratch();n.orders=basis.CopyOrders();n.schedule=new PracticeFleetScheduler(0,0);n.Prepared=false;n.WorldFrames=0;n.BeforeClock=n.BodyClock=n.Clock=basis.Clock;n.PhaseBefore=n.PhaseCounter=31;n.Sample=12345;n.Caller=0x13579bdf;n.SelectedWaypoint=4;n.UiRequests=0;n.HeaderCalled=false;n.SelectedRecordCache=0;n.SelectedCacheVisits=0;n.ResetBundle();return n;}
         internal byte[] CopyCandidateScratch(){return(byte[])scratch.Clone();}internal byte[] CopyOrders(){return(byte[])orders.Clone();}internal byte[] CopySharedTail(){return basis.CopySharedTail();}
         internal PracticePairedFleetState Fleet(int actor){if(actor!=16&&actor!=17)throw new ArgumentOutOfRangeException("actor");return new PracticePairedFleetState(actor,World.CopyFleetPool(),World.CopyRuntimePool());}
         internal int MemberValue(int actor,int member,int offset)
@@ -46,7 +56,7 @@ namespace FleetLab
             var visit=(frame<=65||frame==97||frame==129||frame==161||frame==193||frame==225||frame==257||frame==289||frame==321||frame==353||frame==385||frame==417)?owner.Advance(World.CopyShipPool(),World.CopyFleetPool(),World.CopyTerrainPool(),shared,scratch,phase,unchecked((int)body.GameMilliseconds),World.RandomState,SelectedWaypoint,frame,Level,orders):FutureOwner(shared,phase,frame);
             var moved=new PracticeFleetBatchState(new PracticeMovementState(visit.Fleets,World.CopyTerrainPool(),visit.Backing.CopyMovementAuxiliary(),14,visit.Selected),schedule,new byte[61500]).AdvanceNormalPoll();
             shared=visit.Backing.WithMovementAuxiliary(moved.State.Movement.CopyAuxiliary());var after=body.CompleteFrame();var run=bundle.Advance(visit.Ships,moved.State.Movement.CopyFleetPool(),visit.Orders,secondaryOrders,timed,effects,lastTarget,phase,body.GameMilliseconds,body.DeltaMilliseconds,visit.Random,scores,RawSelector);var world=World.WithPreparedMemberResult(run.Ships,run.Fleets,shared.CopyTaskPool(),run.Random,after.GameMilliseconds);
-            var participants=Startup.CopyParticipants();Array.Copy(run.Scores,0,participants,16,160);var paired=Startup.AdoptPairedArrivalWorld(world,first,second,10,false);n.Startup=paired.AdoptIntentWorld(world,10,false,participants).WithComparedUiRefreshRequests(run.UiRequests);n.backing=shared;n.schedule=moved.State.Schedule;n.scratch=visit.Scratch;n.orders=run.Primary;n.AdoptBundle(run);n.WorldFrames=frame;n.BeforeClock=Clock;n.BodyClock=body;n.Clock=after;n.PhaseBefore=PhaseCounter;n.PhaseCounter=phase;n.Sample=sample;n.SelectedWaypoint=visit.Selected;n.UiRequests=visit.Ui;n.HeaderCalled=true;n.Caller=visit.Ui!=0?0x41d98cu:(phase&31)==0?1u:0u;return n;
+            var participants=Startup.CopyParticipants();Array.Copy(run.Scores,0,participants,16,160);var paired=Startup.AdoptPairedArrivalWorld(world,first,second,10,false);n.Startup=paired.AdoptIntentWorld(world,10,false,participants).WithComparedUiRefreshRequests(run.UiRequests);n.backing=shared;n.schedule=moved.State.Schedule;n.scratch=visit.Scratch;n.orders=run.Primary;n.AdoptBundle(run);if(IncludesSelectionCache){n.SelectedRecordCache=PracticeSelectedRecordCache.NextValue(run.Fleets,n.Startup.SelectedFleet,ComparedViewContext);n.SelectedCacheVisits=SelectedCacheVisits+1;}n.WorldFrames=frame;n.BeforeClock=Clock;n.BodyClock=body;n.Clock=after;n.PhaseBefore=PhaseCounter;n.PhaseCounter=phase;n.Sample=sample;n.SelectedWaypoint=visit.Selected;n.UiRequests=visit.Ui;n.HeaderCalled=true;n.Caller=visit.Ui!=0?0x41d98cu:(phase&31)==0?1u:0u;return n;
         }
         static void WriteClock(BinaryWriter w,OriginalFrameClock c){w.Write(c.PreviousMilliseconds);w.Write(c.CurrentMilliseconds);w.Write(c.GameMilliseconds);w.Write(c.DeltaMilliseconds);}
         internal void WriteOriginalPacket(BinaryWriter w)
