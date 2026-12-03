@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.179**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.180**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,18 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Ordinary setup and selective reset
+
+Open **Recovered maps -> Ordinary setup and repeat (study)...**. This compares a reconstructed ordinary **game-state 2** setup with a controlled second invocation. It reuses the existing map loader, sparse reset and formation code. It is a separate inspection tool; Classic battles retain their current behavior.
+
+Choose one of four compared first seeds and click **Load selected first setup**. **Prepare supplied input** adds diagnostic values to unused Ship 1499 and Fleet 249, advances a supplied phase marker by 65 and supplies unsigned game clock `0xFFFFFFF0`. **Run second setup** applies the recovered reset and resource sequence. The comparison shows which unused fields survive and which clear: the inactive HP field remains 4660 and fleet owner remains -7, while links, grid cells and reset flags clear. Both slots stay inactive. **Reset applied study** keeps the loaded first seed; pending selector changes require Load. The view selector inspects first/input/second records without rewinding the applied state. Enter applies the selected seed once per press; Escape closes.
+
+The original comparison executes whole `42B940` under an explicit ordinary game-state-2 profile: reset `42B5A0`, initialization `42B780`, resource wrapper `402D40` and the source return. Game state 2 (`4E3868`) and view context 7 (`4FB3D8`) are distinct. The active filename is BSSB201.SCN while this resource selector loads BSSB202.SCN. Camera initialization is 320,320 with scales 9,6 and target zoom 9. The map contains no kind-5 cells, so positive kind-5 construction remains unsupported.
+
+Four controlled original seed pairs cover eight invocations, **88 complete before-regions and 88 complete after-regions**, eight preset tables and 216 scalar observations. Separate reset/initialize evidence covers 20 numeric cases, 220 complete regions and 540 scalar observations. These counts describe supplied numeric comparisons, not gameplay scenarios. Public goldens come directly from sealed original captures; private independent readers and fresh data-only replays verify the full buffers. The study exposes no native original-code execution.
+
+Original file access, seed-clock sampling, UI callbacks and heap compaction were explicit adapters. Recorded source allocation/UI counts are observations, not a renderer or the managed build's actual allocations. The source map path allocates 65 columns but frees 64 plus its table on repeat, retaining one unused old column in the supplied allocator; the harness releases all owned blocks afterward. The modern study uses managed buffers. The earlier map-teardown tool covers a separate cleanup slice. This does not establish two completed original battles, natural application startup, arbitrary active warm-state merging, original CRT heap behavior, SCN column mutation, remaining mapped globals, game-state-5 startup, live AI or playable Practice. Unsupported continuation fails clearly. `--render-ordinary-setup` exports eight previews; the focused UI check covers four form groups.
 
 ## Selection cache and frame history
 

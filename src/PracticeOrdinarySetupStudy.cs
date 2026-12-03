@@ -1,0 +1,82 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Drawing;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+namespace FleetLab
+{
+    internal sealed class PracticeOrdinarySetupStudy:Form
+    {
+        readonly string programs;readonly byte[] map,presets;
+        readonly ComboBox seed=new ComboBox(),view=new ComboBox();readonly Label summary=new Label(),pending=new Label(),viewed=new Label();
+        readonly DataGridView fields=new DataGridView();readonly TextBox details=new TextBox();readonly Panel scroll=new Panel();readonly FlowLayoutPanel content=new FlowLayoutPanel();
+        readonly HashSet<Keys> held=new HashSet<Keys>();bool syncing,closing;
+        internal PracticeOrdinarySetupState First{get;private set;}internal PracticeOrdinarySetupState Second{get;private set;}
+        internal int Stage{get;private set;}internal int ViewedStage{get{return view.SelectedIndex;}}
+        [DllImport("user32.dll")]static extern short GetAsyncKeyState(int key);
+        sealed class Field{internal string Name,Pool,Format,Rule;internal int Offset;internal Field(string n,string p,int o,string f,string r){Name=n;Pool=p;Offset=o;Format=f;Rule=r;}}
+        static Field Ship(string n,int offset,string format,string rule){return new Field("Ship1499 "+n,"Ships",1499*268+offset,format,rule);}
+        static Field Fleet(string n,int offset,string format,string rule){return new Field("Fleet249 "+n,"Fleets",249*492+offset,format,rule);}
+        static readonly Field[] Readouts={
+            Ship("ID",4,"u16","Reset to slot ID"),Ship("owner",6,"i16","Retained in this unused record"),Ship("X",8,"i16","Retained in this unused record"),Ship("Y",10,"i16","Retained in this unused record"),Ship("HP field",16,"u16","Retained; slot remains inactive"),Ship("link0",56,"hex32","Cleared by reset"),Ship("byte88",88,"hex8","Cleared by reset"),Ship("word96",96,"i16","Retained; meaning not inferred"),Ship("word260",260,"u16","Retained ammunition bytes"),
+            Fleet("ID",4,"u16","Reset to slot ID"),Fleet("owner",6,"i16","Retained in this unused record"),Fleet("X",12,"i16","Retained in this unused record"),Fleet("Y",14,"i16","Retained in this unused record"),Fleet("roster0",16,"hex32","Cleared by reset"),Fleet("speed field",60,"u16","Retained; slot remains inactive"),Fleet("byte63",63,"hex8","Retained; meaning not inferred"),Fleet("grid cell8",96,"hex32","Cleared by reset"),Fleet("byte484",484,"hex8","Retained; meaning not inferred"),Fleet("byte485",485,"hex8","Cleared by reset"),Fleet("byte486",486,"hex8","Cleared by reset"),Fleet("byte490",490,"hex8","Cleared by reset"),new Field("Order0 timer","PrimaryOrders",4,"hex32","Reset writes supplied unsigned game clock")};
+        internal PracticeOrdinarySetupStudy(string programs)
+        {
+            this.programs=programs;string graphics=Path.Combine(Path.GetDirectoryName(programs),"Assets","Graphics");map=File.ReadAllBytes(Path.Combine(graphics,"BSSB202.SCN"));presets=File.ReadAllBytes(Path.Combine(graphics,"WORLDDOM.FLT"));
+            Name="ordinarySetupStudy";Text="Ordinary setup and repeat - copied original rules";Font=SystemFonts.MessageBoxFont;BackColor=Color.FromArgb(10,24,34);ForeColor=Color.WhiteSmoke;ClientSize=new Size(1080,820);MinimumSize=SizeFromClientSize(new Size(920,650));AutoScaleMode=AutoScaleMode.Dpi;StartPosition=FormStartPosition.CenterParent;KeyPreview=true;
+            var footer=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=50,Padding=new Padding(12,8,8,4),FlowDirection=FlowDirection.RightToLeft};var close=Button("ordinaryClose","Close");close.Click+=delegate{Close();};footer.Controls.Add(close);var observations=Button("ordinaryObservations","Source observations");observations.Click+=delegate{ShowObservations();};footer.Controls.Add(observations);var compare=Button("ordinaryCompare","Compare fields");compare.Click+=delegate{ShowFields();};footer.Controls.Add(compare);
+            scroll.Name="ordinaryScroll";scroll.Dock=DockStyle.Fill;scroll.AutoScroll=true;content.FlowDirection=FlowDirection.TopDown;content.WrapContents=false;content.AutoSize=true;content.Padding=new Padding(14);scroll.Controls.Add(content);Controls.Add(scroll);Controls.Add(footer);
+            content.Controls.Add(Caption("Whole ordinary game-state2 setup -> supplied inactive-record input -> second setup.\r\nA controlled reconstruction study. This is not two completed battles or playable Practice.",46));
+            var choices=new FlowLayoutPanel{AutoSize=true,WrapContents=true};choices.Controls.Add(Caption("First seed",28,75));seed.Name="ordinarySeed";seed.DropDownStyle=ComboBoxStyle.DropDownList;seed.Width=150;seed.Items.AddRange(new object[]{0u,731u,0xffffffffu,143514006u});seed.SelectedIndex=0;choices.Controls.Add(seed);choices.Controls.Add(Caption("Recorded view",28,105));view.Name="ordinaryView";view.DropDownStyle=ComboBoxStyle.DropDownList;view.Width=300;choices.Controls.Add(view);content.Controls.Add(choices);
+            var actions=new FlowLayoutPanel{AutoSize=true,WrapContents=true};foreach(var pair in new[]{new[]{"ordinaryLoad","Load selected first setup"},new[]{"ordinaryReset","Reset applied study"},new[]{"ordinaryPrepare","Prepare supplied input"},new[]{"ordinarySecond","Run second setup"}})actions.Controls.Add(Button(pair[0],pair[1]));content.Controls.Add(actions);
+            pending.Name="ordinaryPending";pending.Height=28;content.Controls.Add(pending);summary.Name="ordinarySummary";summary.Height=162;summary.Padding=new Padding(8);summary.BackColor=Color.FromArgb(23,49,65);content.Controls.Add(summary);viewed.Name="ordinaryViewed";viewed.Height=38;content.Controls.Add(viewed);
+            fields.Name="ordinaryFields";fields.Height=400;fields.ReadOnly=true;fields.AllowUserToAddRows=false;fields.AllowUserToDeleteRows=false;fields.AllowUserToResizeRows=false;fields.RowHeadersVisible=false;fields.MultiSelect=false;fields.SelectionMode=DataGridViewSelectionMode.FullRowSelect;fields.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;fields.DefaultCellStyle.WrapMode=DataGridViewTriState.True;fields.AutoSizeRowsMode=DataGridViewAutoSizeRowsMode.AllCells;fields.BackgroundColor=Color.FromArgb(12,30,42);fields.EnableHeadersVisualStyles=false;fields.DefaultCellStyle.BackColor=Color.FromArgb(22,46,62);fields.DefaultCellStyle.ForeColor=ForeColor;fields.DefaultCellStyle.SelectionBackColor=Color.FromArgb(44,76,98);fields.DefaultCellStyle.SelectionForeColor=ForeColor;fields.ColumnHeadersDefaultCellStyle.BackColor=Color.FromArgb(30,58,74);fields.ColumnHeadersDefaultCellStyle.ForeColor=ForeColor;
+            string[] columns={"Field","Before first","After first","Supplied input","After second","Recovered rule"};for(int n=0;n<columns.Length;n++){int at=fields.Columns.Add("value"+n,columns[n]);fields.Columns[at].SortMode=DataGridViewColumnSortMode.NotSortable;fields.Columns[at].FillWeight=n==0?160:n==5?240:105;}content.Controls.Add(fields);
+            details.Name="ordinaryDetails";details.Multiline=true;details.ReadOnly=true;details.WordWrap=true;details.ScrollBars=ScrollBars.Vertical;details.Height=310;details.BackColor=Color.FromArgb(12,30,42);details.ForeColor=ForeColor;content.Controls.Add(details);
+            C<Button>("ordinaryLoad").Click+=delegate{LoadCopy(false);};C<Button>("ordinaryReset").Click+=delegate{LoadCopy(true);};C<Button>("ordinaryPrepare").Click+=delegate{if(Stage==0){Stage=1;Sync(1);}};C<Button>("ordinarySecond").Click+=delegate{if(Stage==1){Second=PracticeOrdinarySetupState.CreateSecond(First,programs,map,presets);Stage=2;Sync(2);}};
+            seed.SelectedIndexChanged+=delegate{Pending();};view.SelectedIndexChanged+=delegate{if(!syncing)Inspect();};Resize+=delegate{Fit();};LoadCopy(false);Fit();
+        }
+        T C<T>(string name)where T:Control{return(T)Controls.Find(name,true)[0];}
+        static Label Caption(string text,int height,int width=500){return new Label{Text=text,Height=height,Width=width,Margin=new Padding(2,3,2,4)};}
+        static Button Button(string name,string text){var b=new Button{Name=name,Text=text,AutoSize=true,Height=32,MinimumSize=new Size(150,32),BackColor=Color.FromArgb(28,57,75),ForeColor=Color.WhiteSmoke,UseVisualStyleBackColor=false};b.EnabledChanged+=delegate{b.BackColor=b.Enabled?Color.FromArgb(28,57,75):Color.FromArgb(230,235,239);};return b;}
+        internal void ShowObservations(){if(closing||IsDisposed||Disposing)return;details.Focus();scroll.AutoScrollPosition=new Point(0,scroll.VerticalScroll.Maximum);details.Select(0,0);details.ScrollToCaret();}
+        internal void ShowFields(){if(closing||IsDisposed||Disposing)return;fields.Focus();scroll.AutoScrollPosition=new Point(0,fields.Top);}
+        void Fit(){if(closing||IsDisposed)return;int width=Math.Max(860,scroll.ClientSize.Width-38);content.Width=width+28;foreach(Control c in content.Controls){c.Width=width;var flow=c as FlowLayoutPanel;if(flow!=null)flow.MaximumSize=new Size(width,0);}}
+        void LoadCopy(bool reset){uint applied=reset&&First!=null?First.FirstSeed:(uint)seed.SelectedItem;First=PracticeOrdinarySetupState.CreateFirst(programs,map,presets,applied);Second=null;Stage=0;Sync(0);}
+        void Pending(){if(First==null||closing||IsDisposed)return;pending.Text=(uint)seed.SelectedItem==First.FirstSeed?"Controls match the applied first seed. Prepare supplies diagnostic input; Run second performs reset and setup.":"Edits pending - Load applies the selected seed; Reset keeps the applied first seed.";}
+        static string Value(byte[] bytes,Field f){switch(f.Format){case "u16":return BitConverter.ToUInt16(bytes,f.Offset).ToString();case "i16":return BitConverter.ToInt16(bytes,f.Offset).ToString();case "hex8":return "0x"+bytes[f.Offset].ToString("X2");default:return "0x"+BitConverter.ToUInt32(bytes,f.Offset).ToString("X8");}}
+        static Dictionary<string,byte[]> Pools(PracticeOrdinarySetupState state){var result=new Dictionary<string,byte[]>();foreach(string name in PracticeOrdinarySetupState.RegionNames)result.Add(name,state.CopyRegion(name));return result;}
+        void Sync(int selected)
+        {
+            if(closing||IsDisposed)return;syncing=true;try
+            {
+                view.Items.Clear();view.Items.Add("First setup - source returned");if(Stage>=1)view.Items.Add("Supplied input - before second call");if(Stage==2)view.Items.Add("Second setup - source returned");view.SelectedIndex=Math.Min(selected,view.Items.Count-1);
+                var first=Pools(First);var supplied=Stage>=1?First.CreateSuppliedRepeatInput():null;var second=Second==null?null:Pools(Second);fields.Rows.Clear();
+                foreach(var f in Readouts)fields.Rows.Add(f.Name,Value(new byte[PracticeOrdinarySetupState.RegionSizes[Array.IndexOf(PracticeOrdinarySetupState.RegionNames,f.Pool)]],f),Value(first[f.Pool],f),supplied==null?"-":Value(supplied[f.Pool],f),second==null?"-":Value(second[f.Pool],f),f.Rule);
+                fields.Rows.Add("Source phase","0x13579BDF","0x13579BDF",Stage>=1?"0x13579C20":"-",Second!=null?"0x13579C20":"-","Advance65 supplied by study; initialization retains it");
+                fields.Rows.Add("Game clock input","12345","12345",Stage>=1?"4294967280":"-",Second!=null?"4294967280":"-","Second unsigned clock is supplied, not elapsed play");
+                C<Button>("ordinaryPrepare").Enabled=Stage==0;C<Button>("ordinarySecond").Enabled=Stage==1;Pending();
+            }finally{syncing=false;}Inspect();
+        }
+        void Inspect()
+        {
+            if(syncing||First==null||closing||IsDisposed||Disposing)return;int selected=view.SelectedIndex;bool before=selected==1;var state=selected==2&&Second!=null?Second:First;var pools=before?First.CreateSuppliedRepeatInput():Pools(state);var ships=pools["Ships"];var fleets=pools["Fleets"];
+            uint clock=before?0xfffffff0u:state.Prefix.GameMilliseconds,phase=before?0x13579c20u:state.Prefix.PhaseCounter;
+            summary.Text="Applied first seed "+First.FirstSeed+" -> next explicit sample "+PracticeOrdinarySetupState.NextComparedSeed(First.FirstSeed)+" / stage "+Stage+"\r\nViewing "+view.Text+" / game state2 (4E3868), view context7 (4FB3D8)\r\nGame clock "+clock+" / phase 0x"+phase.ToString("X8")+" / resource RNG "+state.RandomState+" / first free fleet "+state.FirstFreeFleet+"\r\nActive filename "+state.Prefix.FileName+" / loaded resource "+PracticeOrdinarySetupState.LoadedResourceName+" / source selection F0 U0\r\nUnused Ship1499 HP field "+BitConverter.ToUInt16(ships,1499*268+16)+" / unused Fleet249 owner "+BitConverter.ToInt16(fleets,249*492+6)+" / links "+BitConverter.ToUInt32(ships,1499*268+56)+" / "+BitConverter.ToUInt32(fleets,249*492+16)+"\r\nCamera 320,320 / scales9,6 / zoom9. No simulation continuation is admitted.";
+            viewed.Text=before?"Prepared input contains explicit test mutations; reset has NOT run yet. The first setup remains applied.":selected==0&&Stage==2?"Viewing the first setup; the completed second setup remains available. Changing this selector does not rewind anything.":"Columns retain the before/after comparison. Both final slots remain inactive; retained HP or owner bytes do not revive a unit.";
+            var b=new StringBuilder();b.AppendLine("RECONSTRUCTION: whole42B940 ordinary game-state2 branch; reset42B5A0 -> initialize42B780 -> resource wrapper402D40 -> source return. The already-recovered map and reset implementations are reused.");b.AppendLine("Original2078 / independent2079 / sealed2080 / fresh2081: four supplied pairs, eight invocations,88before+88after complete regions,216scalar observations. Prefix2063 adds20numeric cases/220regions/540scalars. These are numeric comparisons, not gameplay scenarios.");
+            b.AppendLine("SUPPLIED: playercount2/network0/ordinary-1/view7, explicit seed samples, clock12345 then0xFFFFFFF0, phase advanced65 before the second call, and mutations in unused Ship1499/Fleet249. This does not establish two completed battles, arbitrary warm-state merging, or natural application startup.");
+            b.AppendLine("RECORDED ORIGINAL RESOURCE OBSERVATIONS: first66 map allocations; after repeat132allocations/65frees/67remaining and one counted compaction request. The source releases64 columns plus table after allocating65 columns plus table; its unused old final column remains in that supplied allocator path. The harness releases every owned block afterward. This managed study does not allocate native map leases or reproduce a native leak. Earlier Map teardown study covers a separate cleanup slice.");
+            b.AppendLine("UI callbacks were count-only adapters (10requests after first/20cumulative after second); clock, file access and heap compaction were explicit adapters. Actual UI rendering, original CRT heap behavior, SCN column mutation, remaining mapped globals, game-state5 startup, application/late/AI continuation and full Practice remain incomplete. Pinned BSSB202 has no kind5 cells; no positive kind5 constructor is claimed.");
+            b.AppendLine("The table, seed choice, history selector and supplied input controls are modern inspection aids. Reset keeps the applied seed while pending controls remain pending.");
+            b.AppendLine("Recorded initializer settings (source address / width / value; broader meanings remain unresolved where unnamed):");foreach(var f in state.Prefix.OriginalScalarSettings)b.AppendLine(f.Address.ToString("X8")+" / "+f.Bytes+" / "+f.Value);details.Text=b.ToString();
+        }
+        internal bool StudyKey(Keys key,bool down){if(key!=Keys.Enter&&key!=Keys.Escape)return false;if(closing||IsDisposed||Disposing)return true;if(!down){held.Remove(key);return true;}if(!held.Add(key))return true;if(key==Keys.Escape)Close();else LoadCopy(false);return true;}
+        protected override bool ProcessCmdKey(ref Message m,Keys key){if(StudyKey(key&Keys.KeyCode,true))return true;return base.ProcessCmdKey(ref m,key);}
+        protected override void OnKeyUp(KeyEventArgs e){if(StudyKey(e.KeyCode,false))e.Handled=true;base.OnKeyUp(e);}
+        protected override void OnActivated(EventArgs e){base.OnActivated(e);foreach(Keys key in new[]{Keys.Enter,Keys.Escape})if((GetAsyncKeyState((int)key)&0x8000)!=0)held.Add(key);}
+        protected override void OnFormClosing(FormClosingEventArgs e){closing=true;base.OnFormClosing(e);}
+    }
+}
