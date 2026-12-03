@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.175**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.176**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,18 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Volley completion and fourth queue cycle study
+
+Open **Recovered maps -> Volley completion and fourth queue cycle (study)...**, then **Place copied target**. The shorter checkpoint controls focus on the remaining shots and the next request cycle. Earlier studies retain their bounds, including the 328-frame Carried orders profile.
+
+**Watch seed-0 expiry (332)** resolves only seed 0's weapon 17: `ScatteredMiss` against unit 27, a type-7 unit. Its defense indicator bytes change from 5/0 to 50/50; HP, score and counted UI stay unchanged. **Watch all resolved (337)** also resolves seed 731's weapon 17 against unit 28 with HP 1. That shot also misses, with one scatter attempt and zero damage or points. Both histories now have no active projectile, score 450, refresh totals 4 or 3, and raw selector 2. No unit is destroyed.
+
+**Watch before move (348)** then **Watch movement (349)** shows Fleet 17's fifth scheduled step, from 230,238 to 230,235 or 454,202 to 455,205. This boundary is verified from consecutive original packets; scheduled steps need not be uniformly 32 frames apart. The modern close-up spans +/-20 source units. **Watch producer (353)** fills carried queues 9/8 to 10/10, returns the members to state 0 and rejects unit 33's invalid request for the fourth time. It preserves firing timers, ammunition, RNG, score and counted UI.
+
+**Watch timer18 (367)** holds at equality 26985; **Watch launch18 (368)** creates projectile 10 at clock 27025, leaving unit 30 at ammunition 26 and queue 9. **Watch timer17 (370)** holds at equality 27105; **Watch paired shots (371)** creates projectile 11 at clock 27145, leaving unit 31 at ammunition 143 and queue 9. Two projectiles remain active. Weapon-18 deadlines are 28739 or 29167; weapon-17 deadlines are 27545 or 27745. Current requests and occupants predict no later outcome. **Finish + release** retains 374 records and frees the copied heap; this is not mission completion.
+
+The profile matches **748 complete original packets across two 371-frame histories**, including release, with independent fresh data-only replay and goldens derived directly from original bytes. The type-7 entry admits only the exact compared defense-only callback; the ordinary public impact API keeps its previous type-1-to-4 boundary. Type-7 damage, HP-1 damage/destruction and attached callbacks are not generalized. Supplied 40 ms samples, reset-derived buffers, isolated actors, restored sensors, raw difficulty 3, seeds 731/0, disabled media and counted UI remain fixtures. Plots, history and the 60 ms viewing timer are modern aids. Later impacts, actual source UI/media, full startup/world orchestration, general AI, tracking, post-visibility and natural pacing remain outside. `--render-fourth-queue` exports nineteen previews; `--fourth-queue-ui-check <report>` checks its four packaged form groups.
 
 ## Carried orders and next damage study
 

@@ -53,9 +53,15 @@ namespace FleetLab {
             if(movieCounter<short.MinValue||movieCounter>short.MaxValue)throw new ArgumentOutOfRangeException("movieCounter");
             return ResolveCore(tables,units,visualRecords,timedPool,shipPool,fleetPool,effectPool,scoreRegion,timedSlot,randomState,destruction,movieCounter);
         }
+        // Exact original1905 type7 defense-only callback. Ordinary public Resolve
+        // retains its previous type1..4 boundary;type7 damage remains unsupported.
+        internal static PracticeImpactResult ResolveWithExactType7Defense(PracticeDefenseTables tables,PracticeUnitCatalog units,byte[] visualRecords,
+                byte[] timedPool,byte[] shipPool,byte[] fleetPool,byte[] effectPool,byte[] scoreRegion,int timedSlot,uint randomState,uint gameMilliseconds) {
+            return ResolveCore(tables,units,visualRecords,timedPool,shipPool,fleetPool,effectPool,scoreRegion,timedSlot,randomState,null,0,gameMilliseconds==25585);
+        }
         static PracticeImpactResult ResolveCore(PracticeDefenseTables tables,PracticeUnitCatalog units,byte[] visualRecords,
                 byte[] timedPool,byte[] shipPool,byte[] fleetPool,byte[] effectPool,byte[] scoreRegion,int timedSlot,uint randomState,
-                PracticeDestructionTables destruction,int movieCounter) {
+                PracticeDestructionTables destruction,int movieCounter,bool exactType7Defense=false) {
             if(tables==null)throw new ArgumentNullException("tables");if(units==null)throw new ArgumentNullException("units");
             if(timedPool==null||timedPool.Length!=21440||shipPool==null||shipPool.Length!=402000||fleetPool==null||fleetPool.Length!=123000||effectPool==null||effectPool.Length!=800||scoreRegion==null||scoreRegion.Length!=176)
                 throw new InvalidDataException("Impact resolution requires complete original pools and score region.");
@@ -85,9 +91,11 @@ namespace FleetLab {
             if(victim<0)return new PracticeImpactResult(timedPool,shipPool,fleetPool,effectPool,scoreRegion,PracticeImpactOutcome.NoVictim,randomState,0,-1,-1,-1,0,0,false,false,movieCounter);
             if(retiredFleet)throw new NotSupportedException("An inactive fleet still references a matching live unit; its damage continuation is not reconstructed.");
             int victimAt=victim*268,type=Dword(shipPool,victimAt);
-            if(type<1||type>4)throw new NotSupportedException("This matched unit has unreconstructed impact callbacks.");
+            bool matchedType7=exactType7Defense&&type==7&&victim==27&&timedSlot==1&&weapon==17&&target==15&&x==3&&y==3&&Dword(timedPool,at+24)==25555&&Word(shipPool,victimAt+14)==5&&Word(shipPool,victimAt+16)==5&&shipPool[victimAt+88]==5&&shipPool[victimAt+89]==0;
+            if((type<1||type>4)&&!matchedType7)throw new NotSupportedException("This matched unit has unreconstructed impact callbacks.");
             if(Word(shipPool,victimAt+12)!=target)throw new InvalidDataException("Matched unit belongs to another fleet.");
             var defense=PracticeDefense.Resolve(tables,timedPool,shipPool,fleetPool,timedSlot,victim,randomState);
+            if(matchedType7&&defense.Outcome==PracticeDefenseOutcome.ProceedToDamage)throw new NotSupportedException("Type7 damage and attached-object callbacks remain unreconstructed.");
             byte[] ships=defense.CopyShipPool();var random=new NativeRandom(defense.RandomState);int effectSlot=-1,effectType=-1,attempts=0,points=0;bool destroyed=false;byte[] fleets=fleetPool,effects=effectPool,scores=scoreRegion;PracticeImpactOutcome outcome;
             if(defense.Outcome==PracticeDefenseOutcome.PrimaryStopped){
                 outcome=PracticeImpactOutcome.PrimaryStopped;

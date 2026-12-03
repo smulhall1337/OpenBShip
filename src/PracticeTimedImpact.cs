@@ -58,7 +58,12 @@ namespace FleetLab {
         }
         static int Word(byte[] b,int at){return BitConverter.ToInt16(b,at);}
         static void Word(byte[] b,int at,int value){BitConverter.GetBytes(unchecked((short)value)).CopyTo(b,at);}
-        public PracticeTimedImpactUpdate Advance(uint gameMilliseconds,uint priorDeltaMilliseconds) {
+        public PracticeTimedImpactUpdate Advance(uint gameMilliseconds,uint priorDeltaMilliseconds){return AdvanceCore(gameMilliseconds,priorDeltaMilliseconds,false);}
+        internal PracticeTimedImpactUpdate AdvanceWithExactType7Defense(uint gameMilliseconds,uint priorDeltaMilliseconds){
+            if(destruction!=null||aircraftDestruction!=null||includeStored)throw new NotSupportedException("Exact type7 defense profile excludes destruction and aircraft callers.");
+            return AdvanceCore(gameMilliseconds,priorDeltaMilliseconds,true);
+        }
+        PracticeTimedImpactUpdate AdvanceCore(uint gameMilliseconds,uint priorDeltaMilliseconds,bool exactType7Defense) {
             for(int at=0;at<timed.Length;at+=268)if(BitConverter.ToInt32(timed,at)!=0){
                 if(aircraftDestruction!=null&&(BitConverter.ToInt32(timed,at)<1||BitConverter.ToInt32(timed,at)>3))throw new NotSupportedException("The aircraft timed profile admits equipment1..3 only.");
                 if(priorDeltaMilliseconds==0||priorDeltaMilliseconds>int.MaxValue)throw new NotSupportedException("Timed impact stepping requires a positive signed source delta.");
@@ -71,7 +76,7 @@ namespace FleetLab {
                 int at=slot*268;if(BitConverter.ToInt32(t,at)==0)continue;
                 int remaining=unchecked((int)(BitConverter.ToUInt32(t,at+24)-gameMilliseconds)),updates=remaining/(int)priorDeltaMilliseconds;
                 if(remaining<=0){
-                    last=aircraftDestruction!=null&&includeStored?PracticeAircraftImpact.ResolveIncludingStoredTargets(tables,units,aircraftDestruction,visuals,t,s,f,e,score,slot,random,counter):aircraftDestruction!=null?PracticeAircraftImpact.Resolve(tables,units,aircraftDestruction,visuals,t,s,f,e,score,slot,random,counter):destruction==null?PracticeImpact.Resolve(tables,units,visuals,t,s,f,e,score,slot,random):PracticeImpact.ResolveWithDestruction(tables,units,visuals,t,s,f,e,score,slot,random,destruction,counter);
+                    last=aircraftDestruction!=null&&includeStored?PracticeAircraftImpact.ResolveIncludingStoredTargets(tables,units,aircraftDestruction,visuals,t,s,f,e,score,slot,random,counter):aircraftDestruction!=null?PracticeAircraftImpact.Resolve(tables,units,aircraftDestruction,visuals,t,s,f,e,score,slot,random,counter):destruction==null?(exactType7Defense?PracticeImpact.ResolveWithExactType7Defense(tables,units,visuals,t,s,f,e,score,slot,random,gameMilliseconds):PracticeImpact.Resolve(tables,units,visuals,t,s,f,e,score,slot,random)):PracticeImpact.ResolveWithDestruction(tables,units,visuals,t,s,f,e,score,slot,random,destruction,counter);
                     t=last.CopyTimedPool();s=last.CopyShipPool();f=last.CopyFleetPool();e=last.CopyEffectPool();score=last.CopyScoreRegion();random=last.RandomState;calls+=last.RandomCalls;callbacks++;if(last.Retired)retired++;if(last.EffectRequested&&last.EffectSlot<0)dropped++;if(last.VictimDestroyed)destroyed++;if(destruction!=null||aircraftDestruction!=null)counter=last.MovieCounter;
                 }
                 // Original callback precedes the whole-pass quotient-zero
