@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.173**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.174**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,16 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Volley expiry and third movement study
+
+Open **Recovered maps -> Volley expiry and third movement (study)...**, then **Place copied target**. This separate profile follows the weapon 17 launched at frame 269 and the next Fleet 17 movement. Earlier studies, including the 270-frame Third queue cycle, retain their limits.
+
+**Watch next expiry** reaches frame 283 / clock 23625 for seed 731, or frame 287 / clock 23785 for seed 0. Both shots produce `ScatteredMiss`, one scatter attempt, zero points and no HP, grid or source UI change. Last victim becomes unit 25 (type 4) or unit 28 (type 2). Scores remain 375 or 200, source refresh totals 3 or 2, and raw selector 2. Only weapon 18 in slot 0 remains, requesting 8,1 with deadline 25413. The cross marks the requested cell; the random scattered position is not drawn.
+
+**Watch before move (285)** still shows Fleet 17 at 230,244 or 452,196. **Watch movement (286)** advances it to 230,241 or 453,199, retaining its carried waypoint, goal 2, navigation 0 and deadline 18905. Seed 731's expiry occurs before this movement; seed 0's occurs after it. The modern route close-up now spans +/-12 source units so the third step fits. **Watch bound (288)** stops at clock 23825 before owner visit 289 and the remaining weapon-18 impact. **Finish + release** frees the copied heap and retains 291 records; it is not mission completion. History inspects a prior record without rewinding the applied state.
+
+The profile matches **582 complete original packets across two 288-frame histories**, including release, with independent fresh data-only replay. Reset-derived buffers, isolated actors, restored sensors, raw difficulty 3, seeds 731/0, media disabled and supplied 40 ms samples are explicit fixtures. Source UI refresh is counted; actual source UI/media, later impacts, full startup/world orchestration, tracking, post-visibility and natural pacing are outside this study. Plots, history and the 60 ms viewing timer are modern aids. `--render-next-volley` exports seventeen previews; `--next-volley-ui-check <report>` checks its four form groups with packaged resources.
 
 ## Third queue cycle study
 

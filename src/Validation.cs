@@ -329,7 +329,7 @@ namespace FleetLab {
             PracticePairedArrivalChecks.Run(check,assets);
             PracticePairedClockChecks.Run(check,assets);
             PracticePairedCadenceChecks.Run(check,assets);
-            PracticeThirdQueueChecks.Run(check,assets);PracticeMovingCycleChecks.Run(check,assets);PracticeMovingVolleyChecks.Run(check,assets);PracticeSustainedChecks.Run(check,assets);PracticeSecondVolleyChecks.Run(check,assets);PracticeLocalVolleyChecks.Run(check,assets);PracticeWorldResetChecks.Run(check);PracticeExpandedVolleyChecks.Run(check,assets);PracticeFirstFlightChecks.Run(check,assets);PracticeFirstConsumerChecks.Run(check,assets);PracticeOwnerRequestsChecks.Run(check,assets);PracticeVisibleOwnerChecks.Run(check,assets);PracticePairedLevelsChecks.Run(check,assets);PracticePairedDifficultyChecks.Run(check,assets);
+            PracticeNextVolleyChecks.Run(check,assets);PracticeThirdQueueChecks.Run(check,assets);PracticeMovingCycleChecks.Run(check,assets);PracticeMovingVolleyChecks.Run(check,assets);PracticeSustainedChecks.Run(check,assets);PracticeSecondVolleyChecks.Run(check,assets);PracticeLocalVolleyChecks.Run(check,assets);PracticeWorldResetChecks.Run(check);PracticeExpandedVolleyChecks.Run(check,assets);PracticeFirstFlightChecks.Run(check,assets);PracticeFirstConsumerChecks.Run(check,assets);PracticeOwnerRequestsChecks.Run(check,assets);PracticeVisibleOwnerChecks.Run(check,assets);PracticePairedLevelsChecks.Run(check,assets);PracticePairedDifficultyChecks.Run(check,assets);
             PracticeNavigationCollisionChecks.Run(check,checkEvidence,assets);
             PracticeNavigationTraceChecks.Run(check,checkEvidence,assets);
             PracticeServiceWaypointStudyStateChecks.Run(check,assets);
