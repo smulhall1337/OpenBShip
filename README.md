@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.180**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.181**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -19,7 +19,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Setup.ps1 -OriginalRoo
 .\Launch.cmd
 ```
 
-Replace `C:\Games\Battleship` with your extracted game folder. Setup copies and verifies 1,610 assets, including the 121 supplied SCN maps and WORLDDOM.FLT, extracts 46 runtime resources, and builds `build\current\BattleshipLab.exe`. It preserves the supplied files. The rebuild does not require an ISO mount, original installer, registry changes or administrator setup.
+Replace `C:\Games\Battleship` with your extracted game folder. Setup copies and verifies 1,610 assets, including the 121 supplied SCN maps and WORLDDOM.FLT, extracts 47 runtime resources, and builds `build\current\BattleshipLab.exe`. It preserves the supplied files. The rebuild does not require an ISO mount, original installer, registry changes or administrator setup.
 
 The supported RIP executable is **397,824 bytes**, SHA-256:
 
@@ -35,7 +35,7 @@ After setup, double-click **Launch.cmd**. To rebuild edited source:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1
 ```
 
-Close that build before rebuilding it; Build does not terminate games. After updating from v0.144 or earlier, rerun Setup to copy the newly used WORLDDOM.FLT asset. Updates from v0.138 or earlier also need all 46 runtime resources, including the additional reinforcement units and bank-five templates. Build only compiles source. It generates `build/current/compile.rsp` so long checkout paths do not overflow the Windows compiler command line.
+Close that build before rebuilding it; Build does not terminate games. After updating from v0.180 or earlier, rerun Setup to extract the additional scenario policy table. After updating from v0.144 or earlier, rerun Setup to copy the newly used WORLDDOM.FLT asset. Updates from v0.138 or earlier also need all 47 runtime resources, including the additional reinforcement units and bank-five templates. Build only compiles source. It generates `build/current/compile.rsp` so long checkout paths do not overflow the Windows compiler command line.
 
 Settings and saved battles live in **`build\current\UserData`**. Preserve that folder when cleaning or moving the workspace. Only `build/current` is required to play. Temporary builds, private research and older comparison packages are optional. Startup errors are displayed and recorded in `build\current\UserData\last-error.txt`; Launch keeps its console open when setup or required files are missing.
 
@@ -56,6 +56,20 @@ Restart restores the starting fleets, rule preset, opponent setting and random s
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
 
+## Scenario startup and first AI decision
+
+Open **Recovered maps → Scenario startup and first decision (study)...**. This separate tool loads its own pinned BSSB205 map and WORLDDOM fleet records; the main map dropdown does not change it. Choose one of four compared seeds, then use **Initialize roster + AI → Finish eight arrivals → Run first AI decision**. **Next arrival boundary** lets you inspect one arrival at a time.
+
+Initialization creates the recovered carrier groups, completes the participant roster, selects source Fleet 91 / Unit 175, initializes AI records and schedules eight convoys. Each arrival action records three polls: exact deadline, deadline + 1 ms, and same-clock repeat. Equality leaves the event pending; +1 ms creates it; repeating that clock creates no duplicate. These clock jumps are diagnostic inputs, rather than elapsed gameplay.
+
+The first decision applies recovered visibility, neutral planning, the CPU owner dispatcher, member preparation, aircraft activation, service destinations and goal handling. With seed 0, it finishes at clock 834346, random state 3090934934, after eight arrivals. Inspect Fleets 120 and 122 to see the CPU AWACS groups change from stored kind 8 to active kind 5. Task targets and emitted waypoints are decisions; this study does not advance travel or fire weapons.
+
+**Recorded view** inspects any of the 27 records without rewinding the applied state. **Inspect fleet**, or a world marker, changes the modern inspector; the original source selection remains separate. Gold highlights the inspected fleet and, when selected, its target. World X points right and Y down; local grid rows are X and columns are Y. Overlapping groups can be selected from the fleet list. **Reset applied start** keeps the loaded seed; selector changes remain pending until **Load selected start**, or a fresh Enter press. Escape closes. Fixed footer buttons reach the controls, fleet details, source observations and Close at the supported minimum size.
+
+Direct original-capture SHA256 goldens cover 120 complete startup buffers, 480 convoy-poll buffers and 56 first-decision/map buffers across four supplied seed histories. These are buffer comparisons, not hundreds of gameplay scenarios. The original RIP identity is recorded above; the study executes maintained C# and extracted data, with no original-code execution in the game build. Existing formation, reinforcement, visibility, member, aircraft, service and goal implementations are reused.
+
+The comparison supplies clock 12345, phase 0x13579BDF then phase 32 for the decision, neutral numbering word 0 and CD-filled diagnostic AI rows. Game state 5, view context 7 and local owner 0 are distinct inputs; difficulty is 3. File, clock, UI and allocation endpoints were explicit original-comparison adapters. The default raw owner-control value 1 admits neutral and CPU participant 1; human participant 0 and empty slots 2–3 skip. Natural application/frame timing, later decisions, movement/combat integration, full campaign and playable Practice remain incomplete. Classic battles retain their accepted presentation and rules. `--render-scenario-startup` exports twelve previews; the focused UI check covers four form groups.
+
 ## Ordinary setup and selective reset
 
 Open **Recovered maps -> Ordinary setup and repeat (study)...**. This compares a reconstructed ordinary **game-state 2** setup with a controlled second invocation. It reuses the existing map loader, sparse reset and formation code. It is a separate inspection tool; Classic battles retain their current behavior.
@@ -66,7 +80,7 @@ The original comparison executes whole `42B940` under an explicit ordinary game-
 
 Four controlled original seed pairs cover eight invocations, **88 complete before-regions and 88 complete after-regions**, eight preset tables and 216 scalar observations. Separate reset/initialize evidence covers 20 numeric cases, 220 complete regions and 540 scalar observations. These counts describe supplied numeric comparisons, not gameplay scenarios. Public goldens come directly from sealed original captures; private independent readers and fresh data-only replays verify the full buffers. The study exposes no native original-code execution.
 
-Original file access, seed-clock sampling, UI callbacks and heap compaction were explicit adapters. Recorded source allocation/UI counts are observations, not a renderer or the managed build's actual allocations. The source map path allocates 65 columns but frees 64 plus its table on repeat, retaining one unused old column in the supplied allocator; the harness releases all owned blocks afterward. The modern study uses managed buffers. The earlier map-teardown tool covers a separate cleanup slice. This does not establish two completed original battles, natural application startup, arbitrary active warm-state merging, original CRT heap behavior, SCN column mutation, remaining mapped globals, game-state-5 startup, live AI or playable Practice. Unsupported continuation fails clearly. `--render-ordinary-setup` exports eight previews; the focused UI check covers four form groups.
+Original file access, seed-clock sampling, UI callbacks and heap compaction were explicit adapters. Recorded source allocation/UI counts are observations, not a renderer or the managed build's actual allocations. The source map path allocates 65 columns but frees 64 plus its table on repeat, retaining one unused old column in the supplied allocator; the harness releases all owned blocks afterward. The modern study uses managed buffers. The earlier map-teardown tool covers a separate cleanup slice. This ordinary-state-2 study does not establish two completed original battles, natural application startup, arbitrary active warm-state merging, original CRT heap behavior, SCN column mutation, remaining mapped globals, live AI or playable Practice. The separate scenario study above covers the compared game-state-5 startup and first decision. Unsupported continuation fails clearly. `--render-ordinary-setup` exports eight previews; the focused UI check covers four form groups.
 
 ## Selection cache and frame history
 

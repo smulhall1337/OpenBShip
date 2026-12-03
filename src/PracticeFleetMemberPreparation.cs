@@ -13,6 +13,7 @@ namespace FleetLab
         byte[] ships,fleets,task,metadata,ranges,combat,delays;
         PracticeFleetCandidates scan;
         int firstDeadline;
+        int actor=16,scenario=1,activeOwner=1;bool scenarioFirstVisit;
         public int EquipmentProfile {get;private set;}
         public int EligibilityProfile {get;private set;}
         public int InitialTask {get;private set;}
@@ -28,7 +29,7 @@ namespace FleetLab
         public int TaskKind {get{return I(task,0);}}
         public bool HasScanned {get{return scan!=null;}}
         public bool FiringBoundary {get{for(int n=0;n<6;n++)if(I(task,212+n*4)==2)return true;return false;}}
-        public bool CanAdvance {get{return Visits<3&&!FiringBoundary;}}
+        public bool CanAdvance {get{return !scenarioFirstVisit&&Visits<3&&!FiringBoundary;}}
         public int F2Delay {get{return I(delays,0)/(1<<Difficulty);}}
         public int F3Delay {get{return I(delays,4)/(1<<Difficulty);}}
         public int NextClock
@@ -103,15 +104,24 @@ namespace FleetLab
             if(sink==null||Visits!=3||!admitted)throw new InvalidOperationException("Choose one captured member request visit.");
             var next=(PracticeFleetMemberPreparation)MemberwiseClone();next.ships=(byte[])ships.Clone();next.fleets=(byte[])fleets.Clone();next.task=(byte[])task.Clone();next.Visit(sink,globalWeapon);next.Visits++;return next;
         }
+        // First state-zero visit in the four pinned scenario205 histories only.
+        internal static PracticeFleetMemberPreparation ScenarioFirstVisit(string programs,byte[] ships,byte[] fleets,byte[] task,int actor,int clock,int selectedWaypoint)
+        {
+            if(ships==null||fleets==null||task==null||ships.Length!=402000||fleets.Length!=123000||task.Length!=312||actor<0||actor>=250||(W(fleets,actor*492+6)!=-1&&W(fleets,actor*492+6)!=1))throw new InvalidDataException("Compared neutral joined input");
+            if(BitConverter.ToUInt32(task,204)!=0x4b47a0u+(uint)(actor*492)||W(fleets,actor*492+4)!=actor)throw new InvalidDataException("Scenario task and actor identity mismatch.");
+            for(int n=0;n<6;n++)if(I(task,212+n*4)!=0)throw new NotSupportedException("Only initial member state0 is admitted, no firing/state1 alias visit");
+            var c=new PracticeFleetMemberPreparation{ships=(byte[])ships.Clone(),fleets=(byte[])fleets.Clone(),task=(byte[])task.Clone(),actor=actor,scenario=5,activeOwner=W(fleets,actor*492+6),scenarioFirstVisit=true,Difficulty=3,Clock=clock,SelectedWaypoint=selectedWaypoint,ComparisonWord=0};
+            c.metadata=Table(programs,"EquipmentDispatchKinds.seqbin",41,"02CE3E390AC8866AD1F584102B9D10011B3D62663642AF1B117DE8A8D5A63A74");c.ranges=Table(programs,"AiCandidateRawRanges.seqbin",82,"BAD7B5737AE23238DF5F15E582D54426208E9A226AFF78F48696198B702DB68F");c.combat=Table(programs,"CombatMath.seqbin",1152,"976F96563684FC08774653BADCC75AF765F781605E91B4DF270936DEE7E2C337");c.delays=Table(programs,"AiPreparationDelays.seqbin",8,"545F5A83A9D7ADDC56D100898BBFAE1FC223BEFCD1F091ED724FB225F4BA39FE");c.Visit();c.Visits=1;return c;
+        }
         void Visit(){Visit(null,0);}
         void Visit(FleetMemberRequestSink requests,int globalWeapon)
         {
-            scan=PracticeFleetCandidates.Evaluate(ships,fleets,task,metadata,ranges,16,1,1);ships=scan.CopyShipPool();fleets=scan.CopyFleetPool();task=scan.CopyTaskRecord();RouteUiRequests+=scan.RouteUiRequests;if(scan.RouteUiRequests>0)SelectedWaypoint=scan.SelectedWaypoint;
+            scan=PracticeFleetCandidates.Evaluate(ships,fleets,task,metadata,ranges,actor,scenario,activeOwner);ships=scan.CopyShipPool();fleets=scan.CopyFleetPool();task=scan.CopyTaskRecord();RouteUiRequests+=scan.RouteUiRequests;if(scan.RouteUiRequests>0)SelectedWaypoint=scan.SelectedWaypoint;
             if(scan.Candidates.Count==0){Array.Clear(task,212,24);return;}
             int cursor=0,comparison=ComparisonWord;
             for(int member=0;member<6;member++)
             {
-                uint reference=BitConverter.ToUInt32(fleets,16*492+16+member*4);if(reference==0)continue;long delta=(long)reference-0x4fc340;if(delta<0||delta>=402000||delta%268!=0)throw new InvalidDataException("Member preparation normalized roster.");int unit=(int)(delta/268),state=I(task,212+member*4);
+                uint reference=BitConverter.ToUInt32(fleets,actor*492+16+member*4);if(reference==0)continue;long delta=(long)reference-0x4fc340;if(delta<0||delta>=402000||delta%268!=0)throw new InvalidDataException("Member preparation normalized roster.");int unit=(int)(delta/268),state=I(task,212+member*4);
                 if(state==0){comparison=cursor;cursor=Choose(unit,cursor,member);}
                 else if(state==1){if(PlayerOverride)I(task,236+member*4,2);if(I(task,236+member*4)<=Clock)I(task,212+member*4,2);}
                 else if(state==2&&requests!=null)
@@ -124,10 +134,10 @@ namespace FleetLab
         }
         int Choose(int unit,int cursor,int member)
         {
-            if(W(ships,unit*268+12)!=16||cursor<0||cursor>=scan.Candidates.Count)throw new NotSupportedException("Member preparation parent context or target cursor is outside captured input.");int target=scan.Candidates[cursor];if(target<0||target>=250)throw new InvalidDataException("Member preparation target id.");int targetKind=I(fleets,target*492),length=W(ships,unit*268+14),best=0;if(targetKind<0||targetKind>=13||length>6)throw new NotSupportedException("Member preparation target kind or length.");
+            if(W(ships,unit*268+12)!=actor||cursor<0||cursor>=scan.Candidates.Count)throw new NotSupportedException("Member preparation parent context or target cursor is outside captured input.");int target=scan.Candidates[cursor];if(target<0||target>=250)throw new InvalidDataException("Member preparation target id.");int targetKind=I(fleets,target*492),length=W(ships,unit*268+14),best=0;if(targetKind<0||targetKind>=13||length>6)throw new NotSupportedException("Member preparation target kind or length.");
             for(int n=0;n<length*4;n++)
             {
-                int weapon=I(ships,unit*268+100+n*4);if(weapon<0||weapon>=35)throw new NotSupportedException("Member preparation weapon/ammo field exceeds captured storage.");if(W(ships,unit*268+196+weapon*2)==0)continue;bool f3=I(task,0)==8||I(fleets,16*492)==9&&I(task,0)==4;
+                int weapon=I(ships,unit*268+100+n*4);if(weapon<0||weapon>=(scenarioFirstVisit?41:35)||unit*268+196+weapon*2+2>ships.Length)throw new NotSupportedException("Member preparation weapon/ammo field exceeds captured storage.");if(W(ships,unit*268+196+weapon*2)==0)continue;bool f3=I(task,0)==8||I(fleets,actor*492)==9&&I(task,0)==4;
                 if(metadata[weapon]!=0xf2&&(!f3||metadata[weapon]!=0xf3))continue;if(unchecked((sbyte)combat[weapon*13+targetKind])>unchecked((sbyte)combat[best*13+targetKind]))best=weapon;
             }
             if(best!=0){I(ships,unit*268+84,best);I(task,260+member*4,target);I(task,212+member*4,1);I(task,236+member*4,unchecked(Clock+(metadata[best]==0xf3?F3Delay:F2Delay)));cursor++;}

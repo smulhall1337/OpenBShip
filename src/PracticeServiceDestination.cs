@@ -22,10 +22,20 @@ namespace FleetLab
         public static PracticeServiceDestinationResult Evaluate(byte[] ships,byte[] fleets,
             PracticeAiSharedBacking backing,int taskSlot,int activeOwner)
         {
+            if(activeOwner!=1)throw new NotSupportedException("Service destination currently admits compared active-owner1 contexts only.");
+            return EvaluateCore(ships,fleets,backing,taskSlot,activeOwner);
+        }
+        internal static PracticeServiceDestinationResult EvaluateScenario(byte[] ships,byte[] fleets,PracticeAiSharedBacking backing,int taskSlot,int activeOwner)
+        {
+            if(activeOwner!=-1&&activeOwner!=1)throw new NotSupportedException("Only compared scenario neutral and CPU1 destinations are admitted.");
+            return EvaluateCore(ships,fleets,backing,taskSlot,activeOwner);
+        }
+        static PracticeServiceDestinationResult EvaluateCore(byte[] ships,byte[] fleets,PracticeAiSharedBacking backing,int taskSlot,int activeOwner)
+        {
+            if(taskSlot<0||taskSlot>=250)throw new ArgumentOutOfRangeException("taskSlot");
             if(ships==null||ships.Length!=402000||fleets==null||fleets.Length!=123000)
                 throw new InvalidDataException("Service destination requires complete ship and fleet pools.");
             if(backing==null)throw new ArgumentNullException("backing");
-            if(activeOwner!=1)throw new NotSupportedException("Service destination currently admits compared active-owner1 contexts only.");
             var task=backing.CopyTaskRecord(taskSlot);int at=taskSlot*492,kind=BitConverter.ToInt32(fleets,at);
             if(BitConverter.ToUInt32(task,204)!=0x4b47a0u+(uint)at||BitConverter.ToInt16(fleets,at+4)!=taskSlot)
                 throw new InvalidDataException("Service destination task and fleet identities must agree.");

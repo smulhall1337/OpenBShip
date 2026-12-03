@@ -35,24 +35,31 @@ namespace FleetLab
     public sealed class PracticeMapStartup
     {
         public const string SupportedSourceHash="1355582241BD807AE2943F5A67D32BB23EA58A77A388BE8928AEA41F5E892F4F";
-        readonly byte[] source,terrain;
+        readonly byte[] source,terrain,scenarioPresets; readonly int terrainCount;
         readonly ReadOnlyCollection<PracticeMapStartupStage> stages;
         public uint Seed { get; private set; }
         public ReadOnlyCollection<PracticeMapStartupStage> Stages { get { return stages; } }
         public byte[] CopySource(){return (byte[])source.Clone();}
         public byte[] CopyTerrainPool(){return (byte[])terrain.Clone();}
-        public int TerrainCount { get { return 53; } }
-        PracticeMapStartup(byte[] input,uint seed,List<PracticeMapStartupStage> states,byte[] terrain){source=input;Seed=seed;stages=states.AsReadOnly();this.terrain=terrain;}
+        internal byte[] CopyScenarioPresets(){if(scenarioPresets==null)throw new NotSupportedException("No scenario205 preset snapshot.");return(byte[])scenarioPresets.Clone();}
+        public int TerrainCount { get { return terrainCount; } }
+        PracticeMapStartup(byte[] input,uint seed,List<PracticeMapStartupStage> states,byte[] terrain,int count=53,byte[] presets=null){source=input;Seed=seed;stages=states.AsReadOnly();this.terrain=terrain;terrainCount=count;scenarioPresets=presets==null?null:(byte[])presets.Clone();}
         public static PracticeMapStartup CreateBssb202(string programs,byte[] input,uint seed)
         {
             if(input==null||input.Length!=8890||Hash(input)!=SupportedSourceHash)throw new InvalidDataException("Ordinary map startup currently admits the supplied8890-byte BSSB202.SCN identity only.");
             var builder=new Builder(programs,(byte[])input.Clone(),seed);
             return builder.Build(seed);
         }
+        // Separate four-seed ordinary gameState5 profile, compared through whole42B940.
+        internal static PracticeMapStartup CreateScenario205(string programs,byte[] input,byte[] presets,uint seed)
+        {
+            PracticeScenarioResources.ValidateInput(input,presets,seed);
+            return new Builder(programs,(byte[])input.Clone(),seed,true,(byte[])presets.Clone()).Build(seed);
+        }
         static string Hash(byte[] bytes){using(var hash=SHA256.Create())return BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-","");}
         sealed class Builder
         {
-            readonly byte[] source,stock;
+            readonly byte[] source,stock,presets; readonly bool scenario205; readonly string sourceName;
             readonly Scenario scene;
             readonly PracticeUnitCatalog catalog;
             readonly PracticeAirfieldFactory bases;
@@ -63,9 +70,9 @@ namespace FleetLab
             NativeRandom random;
             int nextFleet,nextUnit,calls;
             static int I(byte[] b,int at){return BitConverter.ToInt32(b,at);}static int W(byte[] b,int at){return BitConverter.ToInt16(b,at);}
-            internal Builder(string programs,byte[] input,uint seed)
+            internal Builder(string programs,byte[] input,uint seed,bool scenario205=false,byte[] presets=null)
             {
-                source=input;scene=Scenario.Load(input,"BSSB202.SCN");catalog=PracticeUnitCatalog.Load(programs);bases=PracticeAirfieldFactory.Load(programs);random=new NativeRandom(seed);
+                source=input;this.scenario205=scenario205;this.presets=presets;sourceName=scenario205?"BSSB205.SCN":"BSSB202.SCN";scene=Scenario.Load(input,sourceName);catalog=PracticeUnitCatalog.Load(programs);bases=PracticeAirfieldFactory.Load(programs);random=new NativeRandom(seed);
                 stock=File.ReadAllBytes(Path.Combine(programs,"InstallationStock.seqbin"));
                 if(stock.Length!=70||Hash(stock)!="B04CCA1D57AC6303B54D82C282EA1815B890131C720F40829BD49B993409CF25")throw new InvalidDataException("Ordinary startup requires the pinned installation stock table.");
             }
@@ -73,6 +80,14 @@ namespace FleetLab
             {
                 LoadEntities();Capture("1 · Bases and map objects");
                 LoadGroups();LoadAirfieldsAndStock();Capture("2 · Grouped fleets and stock");
+                byte[] consumedPresets=null;
+                if(scenario205)
+                {
+                    var extra=PracticeScenarioExtraFleets.Apply(catalog,ships,fleets,presets,random.State,(int)counters[0]);
+                    ships=extra.Ships;fleets=extra.Fleets;consumedPresets=extra.Presets;counters[0]=(uint)extra.NeutralCounter;calls+=extra.RandomCalls;random=new NativeRandom(extra.RandomState);
+                    var fixedFleet=PracticeScenarioExtraFleets.AppendFixed(catalog,ships,fleets,random.State,(int)counters[0]);
+                    ships=fixedFleet.Ships;fleets=fixedFleet.Fleets;counters[0]=(uint)fixedFleet.NeutralCounter;calls+=fixedFleet.RandomCalls;random=new NativeRandom(fixedFleet.RandomState);
+                }
                 // Selector2's403570 preset/global load leaves these pools and RNG
                 // unchanged. No corresponding global/template behavior is claimed.
                 for(int fleet=0;fleet<250;fleet++)
@@ -82,6 +97,7 @@ namespace FleetLab
                     ships=result.CopyShipPool();fleets=result.CopyFleetPool();random=new NativeRandom(result.RandomState);calls+=result.RandomCalls;
                 }
                 Capture("3 · Practice fleet placement");
+                if(scenario205)return new PracticeMapStartup(source,seed,states,PracticeScenarioResources.Terrain(scene),375,consumedPresets);
                 var late=PracticeLateConfiguration.ApplyOffscreen(catalog,ships,fleets,-2);ships=late.CopyShipPool();fleets=late.CopyFleetPool();
                 Capture("4 · Late roster and carrier data");
                 return new PracticeMapStartup(source,seed,states,PracticeTerrainPool.Bssb202(source).CopyRecords());
@@ -95,7 +111,7 @@ namespace FleetLab
             }
             void LoadEntities()
             {
-                var built=PracticeMapInstallations.Create(bases,source,"BSSB202.SCN");ships=built.CopyShipPool();fleets=built.CopyFleetPool();counters=built.CopyOwnerCounters();nextFleet=built.NextFleetSlot;nextUnit=built.UnitCount;
+                var built=PracticeMapInstallations.Create(bases,source,sourceName);ships=built.CopyShipPool();fleets=built.CopyFleetPool();counters=built.CopyOwnerCounters();nextFleet=built.NextFleetSlot;nextUnit=built.UnitCount;
                 for(int n=0;n<nextFleet;n++)reservations.Add(new PracticeFleetOrigin(I(fleets,n*492),new Point(W(fleets,n*492+12),W(fleets,n*492+14))));
                 for(int x=0;x<64;x++)for(int y=0;y<64;y++)
                 {
@@ -103,7 +119,7 @@ namespace FleetLab
                     int owner=unchecked((sbyte)cell.Value),length=W(catalog.MapObjectTemplate,14);
                     if(length!=2)throw new InvalidDataException("Ordinary type25 single-unit placement extent changed.");
                     var local=new Point(random.Next()%10,random.Next()%(length-11));
-                    Merge(PracticeFleetSnapshot.CreateMapObject(catalog,owner,new Point(x*10,y*10),nextFleet,nextUnit,local));
+                    Merge(scenario205?PracticeFleetSnapshot.CreateScenarioMapObject(catalog,owner,new Point(x*10,y*10),nextFleet,nextUnit,local):PracticeFleetSnapshot.CreateMapObject(catalog,owner,new Point(x*10,y*10),nextFleet,nextUnit,local));
                 }
                 calls=random.Calls;
             }

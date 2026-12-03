@@ -16,16 +16,31 @@ namespace FleetLab
         readonly PracticeReinforcementTables tables;readonly byte[] ships,fleets,runtime,beforeTable,terrain;readonly int[] deadlines,payloads;readonly uint[] ownerCounters;
         readonly PracticeReinforcementMapBasis mapBasis;readonly List<int> allCreated;
         readonly ReadOnlyCollection<PracticeReinforcementCreation> created;
+        byte[] scenarioBasisFleetBasis;int scenarioBasisFleets,scenarioBasisUnits;uint scenarioBasisRandom;
+        internal static PracticeGeneratedReinforcements FromScenarioStartup(PracticeReinforcementTables tables,PracticeScenarioStartup basis)
+        {
+            if(basis==null)throw new ArgumentNullException("basis");
+            byte[] s=basis.CopyRegion("Ships"),f=basis.CopyRegion("Fleets"),t=basis.CopyRegion("Terrain"),r=basis.Ai.CopyRuntime(),bank=basis.CopyBank();
+            uint[] counters=basis.CopyConsumerCounters();uint startupSeed=basis.Seed,random=basis.RandomState;
+            if(tables==null||s==null||s.Length!=402000||f==null||f.Length!=123000||t==null||t.Length!=246000||r==null||r.Length!=78000||bank==null||bank.Length!=128||counters==null||counters.Length!=4)throw new InvalidDataException("Complete verified setup buffers required");
+            if(startupSeed!=0&&startupSeed!=731&&startupSeed!=uint.MaxValue&&startupSeed!=143514006)throw new NotSupportedException("Only four compared BSSB205 starts admitted");
+            var state=new PracticeGeneratedReinforcements(tables,2,2,startupSeed,0,false,0,bank,null);
+            Array.Copy(s,state.ships,s.Length);Array.Copy(f,state.fleets,f.Length);Array.Copy(t,state.terrain,t.Length);Array.Copy(r,state.runtime,r.Length);Array.Copy(counters,state.ownerCounters,4);
+            for(int n=0;n<16;n++){state.deadlines[n]=I(bank,n*4);state.payloads[n]=I(bank,64+n*4);}
+            state.InitialClock=state.Clock=12345;state.RandomState=state.InputRandomState=random;state.NextFleetIndex=133;state.RefreshRequests=0;state.StudyRandomDraws=0;
+            state.scenarioBasisFleetBasis=(byte[])f.Clone();state.scenarioBasisRandom=random;for(int n=0;n<250;n++)if(I(f,n*492)!=0)state.scenarioBasisFleets++;for(int n=0;n<1500;n++)if(I(s,n*268)!=0)state.scenarioBasisUnits++;
+            return state;
+        }
         public int ProducerCount{get;private set;}public int ConsumerCount{get;private set;}public uint InitialSeed{get;private set;}public uint InitialClock{get;private set;}public uint InitialCounter{get;private set;}public bool ReserveFirstFleet{get;private set;}
         public uint Clock{get;private set;}public uint InputRandomState{get;private set;}public uint RandomState{get;private set;}public uint NextFleetIndex{get;private set;}public uint RefreshRequests{get;private set;}
         public int Visits{get;private set;}public int CreatedFleetCount{get;private set;}public int CreatedUnitCount{get;private set;}public int StudyRandomDraws{get;private set;}
         public ReadOnlyCollection<PracticeReinforcementCreation> LastCreated{get{return created;}}
-        public bool UsesOccupiedMap{get{return mapBasis!=null;}}
-        public int MapProfile{get{return mapBasis==null?-1:mapBasis.Profile;}}
-        public string BasisDescription{get{return mapBasis==null?"Empty comparison fixture":PracticeReinforcementMapBasis.ProfileNames[mapBasis.Profile];}}
-        public uint InitialRandomState{get{return mapBasis==null?InitialSeed:mapBasis.RandomState;}}
-        public int ExistingFleetCount{get{return mapBasis==null?0:PracticeReinforcementMapBasis.FleetCount;}}
-        public int ExistingUnitCount{get{return mapBasis==null?0:PracticeReinforcementMapBasis.UnitCount;}}
+        public bool UsesOccupiedMap{get{return mapBasis!=null||scenarioBasisFleetBasis!=null;}}
+        public int MapProfile{get{return scenarioBasisFleetBasis!=null?4:mapBasis==null?-1:mapBasis.Profile;}}
+        public string BasisDescription{get{return scenarioBasisFleetBasis!=null?"Compared BSSB205 startup":mapBasis==null?"Empty comparison fixture":PracticeReinforcementMapBasis.ProfileNames[mapBasis.Profile];}}
+        public uint InitialRandomState{get{return scenarioBasisFleetBasis!=null?scenarioBasisRandom:mapBasis==null?InitialSeed:mapBasis.RandomState;}}
+        public int ExistingFleetCount{get{return scenarioBasisFleetBasis!=null?scenarioBasisFleets:mapBasis==null?0:PracticeReinforcementMapBasis.FleetCount;}}
+        public int ExistingUnitCount{get{return scenarioBasisFleetBasis!=null?scenarioBasisUnits:mapBasis==null?0:PracticeReinforcementMapBasis.UnitCount;}}
         public bool CanVisit{get{return Visits<MaximumVisits;}}
         public int PendingEvents{get{int count=0;for(int n=0;n<ConsumerCount*4;n++)if(deadlines[n]!=-1)count++;return count;}}
         public int? NextDeadline{get{int next=int.MaxValue;for(int n=0;n<ConsumerCount*4;n++)if(deadlines[n]!=-1&&deadlines[n]<next)next=deadlines[n];return next==int.MaxValue?(int?)null:next;}}
@@ -143,9 +158,10 @@ namespace FleetLab
         }
         PracticeGeneratedReinforcements(PracticeGeneratedReinforcements source,List<PracticeReinforcementCreation> events,bool copyTerrain=false)
         {
+            scenarioBasisFleetBasis=source.scenarioBasisFleetBasis;scenarioBasisRandom=source.scenarioBasisRandom;scenarioBasisFleets=source.scenarioBasisFleets;scenarioBasisUnits=source.scenarioBasisUnits;
             mapBasis=source.mapBasis;terrain=copyTerrain?(byte[])source.terrain.Clone():source.terrain;allCreated=new List<int>(source.allCreated);tables=source.tables;ships=(byte[])source.ships.Clone();fleets=(byte[])source.fleets.Clone();runtime=(byte[])source.runtime.Clone();beforeTable=source.beforeTable;deadlines=(int[])source.deadlines.Clone();payloads=(int[])source.payloads.Clone();ownerCounters=(uint[])source.ownerCounters.Clone();created=events.AsReadOnly();ProducerCount=source.ProducerCount;ConsumerCount=source.ConsumerCount;InitialSeed=source.InitialSeed;InitialClock=source.InitialClock;InitialCounter=source.InitialCounter;ReserveFirstFleet=source.ReserveFirstFleet;Clock=source.Clock;RandomState=source.RandomState;InputRandomState=source.RandomState;NextFleetIndex=source.NextFleetIndex;CreatedFleetCount=source.CreatedFleetCount;CreatedUnitCount=source.CreatedUnitCount;StudyRandomDraws=source.StudyRandomDraws;Visits=source.Visits;
         }
-        public PracticeGeneratedReinforcements ResetCopy(){return new PracticeGeneratedReinforcements(tables,ProducerCount,ConsumerCount,InitialSeed,InitialClock,ReserveFirstFleet,InitialCounter,beforeTable,mapBasis);}
+        public PracticeGeneratedReinforcements ResetCopy(){if(scenarioBasisFleetBasis!=null)throw new NotSupportedException("Reset this scenario by rebuilding its applied startup.");return new PracticeGeneratedReinforcements(tables,ProducerCount,ConsumerCount,InitialSeed,InitialClock,ReserveFirstFleet,InitialCounter,beforeTable,mapBasis);}
         public PracticeGeneratedReinforcements AtNextDeadline(){return Visit(RequireNext());}
         public PracticeGeneratedReinforcements JustAfterNextDeadline(){return Visit(checked(RequireNext()+1u));}
         public PracticeGeneratedReinforcements RepeatClock(){return Visit(Clock);}
@@ -194,7 +210,7 @@ namespace FleetLab
             throw new InvalidDataException("No admitted ship slot; no partial copied state was published.");
         }
         public byte[] CopyTerrainPool(){return (byte[])terrain.Clone();}
-        public byte[] CopyExistingFleetPool(){return mapBasis==null?new byte[123000]:(byte[])mapBasis.Fleets.Clone();}
+        public byte[] CopyExistingFleetPool(){return scenarioBasisFleetBasis!=null?(byte[])scenarioBasisFleetBasis.Clone():mapBasis==null?new byte[123000]:(byte[])mapBasis.Fleets.Clone();}
         public int DeadlineAt(int group,int slot){return deadlines[Index(group,slot)];}public int PayloadAt(int group,int slot){return payloads[Index(group,slot)];}
         static int Index(int group,int slot){if(group<0||group>3||slot<0||slot>3)throw new ArgumentOutOfRangeException("group/slot");return group*4+slot;}
         public uint OwnerCounter(int group){if(group<0||group>3)throw new ArgumentOutOfRangeException("group");return ownerCounters[group];}

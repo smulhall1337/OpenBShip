@@ -178,10 +178,10 @@ namespace FleetLab {
         // Its local placement uses the single-unit subset of41B9A0; the caller
         // supplies the already drawn local position and does not spend an owner counter.
         PracticeFleetSnapshot(PracticeUnitCatalog catalog, int owner, Point origin,
-                              int fleetSlot, int shipSlot, Point local) {
+                              int fleetSlot, int shipSlot, Point local, bool scenarioNeutral = false) {
             if (catalog == null) throw new ArgumentNullException("catalog");
             if (!catalog.HasMapObjectTables) throw new InvalidDataException("Run Setup again to import first Practice object tables.");
-            if (owner < 0 || owner > 3 || fleetSlot < 0 || fleetSlot >= FleetSlots || shipSlot < 0 || shipSlot >= ShipSlots)
+            if (owner < (scenarioNeutral ? -1 : 0) || owner > 3 || fleetSlot < 0 || fleetSlot >= FleetSlots || shipSlot < 0 || shipSlot >= ShipSlots)
                 throw new ArgumentOutOfRangeException("owner");
             if (origin.X < 0 || origin.X > 630 || origin.Y < 0 || origin.Y > 630 ||
                 local.X < 0 || local.X > 9 || local.Y < 0 || local.Y > 8)
@@ -197,6 +197,12 @@ namespace FleetLab {
             DWord(fleet, 16, 0x4fc340 + shipSlot * PracticeUnitCatalog.RecordBytes);
             FinalizeFleet(catalog, records);
             units = records.AsReadOnly();
+        }
+
+        // Original2093/2142 BSSB205 neutral kind7 map objects; old public admission is unchanged.
+        internal static PracticeFleetSnapshot CreateScenarioMapObject(PracticeUnitCatalog catalog, int owner, Point origin,
+                int fleetSlot, int shipSlot, Point local) {
+            return new PracticeFleetSnapshot(catalog, owner, origin, fleetSlot, shipSlot, local, true);
         }
 
         internal static void InitializeRootFleet(byte[] bytes, int at, int slot) {

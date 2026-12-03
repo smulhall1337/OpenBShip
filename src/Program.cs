@@ -57,6 +57,7 @@ namespace FleetLab {
                 }
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
+                if(args.Length==2&&args[0]=="--render-scenario-startup")return PracticeScenarioFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-ordinary-setup")return PracticeOrdinarySetupFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-map-yard-study")return PracticeMapYardFormChecks.SavePreviews(assets,args[1]);
                 if(args.Length==2&&args[0]=="--render-yard-approach-study")return PracticeYardApproachFormChecks.SavePreviews(assets,args[1]);
@@ -99,6 +100,7 @@ namespace FleetLab {
                 if(args.Length==2&&args[0]=="--render-member-flight")return PracticeFleetRequestFlightFormChecks.SavePreviews(assets,args[1]);
                 if(args.Length==2&&args[0]=="--render-member-misses")return PracticeFleetRequestMissFormChecks.SavePreviews(assets,args[1]);
                 using(var form=new MainForm(assets)) {
+                    if(args.Length==2&&args[0]=="--scenario-startup-ui-check")return form.CheckScenarioStartupUi(Path.GetFullPath(args[1]));
                     if(args.Length==2&&args[0]=="--ordinary-setup-ui-check")return form.CheckOrdinarySetupUi(Path.GetFullPath(args[1]));
                     if(args.Length==2&&args[0]=="--continuing-salvo-ui-check")return form.CheckContinuingSalvoUi(Path.GetFullPath(args[1]));
                     if(args.Length==2&&args[0]=="--fourth-queue-ui-check")return form.CheckFourthQueueUi(Path.GetFullPath(args[1]));
