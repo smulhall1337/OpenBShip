@@ -43,11 +43,11 @@ namespace FleetLab
             scroll.Name="scenarioScroll";scroll.Dock=DockStyle.Fill;scroll.AutoScroll=true;
             content.FlowDirection=FlowDirection.TopDown;content.WrapContents=false;content.AutoSize=true;content.Padding=new Padding(14);scroll.Controls.Add(content);
             Controls.Add(scroll);Controls.Add(footer);
-            content.Controls.Add(Caption("BSSB205 startup → initialization → eight convoy arrivals → first default AI decision.\r\nA bounded reconstruction study. Clock jumps and schematic views are inspection aids; Practice is not yet playable.",44));
+            content.Controls.Add(Caption("BSSB205 startup → initialization → eight arrivals → first AI decision → following source phase.\r\nA bounded reconstruction study. Clock jumps and schematic views are inspection aids; Practice is not yet playable.",44));
             var choices=Flow();choices.Controls.Add(Caption("Compared seed",25,96));seed.Name="scenarioSeed";seed.DropDownStyle=ComboBoxStyle.DropDownList;seed.Width=145;
             foreach(uint value in PracticeScenarioResources.Seeds)seed.Items.Add(value);seed.SelectedIndex=0;choices.Controls.Add(seed);
             foreach(var pair in new[]{new[]{"scenarioLoad","Load selected start"},new[]{"scenarioReset","Reset applied start"}})choices.Controls.Add(Button(pair[0],pair[1]));content.Controls.Add(choices);
-            var actions=Flow();foreach(var pair in new[]{new[]{"scenarioInitialize","Initialize roster + AI"},new[]{"scenarioArrival","Next arrival boundary"},new[]{"scenarioFinish","Finish eight arrivals"},new[]{"scenarioDecision","Run first AI decision"}})actions.Controls.Add(Button(pair[0],pair[1]));content.Controls.Add(actions);
+            var actions=Flow();foreach(var pair in new[]{new[]{"scenarioInitialize","Initialize roster + AI"},new[]{"scenarioArrival","Next arrival boundary"},new[]{"scenarioFinish","Finish eight arrivals"},new[]{"scenarioDecision","Run first AI decision"},new[]{"scenarioFollowing","Next source phase"}})actions.Controls.Add(Button(pair[0],pair[1]));content.Controls.Add(actions);
             pending.Name="scenarioPending";pending.Height=26;content.Controls.Add(pending);
             summary.Name="scenarioSummary";summary.Height=116;summary.Padding=new Padding(8);summary.BackColor=Color.FromArgb(23,49,65);content.Controls.Add(summary);
             var inspect=Flow();inspect.Controls.Add(Caption("Recorded view",26,96));view.Name="scenarioView";view.DropDownStyle=ComboBoxStyle.DropDownList;view.Width=340;inspect.Controls.Add(view);
@@ -57,7 +57,7 @@ namespace FleetLab
             ConfigureText(details,"scenarioDetails",350);content.Controls.Add(details);
             ConfigureText(observations,"scenarioSourceDetails",310);content.Controls.Add(observations);observations.Text=SourceNotes;
             C<Button>("scenarioLoad").Click+=delegate{LoadCopy(false);};C<Button>("scenarioReset").Click+=delegate{LoadCopy(true);};
-            C<Button>("scenarioInitialize").Click+=delegate{Apply(0);};C<Button>("scenarioArrival").Click+=delegate{Apply(1);};C<Button>("scenarioFinish").Click+=delegate{Apply(2);};C<Button>("scenarioDecision").Click+=delegate{Apply(3);};
+            C<Button>("scenarioInitialize").Click+=delegate{Apply(0);};C<Button>("scenarioArrival").Click+=delegate{Apply(1);};C<Button>("scenarioFinish").Click+=delegate{Apply(2);};C<Button>("scenarioDecision").Click+=delegate{Apply(3);};C<Button>("scenarioFollowing").Click+=delegate{Apply(4);};
             seed.SelectedIndexChanged+=delegate{Pending();};view.SelectedIndexChanged+=delegate{if(!syncing)Inspect(true);};fleet.SelectedIndexChanged+=delegate{if(!syncing)Inspect(false);};Resize+=delegate{Fit();};
             LoadCopy(false);Fit();
         }
@@ -79,17 +79,17 @@ namespace FleetLab
         void Apply(int action)
         {
             if(closing||IsDisposed||Disposing||State==null)return;
-            if(action==0&&State.CanInitialize)State=State.Initialize();else if(action==1&&State.CanArrive)State=State.NextArrival();else if(action==2&&State.CanArrive)State=State.FinishArrivals();else if(action==3&&State.CanDecide)State=State.FirstDecision();else return;Sync();
+            if(action==0&&State.CanInitialize)State=State.Initialize();else if(action==1&&State.CanArrive)State=State.NextArrival();else if(action==2&&State.CanArrive)State=State.FinishArrivals();else if(action==3&&State.CanDecide)State=State.FirstDecision();else if(action==4&&State.CanFollow)State=State.FollowingSourcePass();else return;Sync();
         }
         void Pending(){if(State==null||closing||IsDisposed)return;pending.Text=(uint)seed.SelectedItem==State.Seed?"Controls match the applied seed. Enter loads once per press; Escape closes.":"Seed change pending. Load applies it; Reset keeps the applied seed.";}
         void Sync()
         {
             if(closing||IsDisposed||Disposing)return;syncing=true;try{view.Items.Clear();foreach(var item in State.History)view.Items.Add(item);view.SelectedIndex=view.Items.Count-1;}finally{syncing=false;}
-            C<Button>("scenarioInitialize").Enabled=State.CanInitialize;C<Button>("scenarioArrival").Enabled=C<Button>("scenarioFinish").Enabled=State.CanArrive;C<Button>("scenarioDecision").Enabled=State.CanDecide;
+            C<Button>("scenarioInitialize").Enabled=State.CanInitialize;C<Button>("scenarioArrival").Enabled=C<Button>("scenarioFinish").Enabled=State.CanArrive;C<Button>("scenarioDecision").Enabled=State.CanDecide;C<Button>("scenarioFollowing").Enabled=State.CanFollow;
             var r=State.Current;summary.Text="APPLIED seed "+State.Seed+" / "+r.Label+" / arrivals "+State.Arrivals+" of 8 / pending events "+r.PendingEvents+
-                "\r\nGame clock "+r.Clock+" ms / random state "+r.Random+" / phase "+(r.Stage==PracticeScenarioStage.Decision?"32 (supplied for this decision)":"0x13579BDF (supplied)")+
+                "\r\nGame clock "+r.Clock+" ms / random state "+r.Random+" / phase "+("0x"+r.Phase.ToString("X8")+(r.PrefixMarkerAfter.HasValue?" (source prefix)":" (supplied initial counter)"))+
                 "\r\nSource selection F"+r.SelectedFleet+" U"+r.SelectedUnit+" / game state 5 / view context 7 / local owner 0 / raw difficulty 3"+
-                "\r\n"+(r.Stage==PracticeScenarioStage.Decision?"First decision complete: "+r.MemberVisits+" member visits, "+r.ServiceDestinations+" service destinations, "+r.GoalEmissions+" emitted waypoints. This study stops here.":"Arrival action records equality, +1 ms and a same-clock repeat. No movement or firing is advanced.");Pending();Inspect(true);
+                "\r\n"+(r.Stage==PracticeScenarioStage.Following?"Following unaligned pass complete; compared buffers held. This study stops here.":r.Stage==PracticeScenarioStage.Decision?"First decision: "+r.MemberVisits+" fleet-preparation visits, "+r.ServiceDestinations+" service destinations, "+r.GoalEmissions+" emitted waypoints. Next source phase is available.":"Arrival action records equality, +1 ms and a same-clock repeat. No movement or firing is advanced.");Pending();Inspect(true);
         }
         void SelectFleet(int id){if(closing||IsDisposed||Disposing)return;for(int n=0;n<fleet.Items.Count;n++)if(((FleetChoice)fleet.Items[n]).Id==id){fleet.SelectedIndex=n;return;}}
         void Inspect(bool rebuild)
@@ -103,6 +103,7 @@ namespace FleetLab
             viewed.Text="VIEWING record "+(view.SelectedIndex+1)+" of "+State.History.Count+" / "+r.Label+" / clock "+r.Clock+" ms.\r\nGold marks the inspected fleet; source selection remains F"+r.SelectedFleet+" U"+r.SelectedUnit+". Viewing history does not rewind the applied state.";
             chart.Set(State.Startup.Scene,r,f,runtime,id);var text=new StringBuilder();
             text.AppendLine("Viewed record: "+r.Label+". Active fleets "+r.ActiveFleets+" / units "+r.ActiveUnits+"; pending arrivals "+r.PendingEvents+".");
+            text.AppendLine("Source phase 0x"+r.Phase.ToString("X8")+(r.PrefixMarkerAfter.HasValue?" / source prefix field4E3880 cleared to0":" / supplied initial counter; prefix not yet applied")+". Clock is held for the compared AI passes.");
             text.AppendLine("Random state "+r.Random+"; source next-fleet global "+r.GlobalNextFleet+"; derived next inactive slot "+r.DerivedFreeFleet+". These are distinct values.");
             if(id>=0)
             {
@@ -129,9 +130,15 @@ namespace FleetLab
         internal bool StudyKey(Keys key,bool down){if(key!=Keys.Enter&&key!=Keys.Escape)return false;if(closing||IsDisposed||Disposing)return true;if(!down){held.Remove(key);return true;}if(!held.Add(key))return true;if(key==Keys.Escape)Close();else LoadCopy(false);return true;}
         protected override bool ProcessCmdKey(ref Message m,Keys key){if(StudyKey(key&Keys.KeyCode,true))return true;return base.ProcessCmdKey(ref m,key);}
         protected override void OnKeyUp(KeyEventArgs e){if(StudyKey(e.KeyCode,false))e.Handled=true;base.OnKeyUp(e);}
-        protected override void OnActivated(EventArgs e){base.OnActivated(e);foreach(Keys key in new[]{Keys.Enter,Keys.Escape})if((GetAsyncKeyState((int)key)&0x8000)!=0)held.Add(key);}
+        internal void SynchronizeHeldKeys(bool enterDown,bool escapeDown)
+        {
+            if(closing||IsDisposed||Disposing)return;
+            if(enterDown)held.Add(Keys.Enter);else held.Remove(Keys.Enter);
+            if(escapeDown)held.Add(Keys.Escape);else held.Remove(Keys.Escape);
+        }
+        protected override void OnActivated(EventArgs e){base.OnActivated(e);SynchronizeHeldKeys((GetAsyncKeyState((int)Keys.Enter)&0x8000)!=0,(GetAsyncKeyState((int)Keys.Escape)&0x8000)!=0);}
         protected override void OnFormClosing(FormClosingEventArgs e){closing=true;base.OnFormClosing(e);}
-        const string SourceNotes="RECONSTRUCTION: whole ordinary game-state-5 setup on pinned BSSB205.SCN, late carrier/object configuration, source selection, AI initialization and participant completion, eight bank-five arrivals and the first default AI decision. Existing formation, reinforcement, visibility, aircraft, member, service and goal routines are reused.\r\n\r\nEVIDENCE: original2093/2114R2/2142/2147, independently compared and replayed. Four supplied seed histories; 120 complete startup buffers, 480 convoy poll buffers and 56 first-decision/map buffers have direct original-capture SHA256 goldens. These are buffer/numeric comparisons, not hundreds of gameplay scenarios.\r\n\r\nSUPPLIED CONTEXT: clock12345, phase0x13579BDF then32 for the first decision, local owner0, game state5, view7, raw difficulty3, neutral numbering word0, CD-filled diagnostic AI allocation rows and explicit file/clock/UI/allocator adapters. The first default decision admits neutral and CPU1; human0 and empty participant slots2/3 skip. The original raw owner control remains1.\r\n\r\nMODERN INSPECTION: seed choice, action buttons, clock jumps, history, fleet selector, schematic map and gold target line. Exact equality does not spawn a convoy; +1ms does; the repeat does not duplicate it. Targets and emitted waypoints are intentions, not motion. Source selection stays separate from the inspected fleet.\r\n\r\nLIMITS: this stops after one AI decision. No natural application/frame clock, later owner decisions, live movement, firing, full fog-of-war presentation, campaign, original UI callbacks/media or complete Practice battle. The separate Classic game keeps its accepted behavior. SCN and preset originals are preserved. Source allocation counts are observations, not managed allocations; normalized references are data, never host pointers.";
+        const string SourceNotes="RECONSTRUCTION: whole ordinary game-state-5 setup on pinned BSSB205.SCN, late carrier/object configuration, source selection, AI initialization and participant completion, eight bank-five arrivals, first default AI decision and one following unaligned pass. Existing formation, reinforcement, visibility, aircraft, member, service and goal routines are reused.\r\n\r\nEVIDENCE: original2093/2114R2/2142/2147 and carried-phase2177, independently compared and replayed (archives2179/replay2180). Four supplied seed histories; 120 complete startup buffers, 480 convoy poll buffers and 56 first-decision/map buffers have direct original-capture SHA256 goldens. The carried-phase comparison adds64 complete first-decision and68 following-pass buffers across the same four histories. These are buffer/numeric comparisons, not hundreds of gameplay scenarios.\r\n\r\nSUPPLIED CONTEXT: clock12345, phase0x13579BDF retained through startup then advanced by the source prefix to0x13579BE0 and0x13579BE1, local owner0, game state5, view7, raw difficulty3, neutral numbering word0, CD-filled diagnostic AI allocation rows and explicit file/clock/UI/allocator adapters. The first default decision admits neutral and CPU1; human0 and empty participant slots2/3 skip. The original raw owner control remains1. The observed78560-byte AI comparison backing retains16 suppliedA7guard bytes and544zero tail bytes; this is not a natural movement allocation.\r\n\r\nMODERN INSPECTION: seed choice, action buttons, clock jumps, history, fleet selector, schematic map and gold target line. Exact equality does not spawn a convoy; +1ms does; the repeat does not duplicate it. Targets and emitted waypoints are intentions, not motion. Source selection stays separate from the inspected fleet.\r\n\r\nLIMITS: this stops after one following unaligned return. No natural application/frame clock, later aligned owner decisions, live movement, firing, full fog-of-war presentation, campaign, original UI callbacks/media or complete Practice battle. The separate Classic game keeps its accepted behavior. SCN and preset originals are preserved. Source allocation counts are observations, not managed allocations; normalized references are data, never host pointers.";
 
         internal sealed class ScenarioChart:Panel
         {

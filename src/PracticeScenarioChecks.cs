@@ -38,7 +38,7 @@ namespace FleetLab
             {
                 foreach(uint seed in PracticeScenarioResources.Seeds)
                 {
-                    var s=PracticeScenarioState.Create(programs,map,presets,seed);Digests(s,s.Current,PracticeScenarioGoldens.Cold);
+                    var s=PracticeScenarioState.Create(programs,map,presets,seed,false);Digests(s,s.Current,PracticeScenarioGoldens.Cold);
                     s=s.Initialize();Digests(s,s.Current,PracticeScenarioGoldens.Initialized);states.Add(s);
                 }
                 Need(states.Count==4,"Four supplied startup histories");
@@ -97,7 +97,7 @@ namespace FleetLab
             });
             check("Scenario205 refuses unsupported action order duplicate decision and arbitrary source inputs",delegate
             {
-                var s=PracticeScenarioState.Create(programs,map,presets,0);Need(Reject(delegate{s.NextArrival();})&&Reject(delegate{s.FirstDecision();}),"Cold continuation bounds");
+                var s=PracticeScenarioState.Create(programs,map,presets,0,false);Need(Reject(delegate{s.NextArrival();})&&Reject(delegate{s.FirstDecision();}),"Cold continuation bounds");
                 s=s.Initialize();Need(Reject(delegate{s.Initialize();})&&Reject(delegate{s.FirstDecision();}),"Initialized continuation bounds");
                 s=s.FinishArrivals().FirstDecision();Need(Reject(delegate{s.FirstDecision();})&&Reject(delegate{s.NextArrival();})&&Reject(delegate{s.FinishArrivals();}),"Stop after the captured first decision");
                 var wrong=(byte[])map.Clone();wrong[wrong.Length-1]^=1;Need(Reject(delegate{PracticeScenarioState.Create(programs,wrong,presets,0);})&&Reject(delegate{PracticeScenarioState.Create(programs,map,presets,1);}),"Map identity and seed admission");

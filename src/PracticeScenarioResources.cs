@@ -29,6 +29,14 @@ namespace FleetLab
             if(bytes.Length!=104||Hash(bytes)!=PolicyHash)throw new InvalidDataException("Scenario policy is missing or changed. Run Setup again with the supported original game folder.");
             return bytes;
         }
+        // Observed comparison backing: the first16 tail bytes are supplied
+        // A7 guard canaries; the remaining544 bytes are zero in all four native
+        // fixtures. This is not a recovered natural movement allocation.
+        internal static byte[] DiagnosticShared(byte[] runtime)
+        {
+            if(runtime==null||runtime.Length!=78000)throw new InvalidDataException("A complete initialized task pool is required.");
+            var shared=new byte[78560];Array.Copy(runtime,shared,runtime.Length);for(int n=78000;n<78016;n++)shared[n]=0xa7;return shared;
+        }
         internal static byte[] Terrain(Scenario scene)
         {
             var records=new byte[500*492];

@@ -5,26 +5,27 @@ using System.Collections.ObjectModel;
 
 namespace FleetLab
 {
-    internal enum PracticeScenarioStage { Cold, Initialized, Deadline, Arrived, Repeat, Decision }
+    internal enum PracticeScenarioStage { Cold, Initialized, Deadline, Arrived, Repeat, Decision, Following }
 
     // An owned comparison record. Inspector selection never changes this data.
     internal sealed class PracticeScenarioRecord
     {
         readonly Dictionary<string,byte[]> regions;
-        readonly byte[] runtime,bank,candidates;
+        readonly byte[] runtime,bank,candidates,shared;
         readonly uint[] counters;
         internal readonly PracticeScenarioStage Stage;
         internal readonly string Label;
         internal readonly uint Clock,Random,Phase,GlobalNextFleet;
+        internal readonly uint? PrefixMarkerAfter;
         internal readonly int Boundary,PendingEvents,SelectedFleet,SelectedUnit,Waypoint;
         internal readonly int MemberVisits,GoalEmissions,ServiceDestinations,RouteRequests;
-        internal PracticeScenarioRecord(PracticeScenarioStartup basis,PracticeGeneratedReinforcements convoys,PracticeScenarioDecision decision,PracticeScenarioStage stage,int boundary)
+        internal PracticeScenarioRecord(PracticeScenarioStartup basis,PracticeGeneratedReinforcements convoys,PracticeScenarioDecision decision,PracticeScenarioStage stage,int boundary,uint? carriedPhase=null)
         {
             Stage=stage;Boundary=boundary;bool cold=stage==PracticeScenarioStage.Cold;
             regions=new Dictionary<string,byte[]>();foreach(string name in PracticeOrdinarySetupState.RegionNames)regions.Add(name,cold?basis.CopyColdRegion(name):basis.CopyRegion(name));
             Clock=convoys==null?PracticeScenarioStartup.SourceClock:convoys.Clock;
             Random=decision!=null?decision.Random:convoys!=null?convoys.RandomState:cold?basis.ColdRandomState:basis.RandomState;
-            Phase=decision!=null?32:PracticeScenarioStartup.SuppliedPhase;
+            Phase=carriedPhase??(decision!=null?32:PracticeScenarioStartup.SuppliedPhase);PrefixMarkerAfter=carriedPhase.HasValue?(uint?)0:null;
             GlobalNextFleet=convoys!=null?convoys.NextFleetIndex:(uint)basis.FirstFreeFleet;
             PendingEvents=cold?0:convoys==null?8:convoys.PendingEvents;
             SelectedFleet=cold?0:basis.SelectedFleet;SelectedUnit=cold?0:basis.SelectedUnit;Waypoint=decision==null?0:decision.Waypoint;
@@ -43,9 +44,19 @@ namespace FleetLab
                 runtime=(byte[])decision.Runtime.Clone();candidates=(byte[])decision.Candidates.Clone();
                 MemberVisits=decision.MemberVisits;GoalEmissions=decision.GoalEmissions;ServiceDestinations=decision.ServiceDestinations;RouteRequests=decision.RouteUi;
             }
+            shared=runtime.Length==0?new byte[0]:PracticeScenarioResources.DiagnosticShared(runtime);
             Label=stage==PracticeScenarioStage.Cold?"Cold map setup":stage==PracticeScenarioStage.Initialized?"Roster, bank and AI initialized":stage==PracticeScenarioStage.Decision?"First default AI decision":
                 "Arrival "+boundary+" / "+(stage==PracticeScenarioStage.Deadline?"exact deadline":stage==PracticeScenarioStage.Arrived?"deadline + 1 ms":"same-clock repeat");
         }
+        internal PracticeScenarioRecord(PracticeScenarioRecord previous,PracticePrephaseNavigationResult pass,uint phase)
+        {
+            // Shared world arrays are immutable and private; all exports clone.
+            regions=previous.regions;runtime=pass.Backing.CopyTaskPool();shared=pass.Backing.CopyRegion();bank=previous.bank;candidates=previous.candidates;counters=previous.counters;
+            Stage=PracticeScenarioStage.Following;Label="Following unaligned AI pass";Boundary=previous.Boundary;PendingEvents=previous.PendingEvents;
+            Clock=previous.Clock;Random=previous.Random;Phase=phase;PrefixMarkerAfter=0;GlobalNextFleet=previous.GlobalNextFleet;
+            SelectedFleet=previous.SelectedFleet;SelectedUnit=previous.SelectedUnit;Waypoint=previous.Waypoint;
+        }
+        internal byte[] CopyShared(){if(shared.Length==0)throw new InvalidOperationException("AI records are not initialized.");return(byte[])shared.Clone();}
         internal byte[] CopyRegion(string name){byte[] b;if(name==null||!regions.TryGetValue(name,out b))throw new ArgumentException("Unknown scenario region.","name");return(byte[])b.Clone();}
         internal byte[] CopyRuntime(){return(byte[])runtime.Clone();}
         internal byte[] CopyBank(){return(byte[])bank.Clone();}
@@ -65,25 +76,27 @@ namespace FleetLab
         readonly ReadOnlyCollection<PracticeScenarioRecord> history;
         internal PracticeScenarioStartup Startup {get;private set;}
         internal uint Seed {get{return Startup.Seed;}}
+        internal bool CarriesStartupPhase {get;private set;}
         internal ReadOnlyCollection<PracticeScenarioRecord> History {get{return history;}}
         internal PracticeScenarioRecord Current {get{return history[history.Count-1];}}
         internal int Arrivals {get{return convoys==null?0:convoys.CreatedFleetCount;}}
         internal bool CanInitialize {get{return Current.Stage==PracticeScenarioStage.Cold;}}
         internal bool CanArrive {get{return convoys!=null&&convoys.PendingEvents>0&&Current.Stage!=PracticeScenarioStage.Decision;}}
-        internal bool CanDecide {get{return convoys!=null&&convoys.PendingEvents==0&&Current.Stage!=PracticeScenarioStage.Decision;}}
-        PracticeScenarioState(PracticeScenarioStartup startup,PracticeGeneratedReinforcements c,List<PracticeScenarioRecord> records){Startup=startup;convoys=c;history=records.AsReadOnly();}
-        internal static PracticeScenarioState Create(string programs,byte[] map,byte[] presets,uint seed)
+        internal bool CanDecide {get{return convoys!=null&&convoys.PendingEvents==0&&Current.Stage==PracticeScenarioStage.Repeat;}}
+        internal bool CanFollow {get{return Current.Stage==PracticeScenarioStage.Decision;}}
+        PracticeScenarioState(PracticeScenarioStartup startup,PracticeGeneratedReinforcements c,List<PracticeScenarioRecord> records,bool carryPhase){Startup=startup;convoys=c;history=records.AsReadOnly();CarriesStartupPhase=carryPhase;}
+        internal static PracticeScenarioState Create(string programs,byte[] map,byte[] presets,uint seed,bool carryPhase=true)
         {
             PracticeScenarioResources.Policy(programs);
             var startup=PracticeScenarioStartup.Create(programs,map,presets,seed);
-            return new PracticeScenarioState(startup,null,new List<PracticeScenarioRecord>{new PracticeScenarioRecord(startup,null,null,PracticeScenarioStage.Cold,0)});
+            return new PracticeScenarioState(startup,null,new List<PracticeScenarioRecord>{new PracticeScenarioRecord(startup,null,null,PracticeScenarioStage.Cold,0)},carryPhase);
         }
         internal PracticeScenarioState Initialize()
         {
             if(!CanInitialize)throw new InvalidOperationException("Initialization already applied. Reset for another comparison.");
             var c=PracticeGeneratedReinforcements.FromScenarioStartup(PracticeReinforcementTables.Load(Startup.Programs),Startup);
             var records=new List<PracticeScenarioRecord>(history);records.Add(new PracticeScenarioRecord(Startup,c,null,PracticeScenarioStage.Initialized,0));
-            return new PracticeScenarioState(Startup,c,records);
+            return new PracticeScenarioState(Startup,c,records,CarriesStartupPhase);
         }
         internal PracticeScenarioState NextArrival()
         {
@@ -94,7 +107,7 @@ namespace FleetLab
             if(c.CreatedFleetCount!=before+1)throw new NotSupportedException("This profile requires one arrival at each compared boundary.");
             records.Add(new PracticeScenarioRecord(Startup,c,null,PracticeScenarioStage.Arrived,boundary));
             c=c.RepeatClock();records.Add(new PracticeScenarioRecord(Startup,c,null,PracticeScenarioStage.Repeat,boundary));
-            return new PracticeScenarioState(Startup,c,records);
+            return new PracticeScenarioState(Startup,c,records,CarriesStartupPhase);
         }
         internal PracticeScenarioState FinishArrivals()
         {
@@ -106,9 +119,19 @@ namespace FleetLab
         {
             if(!CanDecide)throw new InvalidOperationException("Finish eight arrivals before the one admitted AI decision.");
             var d=PracticeScenarioDecision.Apply(Startup,convoys);var records=new List<PracticeScenarioRecord>(history);
-            records.Add(new PracticeScenarioRecord(Startup,convoys,d,PracticeScenarioStage.Decision,8));
-            return new PracticeScenarioState(Startup,convoys,records);
+            uint? phase=CarriesStartupPhase?(uint?)new OriginalPracticePhase(Current.Phase).Advance(0).Value:null;
+            records.Add(new PracticeScenarioRecord(Startup,convoys,d,PracticeScenarioStage.Decision,8,phase));
+            return new PracticeScenarioState(Startup,convoys,records,CarriesStartupPhase);
         }
-        internal PracticeScenarioState Reset(){var basis=Startup.Recreate();return new PracticeScenarioState(basis,null,new List<PracticeScenarioRecord>{new PracticeScenarioRecord(basis,null,null,PracticeScenarioStage.Cold,0)});}
+        internal PracticeScenarioState FollowingSourcePass()
+        {
+            if(!CanFollow)throw new InvalidOperationException("Complete the first decision before the one compared following pass.");
+            uint phase=new OriginalPracticePhase(Current.Phase).Advance(0).Value;
+            if((phase&31)==0)throw new NotSupportedException("This continuation admits only the first unaligned owner-driver return.");
+            var pass=PracticePrephaseNavigation.Evaluate(Current.CopyRegion("Fleets"),new PracticeAiSharedBacking(Current.CopyShared()));
+            var records=new List<PracticeScenarioRecord>(history);records.Add(new PracticeScenarioRecord(Current,pass,phase));
+            return new PracticeScenarioState(Startup,convoys,records,CarriesStartupPhase);
+        }
+        internal PracticeScenarioState Reset(){var basis=Startup.Recreate();return new PracticeScenarioState(basis,null,new List<PracticeScenarioRecord>{new PracticeScenarioRecord(basis,null,null,PracticeScenarioStage.Cold,0)},CarriesStartupPhase);}
     }
 }
