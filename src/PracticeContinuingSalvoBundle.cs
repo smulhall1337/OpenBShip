@@ -10,7 +10,8 @@ namespace FleetLab {
   internal ReadOnlyCollection<PracticeMemberProjectile> LaunchProjectiles{get{var list=new List<PracticeMemberProjectile>();if(launchTimed!=null)for(int slot=0;slot<80;slot++)if(BitConverter.ToInt32(launchTimed,slot*268)!=0)list.Add(new PracticeMemberProjectile(launchTimed,slot));return list.AsReadOnly();}}
   internal int Queued(int unit){if(unit!=30&&unit!=31&&unit!=33)throw new ArgumentOutOfRangeException("unit");int count=0;for(int slot=0;slot<10;slot++)if(BitConverter.ToInt16(orders,unit*52+8+slot*2)!=-1)count++;return count;}
   internal int FiringStock(int unit){if(unit!=30&&unit!=31&&unit!=33)throw new ArgumentOutOfRangeException("unit");int weapon=unit==30?18:unit==31?17:15;return BitConverter.ToInt16(World.CopyShipPool(),unit*268+196+weapon*2);}
-  void InitializeBundle(string programs){bundle=new ContinuingSalvoRules(programs);ResetBundle();}
+  internal bool IncludesPostVisibility{get{return bundle.IncludesPostVisibility;}}
+  void InitializeBundle(string programs,bool includePostVisibility){bundle=new ContinuingSalvoRules(programs,includePostVisibility);ResetBundle();}
   void ResetBundle(){
    // Reset-derived comparison buffers are separate from the initialized world.
    // This does not run the full startup caller or erase accepted battle state.
@@ -22,7 +23,9 @@ namespace FleetLab {
  }
  internal sealed class ContinuingSalvoRules {
   readonly PracticeDefenseTables defenses;readonly PracticeFiringRangeTable ranges;readonly PracticeVisibility visibility;readonly PracticeFiringRateTable rates;readonly PracticeTimedWeaponCatalog weapons;readonly PracticeUnitCatalog units;readonly byte[] visuals;
-  internal ContinuingSalvoRules(string programs){defenses=PracticeDefenseTables.Load(programs);ranges=PracticeFiringRangeTable.Load(programs);visibility=PracticeVisibility.Load(programs);rates=PracticeFiringRateTable.Load(programs);weapons=PracticeTimedWeaponCatalog.Load(programs);units=PracticeUnitCatalog.Load(programs);visuals=File.ReadAllBytes(Path.Combine(programs,"ClassicVisuals.seqbin"));}
+  readonly bool includePostVisibility;readonly PracticeOwnerVisibilityRules postVisibility;
+  internal bool IncludesPostVisibility{get{return includePostVisibility;}}
+  internal ContinuingSalvoRules(string programs,bool includePostVisibility=false){this.includePostVisibility=includePostVisibility;if(includePostVisibility)postVisibility=PracticeOwnerVisibilityRules.Load(programs);defenses=PracticeDefenseTables.Load(programs);ranges=PracticeFiringRangeTable.Load(programs);visibility=PracticeVisibility.Load(programs);rates=PracticeFiringRateTable.Load(programs);weapons=PracticeTimedWeaponCatalog.Load(programs);units=PracticeUnitCatalog.Load(programs);visuals=File.ReadAllBytes(Path.Combine(programs,"ClassicVisuals.seqbin"));}
   internal sealed class Result {internal PracticeImpactOutcome? Outcome;internal int Victim,Points,ScatterAttempts;internal byte[] Ships,Fleets,Primary,Secondary,Timed,Effects,Scores;internal uint Random;internal int LastTarget,Consumed,Rejected,Created,Interpolated,Stopped,RawSelector,UiRequests;internal bool Worker;}
   internal Result Advance(byte[] ships,byte[] fleets,byte[] primary,byte[] secondary,byte[] timed,byte[] effects,int last,uint phase,uint clock,uint priorDelta,uint random,byte[] scores,int rawSelector){
    if(clock<12345||clock>29185||priorDelta!=40)throw new NotSupportedException("Expanded bundle requires its captured40ms/body12345..29185 history.");
@@ -40,7 +43,7 @@ namespace FleetLab {
    }random=motion.State.RandomState;scores=motion.State.CopyScoreRegion();effects=motion.State.CopyEffectPool();
    objects=new PracticeTimedCreationState(weapons,motion.State.CopyTimedPool(),motion.State.CopyShipPool(),motion.State.CopyFleetPool(),second.Objects.LastTargetFleet);
    var first=PracticeFiringOrders.AdvanceWithLaunch(ranges,visibility,rates,weapons,units,objects,second.CopyPrimaryOrders(),clock,0,0);if(first.LastRoundCallbacks!=0)throw new NotSupportedException("Last-round callbacks are outside this copied volley.");
-   var visual=new PracticeVisualPool(effects,visuals).Advance();return new Result{Outcome=motion.LastImpactOutcome,Victim=motion.LastVictimShip,Points=motion.LastPoints,ScatterAttempts=motion.LastScatterAttempts,Ships=first.Objects.CopyShipPool(),Fleets=first.Objects.CopyFleetPool(),Primary=first.CopyOrderPool(),Secondary=second.CopyOrderPool(),Timed=first.Objects.CopyTimedPool(),Effects=visual.CopyEffectPool(),Random=random,LastTarget=first.Objects.LastTargetFleet,Consumed=first.ConsumedOrders,Rejected=first.RejectedOrders,Created=first.CreatedObjects,Interpolated=motion.InterpolatedRecords,Stopped=motion.StoppedAtRecord,Worker=worker,Scores=scores,UiRequests=ui,RawSelector=rawSelector};
+   var visual=new PracticeVisualPool(effects,visuals).Advance();var completedFleets=first.Objects.CopyFleetPool();if(includePostVisibility)completedFleets=postVisibility.Apply(completedFleets,0,0,0,0,14).CopyFleetPool();return new Result{Outcome=motion.LastImpactOutcome,Victim=motion.LastVictimShip,Points=motion.LastPoints,ScatterAttempts=motion.LastScatterAttempts,Ships=first.Objects.CopyShipPool(),Fleets=completedFleets,Primary=first.CopyOrderPool(),Secondary=second.CopyOrderPool(),Timed=first.Objects.CopyTimedPool(),Effects=visual.CopyEffectPool(),Random=random,LastTarget=first.Objects.LastTargetFleet,Consumed=first.ConsumedOrders,Rejected=first.RejectedOrders,Created=first.CreatedObjects,Interpolated=motion.InterpolatedRecords,Stopped=motion.StoppedAtRecord,Worker=worker,Scores=scores,UiRequests=ui,RawSelector=rawSelector};
   }
  }
 }
