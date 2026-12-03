@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.174**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.175**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,18 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Carried orders and next damage study
+
+Open **Recovered maps -> Carried orders and next damage (study)...**, then **Place copied target**. This separate 328-frame profile combines the next preparation, continued queued firing, readiness and damage result. Earlier studies retain their limits, including the 288-frame profile.
+
+**Watch prepare (289)** sets members 30/31/33 to state 1 with deadline 25115, keeping their carried firing queues and Fleet 17's waypoint, goal 2 and deadline 18905. **Watch before move (317)** then **Watch movement (318)** shows the fourth scheduled step: 230,241 to 230,238 for seed 731, or 453,199 to 454,202 for seed 0. The modern close-up spans +/-16 source units to keep these displacements visible.
+
+**Watch timer (319)** reaches firing timer 25065 exactly and holds. **Watch queued shot (320)** creates the ninth projectile at clock 25105 while the members remain in preparation state 1. Unit 31's ammunition becomes 144 and queue 8; unit 30 remains at 27 and queue 9. This distinguishes request preparation from execution of already queued orders. **Watch ready (321)** changes the members to state 2 without changing deadline 25115.
+
+**Watch damage (328)** reaches clock 25425: weapon 18 in slot 0 damages unit 28 from HP 2 to 1 and changes requested cell 8,1 to code 8. Seed 731 awards 75 points from a previously damaged segment; seed 0 awards 250 from different equipment and cell state. Both scores become 450. One counted source UI refresh is requested, bringing totals to 4 or 3, with raw selector 3. No unit is destroyed. The red ring identifies this observed requested cell. One weapon 17 remains, requesting 8,2 with deadline 25755 or 3,3 with deadline 25555. These current occupants establish no future hit or miss. **Finish + release** retains 331 records and frees the copied heap; it is not mission completion.
+
+The profile matches **662 complete original packets across two 328-frame histories**, including release, with independent fresh data-only replay. Goldens come directly from original bytes. Supplied 40 ms samples, reset-derived buffers, isolated actors, restored sensors, raw difficulty 3, seeds 731/0, disabled media and counted source UI remain fixtures. Plots, requested-cell marks, history and the 60 ms viewing timer are modern aids. Later impacts, actual source UI/media, full startup/world orchestration, general AI, tracking, post-visibility and natural pacing remain outside. `--render-carried-damage` exports seventeen previews; `--carried-damage-ui-check <report>` checks its four packaged form groups.
 
 ## Volley expiry and third movement study
 
