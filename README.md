@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.176**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.177**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,20 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Equipment damage and continuing salvo study
+
+Open **Recovered maps -> Equipment damage and continuing salvo (study)...**, then **Place copied target**. This separate 422-frame profile follows equipment removal, hull loss, readiness and the next queued shot. The live summary now includes unit 26's HP and relevant grid cells. Earlier profiles keep their bounds, including the 371-frame Fourth queue study.
+
+**Watch equality (381)** resolves seed 731's weapon 17 at its exact deadline 27545, producing a miss without damage. Projectile expiry at equality differs from the strict firing timer checked later. **Watch prepare (385)** sets members to state 1 with deadline 28955 while preserving carried queues and Fleet 17's waypoint, goal 2 and deadline 18905.
+
+With **seed 0**, **Watch equipment (386)** produces `Damage` against unit 26 for 100 points while HP stays at 3. Its equipment row changes from `1,34,10,0` to `0,34,10,0`, and cell 6,3 changes from 2 to 6. Two equipment entries remain, so the hull segment is not lost. The score becomes 550, counted refresh total 4 and raw selector 3.
+
+With **seed 731**, **Watch impact (411)** produces a different result: weapon 18 removes a complete segment from unit 26, reducing HP from 3 to 2, clearing the row and setting cell 3,2 to 8. It awards 200 points, bringing the score to 650, counted refresh total to 5 and raw selector to 3. No unit is destroyed. **Watch movement (412)** shows Fleet 17's seventh step to 230,229 or 457,211. The modern close-up spans +/-24 source units. **Watch before ready (416)** still shows state 1; **Watch ready (417)** changes it to 2 with deadline 28955 retained.
+
+**Watch timer17 (421)** holds at equality 29145. **Watch next shot (422)** reaches clock 29185. Seed 0 first resolves its old weapon 18 as `ScatteredMiss` against unit 26: HP 3, score 550 and refresh total 4 remain, with raw selector 2. Primary firing then creates projectile 12 in the newly freed slot 0. Seed 731 also launches its next weapon 17 in slot 0, retaining the previous damage result. Both histories end with one active weapon 17, ammunition 26/142 and queues 9/8. New requests are 1,4 or 3,4, with deadlines 29485 or 29635; the current occupant is unit 27, type 7, HP 5. These facts predict no future hit, miss or damage. **Finish + release** retains 425 records and frees the copied heap; it is not mission completion.
+
+The profile matches **850 complete original packets across two 422-frame histories**, including release, with independent fresh data-only replay and goldens derived directly from original bytes. The initial original-code run stopped at the existing four-refresh limit; its partial evidence is preserved separately. A later run admitted the fifth counted refresh only under the observed unit-26 HP-2 / score-650 / cell-8 state. Other guards stayed in place, and seed 0 needed no extra refresh allowance. This does not validate actual source UI or media. Type-7 damage, HP-1 damage/destruction, attached callbacks, later impacts, full startup/world orchestration, general AI, tracking, post-visibility and natural pacing remain outside. Supplied 40 ms samples, reset-derived buffers, isolated actors, restored sensors, raw difficulty 3, seeds 731/0 and disabled media remain fixtures; plots, history and the 60 ms viewing timer are modern aids. `--render-continuing-salvo` exports nineteen previews; `--continuing-salvo-ui-check <report>` checks its four packaged form groups.
 
 ## Volley completion and fourth queue cycle study
 
