@@ -1,7 +1,7 @@
 using System;using System.IO;using System.Collections.Generic;using System.Collections.ObjectModel;
 namespace FleetLab
 {
-    // Pinned RIP B9A8...6A569, original2235: first32 joined core visits only.
+    // Pinned RIP B9A8...6A569, original2235/2250: first32 core visits and one aligned continuation.
     // Original362-byte410D40..410EAA includes26 call sites/gates. This model
     // compares their admitted data outcomes; it does not busy-wait/copy pixels.
     internal sealed class PracticeScenarioCycleRecord
@@ -26,6 +26,18 @@ namespace FleetLab
             Visit=old.Visit+1;Clock=clock;Phase=phase;Random=old.Random;Cursor=schedule.BatchStart;Cycles=schedule.CompletedCycles;
             SelectedFleet=old.SelectedFleet;SelectedUnit=old.SelectedUnit;Waypoint=waypoint;visited=(int[])slots.Clone();MovedFleets=moved;ResourceMembers=resources;
         }
+        internal readonly int RouteCallbacks,MemberVisits,GoalEmissions,ServiceDestinations;
+        internal bool IsSecondDecision{get{return Visit==32;}}
+        internal PracticeScenarioCycleRecord(PracticeScenarioCycleRecord old,PracticeScenarioOwnerEngine decision,byte[] fleets,PracticeFleetScheduler schedule,int[] slots)
+        {
+            regions=new Dictionary<string,byte[]>(old.regions);
+            regions["Fleets"]=(byte[])fleets.Clone();regions["Ships"]=(byte[])decision.Ships.Clone();
+            regions["PrimaryOrders"]=(byte[])decision.Orders.Clone();regions["Candidates"]=(byte[])decision.Candidates.Clone();
+            byte[] shared=old.CopyRegion("Shared");decision.Runtime.CopyTo(shared,0);backing=new PracticeAiSharedBacking(shared);
+            Visit=old.Visit+1;Clock=unchecked(old.Clock+40);Phase=new OriginalPracticePhase(old.Phase).Advance(0).Value;Random=decision.Random;
+            Cursor=schedule.BatchStart;Cycles=schedule.CompletedCycles;SelectedFleet=old.SelectedFleet;SelectedUnit=old.SelectedUnit;Waypoint=decision.Waypoint;visited=(int[])slots.Clone();
+            RouteCallbacks=decision.RouteUi;MemberVisits=decision.MemberVisits;GoalEmissions=decision.GoalEmissions;ServiceDestinations=decision.ServiceDestinations;
+        }
         internal byte[] CopyRegion(string name)
         {
             if(name=="Runtime")return backing.CopyTaskPool();if(name=="Shared")return backing.CopyRegion();byte[] bytes;
@@ -45,6 +57,7 @@ namespace FleetLab
         internal ReadOnlyCollection<PracticeScenarioCycleRecord> History{get{return history;}}
         internal PracticeScenarioCycleRecord Current{get{return history[history.Count-1];}}
         internal bool CanAdvance{get{return history.Count<MaximumVisits;}}
+        internal bool CanCompleteNextDecision{get{return Current.Visit==31&&Current.Phase==0x13579bff&&Current.Cursor==4&&Current.Cycles==1;}}
         PracticeScenarioCycleState(PracticeScenarioStartup startup,PracticeOwnerVisibilityRules rules,List<PracticeScenarioCycleRecord> records){Startup=startup;visibility=rules;history=records.AsReadOnly();}
         internal static PracticeScenarioCycleState Create(string programs,byte[] map,byte[] presets,uint seed)
         {return FromCore(PracticeScenarioState.Create(programs,map,presets,seed).Initialize().FinishArrivals().FirstDecision().CompleteFirstWorldCore());}
@@ -88,7 +101,7 @@ namespace FleetLab
         }
         internal PracticeScenarioCycleState Advance()
         {
-            if(!CanAdvance)throw new InvalidOperationException("First cycle complete. The next aligned AI decision is outside this study; reset for another comparison.");
+            if(!CanAdvance)throw new InvalidOperationException("First cycle complete. Use the separate next-decision action at the compared boundary, or reset.");
             var old=Current;uint phase=new OriginalPracticePhase(old.Phase).Advance(0).Value,clock=unchecked(old.Clock+40);
             if((phase&31)==0)throw new NotSupportedException("A maintained second aligned AI decision is not part of this cycle.");
             byte[] fleets=old.CopyRegion("Fleets"),ships=old.CopyRegion("Ships"),terrain=old.CopyRegion("Terrain"),secondary=old.CopyRegion("SecondaryObjects");
@@ -114,6 +127,17 @@ namespace FleetLab
             }
             fleets=visibility.Apply(fleets,0,0,0,0,old.SelectedFleet).CopyFleetPool();
             var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,fleets,ships,shared,schedule,clock,phase,waypoint,visited.ToArray(),moved,resources));
+            return new PracticeScenarioCycleState(Startup,visibility,records);
+        }
+        internal PracticeScenarioCycleState CompleteNextDecision()
+        {
+            if(!CanCompleteNextDecision)throw new InvalidOperationException("Finish exactly the first world cycle before the single compared next AI decision.");
+            var old=Current;var decision=PracticeScenarioOwnerEngine.Second(Startup,old);
+            var poll=new PracticeFleetScheduler(old.Cursor,old.Cycles).TakeWorldPoll(false);int[] slots=poll.CopySlots();
+            foreach(int slot in slots)if(I(decision.Fleets,slot*492)!=2)throw new NotSupportedException("The compared second aligned core visits installations only.");
+            if(poll.Next.BatchStart!=12||poll.Next.CompletedCycles!=1)throw new NotSupportedException("Second aligned scheduler profile changed.");
+            byte[] fleets=visibility.Apply(decision.Fleets,0,0,0,0,old.SelectedFleet).CopyFleetPool();
+            var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,decision,fleets,poll.Next,slots));
             return new PracticeScenarioCycleState(Startup,visibility,records);
         }
         internal PracticeScenarioCycleState AdvanceTo(int visit)
