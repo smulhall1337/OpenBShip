@@ -49,7 +49,8 @@ namespace FleetLab
 
     internal sealed class PracticeScenarioCycleState
     {
-        internal const int MaximumVisits=32;
+        internal const int MaximumVisits=32,LastFollowingVisit=63;
+        enum CycleSegment { First, Following }
         readonly ReadOnlyCollection<PracticeScenarioCycleRecord> history;
         readonly PracticeOwnerVisibilityRules visibility;
         internal readonly PracticeScenarioStartup Startup;
@@ -57,6 +58,7 @@ namespace FleetLab
         internal ReadOnlyCollection<PracticeScenarioCycleRecord> History{get{return history;}}
         internal PracticeScenarioCycleRecord Current{get{return history[history.Count-1];}}
         internal bool CanAdvance{get{return history.Count<MaximumVisits;}}
+        internal bool CanAdvanceFollowingCycle{get{return Current.Visit>=32&&Current.Visit<LastFollowingVisit;}}
         internal bool CanCompleteNextDecision{get{return Current.Visit==31&&Current.Phase==0x13579bff&&Current.Cursor==4&&Current.Cycles==1;}}
         PracticeScenarioCycleState(PracticeScenarioStartup startup,PracticeOwnerVisibilityRules rules,List<PracticeScenarioCycleRecord> records){Startup=startup;visibility=rules;history=records.AsReadOnly();}
         internal static PracticeScenarioCycleState Create(string programs,byte[] map,byte[] presets,uint seed)
@@ -81,10 +83,10 @@ namespace FleetLab
                         throw new NotSupportedException("Positive enemy secondary contact is outside this first-cycle comparison.");}
             }
         }
-        static int ConsumeResource(byte[] ships,byte[] fleets,int slot)
+        static int ConsumeResource(byte[] ships,byte[] fleets,int slot,CycleSegment segment)
         {
             int at=slot*492;
-            if(I(fleets,at)!=5||W(fleets,at+6)!=1||I(fleets,at+472)!=0||I(fleets,at+476)!=1||W(fleets,at+40)!=-1||fleets[at+485]!=0)
+            if(I(fleets,at)!=5||W(fleets,at+6)!=1||I(fleets,at+472)!=0||I(fleets,at+476)!=1||W(fleets,at+40)!=-1||fleets[at+485]!=(segment==CycleSegment.First?0:2))
                 throw new NotSupportedException("Only the compared idle CPU AWACS resource visit is admitted.");
             int associated=W(fleets,at+8);if(associated<0||associated>=1500)throw new InvalidDataException("Associated AWACS unit.");int home=W(ships,associated*268+12);
             if(home<0||home>=250)throw new InvalidDataException("Associated home fleet.");
@@ -102,8 +104,22 @@ namespace FleetLab
         internal PracticeScenarioCycleState Advance()
         {
             if(!CanAdvance)throw new InvalidOperationException("First cycle complete. Use the separate next-decision action at the compared boundary, or reset.");
+            return AdvanceUnaligned(CycleSegment.First);
+        }
+        internal PracticeScenarioCycleState AdvanceFollowingCycle()
+        {
+            if(!CanAdvanceFollowingCycle)throw new InvalidOperationException("Complete the next AI decision, then stop the following cycle before the third aligned decision.");
+            return AdvanceUnaligned(CycleSegment.Following);
+        }
+        internal PracticeScenarioCycleState AdvanceFollowingTo(int visit)
+        {
+            if(!CanAdvanceFollowingCycle||visit<Current.Visit||visit>LastFollowingVisit)throw new ArgumentOutOfRangeException("visit","Choose a following compared visit through63, before the third AI decision.");
+            var next=this;while(next.Current.Visit<visit)next=next.AdvanceFollowingCycle();return next;
+        }
+        PracticeScenarioCycleState AdvanceUnaligned(CycleSegment segment)
+        {
             var old=Current;uint phase=new OriginalPracticePhase(old.Phase).Advance(0).Value,clock=unchecked(old.Clock+40);
-            if((phase&31)==0)throw new NotSupportedException("A maintained second aligned AI decision is not part of this cycle.");
+            if((phase&31)==0)throw new NotSupportedException("Aligned AI decisions require their separate compared action; the third decision is unsupported.");
             byte[] fleets=old.CopyRegion("Fleets"),ships=old.CopyRegion("Ships"),terrain=old.CopyRegion("Terrain"),secondary=old.CopyRegion("SecondaryObjects");
             var shared=new PracticeAiSharedBacking(old.CopyRegion("Shared"));var schedule=new PracticeFleetScheduler(old.Cursor,old.Cycles);int waypoint=old.Waypoint,moved=0,resources=0;var visited=new List<int>();
             fleets=visibility.Apply(fleets,0,0,0,0,old.SelectedFleet).CopyFleetPool();shared=PracticePrephaseNavigation.Evaluate(fleets,shared).Backing;
@@ -117,10 +133,14 @@ namespace FleetLab
                         for(int m=0;m<6;m++){uint p=BitConverter.ToUInt32(fleets,at+16+m*4);if(p==0||I(ships,Unit(p)*268)==0)continue;if(PracticeInstallationRepair.StepOffscreen(ships,fleets,slot,Unit(p)).Changed)throw new NotSupportedException("Positive repair is outside this healthy first-cycle profile.");}
                     // Original427732..427748 caller return, AFTER healthy repair.
                     if((kind==1||kind==9)&&fleets[at+485]==1&&(schedule.CompletedCycles&1)==0)continue;
+                    //427A76..427CCF: a kind1/state0/substate0 fleet with an
+                    //empty head returns at427CCF, including flag1 on odd cycles.
+                    //Keep the movement leaf's existing flag2/3 guard unchanged.
+                    if(kind==1&&fleets[at+485]==1&&W(fleets,at+40)==-1&&I(fleets,at+472)==0&&I(fleets,at+476)==0)continue;
                     if(PracticeAircraftResourceBatch.IsRecordedEarlySkip(fleets,at))continue;
                     if(kind==1){var step=new PracticeMovementState(fleets,terrain,shared.CopyMovementAuxiliary(),old.SelectedFleet,waypoint).Step(slot);fleets=step.State.CopyFleetPool();shared=shared.WithMovementAuxiliary(step.State.CopyAuxiliary());waypoint=step.State.SelectedWaypoint;if(step.Outcome==PracticeMovementOutcome.Moved)moved++;}
                     else if(kind==9){if(W(fleets,at+40)!=-1||I(fleets,at+472)!=0||I(fleets,at+476)!=0)throw new NotSupportedException("Only empty-waypoint submarines are compared here.");}
-                    else if(kind==5)resources+=ConsumeResource(ships,fleets,slot);
+                    else if(kind==5)resources+=ConsumeResource(ships,fleets,slot,segment);
                     else throw new NotSupportedException("Uncompared first-cycle fleet mode at slot "+slot+" kind "+kind);
                 }
                 RequireNoSecondaryContact(fleets,secondary,slots);schedule=plan.Next;

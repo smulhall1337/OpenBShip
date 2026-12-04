@@ -20,7 +20,7 @@ namespace FleetLab
                         C<ComboBox>(form,"cycleSeed").SelectedIndex=n;Click(form,"cycleLoad");Need(!C<Button>(form,"cycleNextAi").Enabled,"No early next AI");Click(form,"cycleNextAi");Need(form.State.Current.Visit==0,"Disabled action holds state");
                         Click(form,"cycleFinish");Need(form.State.CanCompleteNextDecision&&C<Button>(form,"cycleNextAi").Enabled,"BFF separate action");Click(form,"cycleNextAi");var record=form.State.Current;string[] profile=PracticeScenarioOwnerGoldens.Profiles[n].Split(',');
                         Need(record.Visit==32&&record.Phase==0x13579c00&&record.Cursor==12&&form.State.History.Count==33&&record.Random.ToString()==profile[2]&&record.RouteCallbacks.ToString()==profile[3],"Exact next profile");
-                        Need(!C<Button>(form,"cycleNextAi").Enabled&&!C<Button>(form,"cycleOne").Enabled&&!C<Button>(form,"cycleFinish").Enabled&&C<Label>(form,"cycleSummary").Text.Contains("stops here")&&C<Label>(form,"cycleSummary").Text.Contains("not shots fired"),"Stop is clear");var same=form.State;Click(form,"cycleNextAi");Need(Object.ReferenceEquals(same,form.State),"No repeated decision");
+                        Need(!C<Button>(form,"cycleNextAi").Enabled&&!C<Button>(form,"cycleOne").Enabled&&!C<Button>(form,"cycleFinish").Enabled&&C<Label>(form,"cycleSummary").Text.Contains("following-cycle actions are available")&&C<Label>(form,"cycleSummary").Text.Contains("not shots fired"),"Stop is clear");var same=form.State;Click(form,"cycleNextAi");Need(Object.ReferenceEquals(same,form.State),"No repeated decision");
                     }
                 }
             });
