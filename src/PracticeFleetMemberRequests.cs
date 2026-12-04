@@ -6,10 +6,13 @@ namespace FleetLab
 {
     internal sealed class FleetMemberRequestSink
     {
-        internal byte[] Orders;internal uint Random;readonly bool originalEquipment;
+        internal byte[] Orders;internal uint Random;readonly bool originalEquipment;readonly bool scenario205;internal int ScenarioAttempts;
         internal FleetMemberRequestSink(byte[] orders):this(orders,false){}
         internal FleetMemberRequestSink(byte[] orders,bool originalEquipment){Orders=(byte[])orders.Clone();Random=731;this.originalEquipment=originalEquipment;}
-        internal void Apply(byte[] ships,byte[] fleets,int source,int target){Orders=FleetMemberCellRequests.Apply(ships,fleets,Orders,source,target,Random,out Random,originalEquipment);}
+        FleetMemberRequestSink(byte[] orders,uint random){Orders=(byte[])orders.Clone();Random=random;scenario205=true;originalEquipment=true;}
+        internal static FleetMemberRequestSink Scenario205(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579c20)throw new NotSupportedException("Only the third aligned205 request boundary");return new FleetMemberRequestSink(orders,random);}
+        internal void Apply(byte[] ships,byte[] fleets,int source,int target){if(scenario205){Orders=FleetMemberCellRequests.ApplyScenario205(ships,fleets,Orders,source,target,Random,out Random);ScenarioAttempts++;}else Orders=FleetMemberCellRequests.Apply(ships,fleets,Orders,source,target,Random,out Random,originalEquipment);}
+
     }
     public sealed class PracticeFleetQueuedCell
     {

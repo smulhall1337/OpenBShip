@@ -62,7 +62,18 @@ internal sealed class FleetMemberCellRequests
         // Fallback visits rows first and retains duplicates from the first pass.
         for(int x=0;x<10;x++)for(int y=0;y<10;y++){int value=Cell(x,y);if(value==2||value==4||value==5||value==6||value==7)if(Fire(x,y)!=0)return;}
     }
-    void Run(int visibility){Need(I(fleets,targetFleet*492)==1,"Cell selector compound target branch is not admitted");if(visibility==1)PartialScan(false);else if(visibility==2)PartialScan(true);else if(visibility==3)FullScan();else throw new InvalidDataException("Cell selector visibility");}
+    void Run(int visibility){Need(I(fleets,targetFleet*492)==1,"Cell selector compound target branch is not admitted");RunNonCompound(visibility);}
+    void RunNonCompound(int visibility){if(visibility==1)PartialScan(false);else if(visibility==2)PartialScan(true);else if(visibility==3)FullScan();else throw new InvalidDataException("Cell selector visibility");}
+    internal static byte[] ApplyScenario205(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,out uint randomAfter)
+    {
+        Need(ships!=null&&ships.Length==402000&&fleets!=null&&fleets.Length==123000&&orders!=null&&orders.Length==78000,"Complete scenario request pools");
+        Need(source>=0&&source<1500&&target>=0&&target<250&&W(ships,source*268+4)==source&&W(fleets,target*492+4)==target,"Scenario request identities");
+        int kind=I(fleets,target*492),weapon=I(ships,source*268+84);
+        Need(kind==1||kind==11,"Only compared noncompound surface/installation targets");
+        Need(weapon==15||weapon==17||weapon==18||weapon==25||weapon==26,"Compared scenario F2 weapon fields only");
+        var state=new FleetMemberCellRequests{ships=ships,fleets=fleets,orders=orders,sourceUnit=source,targetFleet=target,weapon=weapon,random=seed,originalEquipment=true};
+        int visibility=fleets[target*492+467];Need(visibility>=0&&visibility<=3,"Compared scenario visibility");if(visibility!=0)state.RunNonCompound(visibility);randomAfter=state.random;return state.orders;
+    }
     internal static byte[] Apply(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,out uint randomAfter)
     {return Apply(ships,fleets,orders,source,target,seed,out randomAfter,false);}
     internal static byte[] Apply(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,out uint randomAfter,bool originalEquipment)

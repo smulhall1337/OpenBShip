@@ -28,6 +28,8 @@ namespace FleetLab
         }
         internal readonly int RouteCallbacks,MemberVisits,GoalEmissions,ServiceDestinations;
         internal bool IsSecondDecision{get{return Visit==32;}}
+        internal readonly PracticeScenarioRequestCore RequestCore;
+        internal bool IsThirdDecision{get{return RequestCore!=null;}}
         internal PracticeScenarioCycleRecord(PracticeScenarioCycleRecord old,PracticeScenarioOwnerEngine decision,byte[] fleets,PracticeFleetScheduler schedule,int[] slots)
         {
             regions=new Dictionary<string,byte[]>(old.regions);
@@ -37,6 +39,15 @@ namespace FleetLab
             Visit=old.Visit+1;Clock=unchecked(old.Clock+40);Phase=new OriginalPracticePhase(old.Phase).Advance(0).Value;Random=decision.Random;
             Cursor=schedule.BatchStart;Cycles=schedule.CompletedCycles;SelectedFleet=old.SelectedFleet;SelectedUnit=old.SelectedUnit;Waypoint=decision.Waypoint;visited=(int[])slots.Clone();
             RouteCallbacks=decision.RouteUi;MemberVisits=decision.MemberVisits;GoalEmissions=decision.GoalEmissions;ServiceDestinations=decision.ServiceDestinations;
+        }
+        internal PracticeScenarioCycleRecord(PracticeScenarioCycleRecord old,PracticeScenarioRequestCore core,PracticeFleetScheduler schedule,int[] slots)
+        {
+            regions=new Dictionary<string,byte[]>(old.regions);
+            foreach(string name in new[]{"Fleets","Ships","PrimaryOrders","Timed","Candidates"})regions[name]=core.CopyFinalRegion(name);
+            backing=new PracticeAiSharedBacking(core.CopyFinalRegion("Shared"));RequestCore=core;
+            Visit=old.Visit+1;Clock=unchecked(old.Clock+40);Phase=new OriginalPracticePhase(old.Phase).Advance(0).Value;Random=core.Random;
+            Cursor=schedule.BatchStart;Cycles=schedule.CompletedCycles;SelectedFleet=old.SelectedFleet;SelectedUnit=old.SelectedUnit;Waypoint=core.Waypoint;visited=(int[])slots.Clone();
+            RouteCallbacks=core.RouteCallbacks;MemberVisits=core.MemberVisits;GoalEmissions=core.GoalEmissions;ServiceDestinations=core.ServiceDestinations;
         }
         internal byte[] CopyRegion(string name)
         {
@@ -59,6 +70,7 @@ namespace FleetLab
         internal PracticeScenarioCycleRecord Current{get{return history[history.Count-1];}}
         internal bool CanAdvance{get{return history.Count<MaximumVisits;}}
         internal bool CanAdvanceFollowingCycle{get{return Current.Visit>=32&&Current.Visit<LastFollowingVisit;}}
+        internal bool CanCompleteRequests{get{return Current.Visit==63&&Current.Phase==0x13579c1f&&Current.Cursor==8&&Current.Cycles==2;}}
         internal bool CanCompleteNextDecision{get{return Current.Visit==31&&Current.Phase==0x13579bff&&Current.Cursor==4&&Current.Cycles==1;}}
         PracticeScenarioCycleState(PracticeScenarioStartup startup,PracticeOwnerVisibilityRules rules,List<PracticeScenarioCycleRecord> records){Startup=startup;visibility=rules;history=records.AsReadOnly();}
         internal static PracticeScenarioCycleState Create(string programs,byte[] map,byte[] presets,uint seed)
@@ -158,6 +170,17 @@ namespace FleetLab
             if(poll.Next.BatchStart!=12||poll.Next.CompletedCycles!=1)throw new NotSupportedException("Second aligned scheduler profile changed.");
             byte[] fleets=visibility.Apply(decision.Fleets,0,0,0,0,old.SelectedFleet).CopyFleetPool();
             var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,decision,fleets,poll.Next,slots));
+            return new PracticeScenarioCycleState(Startup,visibility,records);
+        }
+        internal PracticeScenarioCycleState CompleteRequests()
+        {
+            if(!CanCompleteRequests)throw new InvalidOperationException("Complete exactly the following world cycle before the one compared C20 request core.");
+            var old=Current;var core=PracticeScenarioRequestCore.Apply(Startup,old);
+            var poll=new PracticeFleetScheduler(old.Cursor,old.Cycles).TakeWorldPoll(false);int[] slots=poll.CopySlots();
+            byte[] fleets=core.CopyProducerRegion("Fleets");
+            foreach(int slot in slots)if(I(fleets,slot*492)!=2)throw new NotSupportedException("The compared third aligned core visits installations only.");
+            if(poll.Next.BatchStart!=16||poll.Next.CompletedCycles!=2)throw new NotSupportedException("Third aligned scheduler profile changed.");
+            var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,core,poll.Next,slots));
             return new PracticeScenarioCycleState(Startup,visibility,records);
         }
         internal PracticeScenarioCycleState AdvanceTo(int visit)

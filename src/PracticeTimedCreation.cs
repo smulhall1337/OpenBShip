@@ -50,10 +50,14 @@ namespace FleetLab {
     // Normal firing admission, media and ammo1 depletion callbacks are separate.
     public sealed class PracticeTimedCreationState {
         readonly byte[] timed, ships, fleets;
-        readonly PracticeTimedWeaponCatalog catalog;
+        readonly PracticeTimedWeaponCatalog catalog;readonly int sourceScale;
         public int LastTargetFleet { get; private set; } // normalized4FC268 identity
         public PracticeTimedCreationState(PracticeTimedWeaponCatalog weapons, byte[] timedPool,
-                byte[] shipPool, byte[] fleetPool, int lastTargetFleet) {
+                byte[] shipPool, byte[] fleetPool, int lastTargetFleet) : this(weapons,timedPool,shipPool,fleetPool,lastTargetFleet,1000) {}
+        internal PracticeTimedCreationState(PracticeTimedWeaponCatalog weapons, byte[] timedPool,
+                byte[] shipPool, byte[] fleetPool, int lastTargetFleet,int sourceScale) {
+            if(sourceScale!=0&&sourceScale!=1000)throw new NotSupportedException("Only default1000 or controlled205 zero timing scale");
+            this.sourceScale=sourceScale;
             if (weapons == null) throw new ArgumentNullException("weapons");
             if (timedPool == null || timedPool.Length != 21440 || shipPool == null || shipPool.Length != 402000 ||
                 fleetPool == null || fleetPool.Length != 123000)
@@ -121,7 +125,7 @@ namespace FleetLab {
             // The source truncates distance BEFORE scaling by1000/dividing.
             // That scale is the supported startup default4FB3D0, not a new
             // physical speed calibration. Odd speed words use integer /2.
-            int duration = distance * 1000 / (speed / 2);
+            int duration = unchecked(distance * sourceScale) / (speed / 2);
             Int(nextTimed, at, weapon); Short(nextTimed, at + 4, slot);
             Short(nextTimed, at + 8, x); Short(nextTimed, at + 10, y);
             Short(nextTimed, at + 12, targetFleet); Short(nextTimed, at + 16, sourceShip);
@@ -130,7 +134,7 @@ namespace FleetLab {
             // Evidence uses the original VA as an identity token only. It is
             // never dereferenced as a managed-process pointer.
             Int(nextTimed, at + 28, 0x4B47A0 + targetFleet * 492);
-            return new PracticeTimedCreationUpdate(new PracticeTimedCreationState(catalog, nextTimed, nextShips, fleets, targetFleet), PracticeTimedCreationOutcome.Created, slot, nextOrders, ammo == 1);
+            return new PracticeTimedCreationUpdate(new PracticeTimedCreationState(catalog, nextTimed, nextShips, fleets, targetFleet,sourceScale), PracticeTimedCreationOutcome.Created, slot, nextOrders, ammo == 1);
         }
         public byte[] CopyTimedPool() { return (byte[])timed.Clone(); }
         public byte[] CopyShipPool() { return (byte[])ships.Clone(); }

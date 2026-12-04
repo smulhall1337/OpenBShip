@@ -67,6 +67,15 @@ namespace FleetLab {
                 gameMilliseconds,1000,visibilityFlag,localOwner,weapons,units,objects);
         }
 
+        internal static PracticeFiringOrderUpdate AdvanceScenario205(PracticeFiringRangeTable ranges,
+                PracticeVisibility visibility,PracticeFiringRateTable rates,PracticeTimedWeaponCatalog weapons,
+                PracticeUnitCatalog units,PracticeTimedCreationState objects,byte[] orderPool,
+                uint gameMilliseconds,byte visibilityFlag,short localOwner,uint phase) {
+            if(phase!=0x13579c20)throw new NotSupportedException("Only the compared third205 request core uses zero timing scale.");
+            if(weapons==null||units==null||objects==null)throw new ArgumentNullException("launch state");
+            return Advance(ranges,visibility,rates,objects.CopyShipPool(),objects.CopyFleetPool(),orderPool,
+                gameMilliseconds,0,visibilityFlag,localOwner,weapons,units,objects);
+        }
         static PracticeFiringOrderUpdate Advance(PracticeFiringRangeTable ranges,
                 PracticeVisibility visibility,PracticeFiringRateTable rates,byte[] shipPool,byte[] fleetPool,
                 byte[] orderPool,uint gameMilliseconds,int rateScale,byte visibilityFlag,short localOwner,
@@ -102,8 +111,8 @@ namespace FleetLab {
                 if(objects!=null) {
                     if(BitConverter.ToInt16(shipPool,source*268+6)==localOwner)
                         throw new NotSupportedException("Local-owner movie callbacks are outside the firing data profile.");
-                    var launch=PracticeTimedLaunch.Apply(weapons,units,objects.CopyTimedPool(),shipPool,fleetPool,result,
-                        weapon,source,target,BitConverter.ToInt16(result,at+8),BitConverter.ToInt16(result,at+28),gameMilliseconds,objects.LastTargetFleet);
+                    var launch=PracticeTimedLaunch.ApplyAtScale(weapons,units,objects.CopyTimedPool(),shipPool,fleetPool,result,
+                        weapon,source,target,BitConverter.ToInt16(result,at+8),BitConverter.ToInt16(result,at+28),gameMilliseconds,objects.LastTargetFleet,rateScale);
                     objects=launch.State;result=launch.CopyOrderPool();shipPool=objects.CopyShipPool();fleetPool=objects.CopyFleetPool();
                     created.AddRange(launch.CopyCreatedSlots());attempts+=launch.AttemptedObjects;lastRounds+=launch.LastRoundCallbacks;
                 }

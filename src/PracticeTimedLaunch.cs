@@ -27,11 +27,16 @@ namespace FleetLab {
         public static PracticeTimedLaunchResult Apply(PracticeTimedWeaponCatalog weapons, PracticeUnitCatalog units,
                 byte[] timedPool, byte[] shipPool, byte[] fleetPool, byte[] orderPool,
                 int weapon, int sourceShip, int targetFleet, int offsetX, int offsetY, uint gameMilliseconds, int lastTargetFleet) {
+            return ApplyAtScale(weapons,units,timedPool,shipPool,fleetPool,orderPool,weapon,sourceShip,targetFleet,offsetX,offsetY,gameMilliseconds,lastTargetFleet,1000);
+        }
+        internal static PracticeTimedLaunchResult ApplyAtScale(PracticeTimedWeaponCatalog weapons, PracticeUnitCatalog units,
+                byte[] timedPool, byte[] shipPool, byte[] fleetPool, byte[] orderPool,
+                int weapon, int sourceShip, int targetFleet, int offsetX, int offsetY, uint gameMilliseconds, int lastTargetFleet,int sourceScale) {
             if (weapons == null) throw new ArgumentNullException("weapons");
             if (units == null) throw new ArgumentNullException("units");
             if (orderPool == null || orderPool.Length != 78000)
                 throw new InvalidDataException("Timed launch requires the complete original order pool.");
-            var state = new PracticeTimedCreationState(weapons,timedPool,shipPool,fleetPool,lastTargetFleet);
+            var state = new PracticeTimedCreationState(weapons,timedPool,shipPool,fleetPool,lastTargetFleet,sourceScale);
             weapons.SourceSpeed(weapon);
             if (sourceShip < 0 || sourceShip >= 1500 || targetFleet < 0 || targetFleet >= 250)
                 throw new ArgumentOutOfRangeException("sourceShip");
@@ -53,7 +58,7 @@ namespace FleetLab {
                 BitConverter.GetBytes(unchecked((short)(ammo+2))).CopyTo(ships,ammoAt);
                 // The original stock adjustment precedes the pool-capacity
                 // checks. Preserve it even if all three constructor calls fail.
-                state = new PracticeTimedCreationState(weapons,state.CopyTimedPool(),ships,state.CopyFleetPool(),lastTargetFleet);
+                state = new PracticeTimedCreationState(weapons,state.CopyTimedPool(),ships,state.CopyFleetPool(),lastTargetFleet,sourceScale);
                 attempts = 3;
             }
             int lastRounds = 0;
