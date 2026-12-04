@@ -1,0 +1,126 @@
+using System;using System.IO;using System.Collections.Generic;using System.Collections.ObjectModel;
+namespace FleetLab
+{
+    // Pinned RIP B9A8...6A569, original2235: first32 joined core visits only.
+    // Original362-byte410D40..410EAA includes26 call sites/gates. This model
+    // compares their admitted data outcomes; it does not busy-wait/copy pixels.
+    internal sealed class PracticeScenarioCycleRecord
+    {
+        readonly Dictionary<string,byte[]> regions;
+        readonly PracticeAiSharedBacking backing;
+        readonly int[] visited;
+        internal readonly uint Clock,Phase,Random,Cycles;
+        internal readonly int Visit,Cursor,SelectedFleet,SelectedUnit,Waypoint,MovedFleets,ResourceMembers;
+        internal PracticeScenarioCycleRecord(PracticeScenarioState core)
+        {
+            var r=core.Current;regions=new Dictionary<string,byte[]>();
+            foreach(string name in PracticeOrdinarySetupState.RegionNames)regions.Add(name,r.CopyRegion(name));
+            regions.Add("Tables",core.Startup.Ai.CopyTables());regions.Add("Rows",core.Startup.Ai.CopyRows());
+            regions.Add("Candidates",r.CopyCandidates());regions.Add("Columns",core.Startup.CopyColumns());regions.Add("Participants",core.Startup.Participants.CopyRecords());
+            backing=new PracticeAiSharedBacking(r.CopyShared());Clock=r.Clock;Phase=r.Phase;Random=r.Random;Cursor=r.WorldCursor;SelectedFleet=r.SelectedFleet;SelectedUnit=r.SelectedUnit;Waypoint=r.Waypoint;visited=new int[0];
+        }
+        internal PracticeScenarioCycleRecord(PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,PracticeAiSharedBacking shared,PracticeFleetScheduler schedule,uint clock,uint phase,int waypoint,int[] slots,int moved,int resources)
+        {
+            // All unchanged arrays are private immutable storage. Exports clone.
+            regions=new Dictionary<string,byte[]>(old.regions);regions["Fleets"]=(byte[])fleets.Clone();regions["Ships"]=(byte[])ships.Clone();backing=shared;
+            Visit=old.Visit+1;Clock=clock;Phase=phase;Random=old.Random;Cursor=schedule.BatchStart;Cycles=schedule.CompletedCycles;
+            SelectedFleet=old.SelectedFleet;SelectedUnit=old.SelectedUnit;Waypoint=waypoint;visited=(int[])slots.Clone();MovedFleets=moved;ResourceMembers=resources;
+        }
+        internal byte[] CopyRegion(string name)
+        {
+            if(name=="Runtime")return backing.CopyTaskPool();if(name=="Shared")return backing.CopyRegion();byte[] bytes;
+            if(name==null||!regions.TryGetValue(name,out bytes))throw new ArgumentException("Unknown cycle pool.","name");return(byte[])bytes.Clone();
+        }
+        internal int[] CopyVisitedSlots(){return(int[])visited.Clone();}
+        public override string ToString(){return "Visit "+Visit+" / phase0x"+Phase.ToString("X8")+" / cursor "+Cursor+" / cycle "+Cycles;}
+    }
+
+    internal sealed class PracticeScenarioCycleState
+    {
+        internal const int MaximumVisits=32;
+        readonly ReadOnlyCollection<PracticeScenarioCycleRecord> history;
+        readonly PracticeOwnerVisibilityRules visibility;
+        internal readonly PracticeScenarioStartup Startup;
+        internal uint Seed{get{return Startup.Seed;}}
+        internal ReadOnlyCollection<PracticeScenarioCycleRecord> History{get{return history;}}
+        internal PracticeScenarioCycleRecord Current{get{return history[history.Count-1];}}
+        internal bool CanAdvance{get{return history.Count<MaximumVisits;}}
+        PracticeScenarioCycleState(PracticeScenarioStartup startup,PracticeOwnerVisibilityRules rules,List<PracticeScenarioCycleRecord> records){Startup=startup;visibility=rules;history=records.AsReadOnly();}
+        internal static PracticeScenarioCycleState Create(string programs,byte[] map,byte[] presets,uint seed)
+        {return FromCore(PracticeScenarioState.Create(programs,map,presets,seed).Initialize().FinishArrivals().FirstDecision().CompleteFirstWorldCore());}
+        internal static PracticeScenarioCycleState FromCore(PracticeScenarioState core)
+        {
+            if(core==null)throw new ArgumentNullException("core");
+            if(!core.CarriesStartupPhase||core.Current.Stage!=PracticeScenarioStage.Core||core.Current.Phase!=0x13579be0||core.Current.WorldCursor!=8||!core.Current.CoversFirstWorldCore)
+                throw new InvalidOperationException("Complete the first carried world core before opening this separate cycle copy.");
+            return new PracticeScenarioCycleState(core.Startup,PracticeOwnerVisibilityRules.Load(core.Startup.Programs),new List<PracticeScenarioCycleRecord>{new PracticeScenarioCycleRecord(core)});
+        }
+        static int I(byte[] b,int p){return BitConverter.ToInt32(b,p);}static int W(byte[] b,int p){return BitConverter.ToInt16(b,p);}
+        static int Unit(uint pointer){long n=(long)pointer-0x4fc340;if(n<0||n>=402000||n%268!=0)throw new InvalidDataException("Cycle roster reference outside the complete normalized ship pool.");return(int)n/268;}
+        internal static void RequireNoSecondaryContact(byte[] fleets,byte[] secondary,int[] slots)
+        {
+            if(fleets==null||fleets.Length!=123000||secondary==null||secondary.Length!=61500||slots==null)throw new InvalidDataException("Complete cycle world pools required.");
+            for(int s=0;s<125;s++)
+            {
+                int at=s*492;if(I(secondary,at)==0)continue;
+                foreach(int slot in slots){if(slot<0||slot>=250)throw new ArgumentOutOfRangeException("slots");int f=slot*492;if(I(fleets,f)!=1||W(fleets,f+6)==W(secondary,at+6))continue;
+                    if(W(fleets,f+12)<W(secondary,at+12)+10&&W(secondary,at+12)<W(fleets,f+12)+10&&W(fleets,f+14)<W(secondary,at+14)+10&&W(secondary,at+14)<W(fleets,f+14)+10)
+                        throw new NotSupportedException("Positive enemy secondary contact is outside this first-cycle comparison.");}
+            }
+        }
+        static int ConsumeResource(byte[] ships,byte[] fleets,int slot)
+        {
+            int at=slot*492;
+            if(I(fleets,at)!=5||W(fleets,at+6)!=1||I(fleets,at+472)!=0||I(fleets,at+476)!=1||W(fleets,at+40)!=-1||fleets[at+485]!=0)
+                throw new NotSupportedException("Only the compared idle CPU AWACS resource visit is admitted.");
+            int associated=W(fleets,at+8);if(associated<0||associated>=1500)throw new InvalidDataException("Associated AWACS unit.");int home=W(ships,associated*268+12);
+            if(home<0||home>=250)throw new InvalidDataException("Associated home fleet.");
+            int distance=Math.Max(Math.Abs(W(fleets,home*492+12)-W(fleets,at+12)),Math.Abs(W(fleets,home*492+14)-W(fleets,at+14))),count=0;
+            for(int m=0;m<6;m++)
+            {
+                uint p=BitConverter.ToUInt32(fleets,at+16+m*4);if(p==0)continue;int u=Unit(p)*268;if(I(ships,u)==0)continue;
+                if(I(ships,u)!=8||W(ships,u+12)!=slot)throw new NotSupportedException("Only observed AWACS members are admitted.");
+                int next=unchecked((short)(W(ships,u+96)-W(fleets,at+60)/2));
+                if(next<=distance+20)throw new NotSupportedException("Aircraft return or retirement is outside this high-resource cycle comparison.");
+                BitConverter.GetBytes((short)next).CopyTo(ships,u+96);count++;
+            }
+            return count;
+        }
+        internal PracticeScenarioCycleState Advance()
+        {
+            if(!CanAdvance)throw new InvalidOperationException("First cycle complete. The next aligned AI decision is outside this study; reset for another comparison.");
+            var old=Current;uint phase=new OriginalPracticePhase(old.Phase).Advance(0).Value,clock=unchecked(old.Clock+40);
+            if((phase&31)==0)throw new NotSupportedException("A maintained second aligned AI decision is not part of this cycle.");
+            byte[] fleets=old.CopyRegion("Fleets"),ships=old.CopyRegion("Ships"),terrain=old.CopyRegion("Terrain"),secondary=old.CopyRegion("SecondaryObjects");
+            var shared=new PracticeAiSharedBacking(old.CopyRegion("Shared"));var schedule=new PracticeFleetScheduler(old.Cursor,old.Cycles);int waypoint=old.Waypoint,moved=0,resources=0;var visited=new List<int>();
+            fleets=visibility.Apply(fleets,0,0,0,0,old.SelectedFleet).CopyFleetPool();shared=PracticePrephaseNavigation.Evaluate(fleets,shared).Backing;
+            for(int batch=0;batch<2;batch++)
+            {
+                var plan=schedule.TakeBatch();int[] slots=plan.CopySlots();visited.AddRange(slots);
+                foreach(int slot in slots)
+                {
+                    int at=slot*492,kind=I(fleets,at);fleets[at+482]=255;
+                    if((kind==1||kind==9)&&fleets[at+485]==1&&(schedule.CompletedCycles&15)==0)
+                        for(int m=0;m<6;m++){uint p=BitConverter.ToUInt32(fleets,at+16+m*4);if(p==0||I(ships,Unit(p)*268)==0)continue;if(PracticeInstallationRepair.StepOffscreen(ships,fleets,slot,Unit(p)).Changed)throw new NotSupportedException("Positive repair is outside this healthy first-cycle profile.");}
+                    // Original427732..427748 caller return, AFTER healthy repair.
+                    if((kind==1||kind==9)&&fleets[at+485]==1&&(schedule.CompletedCycles&1)==0)continue;
+                    if(PracticeAircraftResourceBatch.IsRecordedEarlySkip(fleets,at))continue;
+                    if(kind==1){var step=new PracticeMovementState(fleets,terrain,shared.CopyMovementAuxiliary(),old.SelectedFleet,waypoint).Step(slot);fleets=step.State.CopyFleetPool();shared=shared.WithMovementAuxiliary(step.State.CopyAuxiliary());waypoint=step.State.SelectedWaypoint;if(step.Outcome==PracticeMovementOutcome.Moved)moved++;}
+                    else if(kind==9){if(W(fleets,at+40)!=-1||I(fleets,at+472)!=0||I(fleets,at+476)!=0)throw new NotSupportedException("Only empty-waypoint submarines are compared here.");}
+                    else if(kind==5)resources+=ConsumeResource(ships,fleets,slot);
+                    else throw new NotSupportedException("Uncompared first-cycle fleet mode at slot "+slot+" kind "+kind);
+                }
+                RequireNoSecondaryContact(fleets,secondary,slots);schedule=plan.Next;
+            }
+            fleets=visibility.Apply(fleets,0,0,0,0,old.SelectedFleet).CopyFleetPool();
+            var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,fleets,ships,shared,schedule,clock,phase,waypoint,visited.ToArray(),moved,resources));
+            return new PracticeScenarioCycleState(Startup,visibility,records);
+        }
+        internal PracticeScenarioCycleState AdvanceTo(int visit)
+        {
+            if(visit<Current.Visit||visit>=MaximumVisits)throw new ArgumentOutOfRangeException("visit","Choose a following compared visit from the applied record through31.");
+            var next=this;while(next.Current.Visit<visit)next=next.Advance();return next;
+        }
+        internal PracticeScenarioCycleState Reset(){return new PracticeScenarioCycleState(Startup,visibility,new List<PracticeScenarioCycleRecord>{history[0]});}
+    }
+}
