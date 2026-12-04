@@ -43,7 +43,7 @@ namespace FleetLab
             var actions=Flow();foreach(var pair in new[]{new[]{"callerOne","One caller frame (+40 ms)"},new[]{"callerRequests","Advance through requests (64)"},new[]{"callerScatter","Advance through core 66"},new[]{"callerFinish","Finish through core 95"},new[]{"callerFourth","Complete fourth AI (+40 ms)"},new[]{"callerFourthOne","Next fourth-cycle frame"},new[]{"callerFourthFinish","Finish fourth cycle (127)"},new[]{"callerFifth","Complete fifth AI (+40 ms)"}})actions.Controls.Add(Button(pair[0],pair[1]));content.Controls.Add(actions);
             var compared=Flow();compared.Controls.Add(Caption("Compared core (0-165)",26,155));
             comparedTarget.Name="callerComparedTarget";comparedTarget.AccessibleName="Compared target core";comparedTarget.AccessibleDescription="Fixed 40 ms comparison with applied startup timing1000. Run to a later recorded core; Enter keeps the Load shortcut.";comparedTarget.Margin=new Padding(3,7,8,3);compared.Controls.Add(comparedTarget);
-            compared.Controls.Add(Button("callerComparedOne","Next compared frame"));compared.Controls.Add(Button("callerComparedRun","Run to selected core"));content.Controls.Add(compared);
+            compared.Controls.Add(Button("callerComparedOne","Next compared frame"));compared.Controls.Add(Button("callerComparedRun","Run to selected core"));compared.Controls.Add(Button("callerRoute","Route continuation (223)"));content.Controls.Add(compared);
             pending.Name="callerPending";pending.Height=26;content.Controls.Add(pending);
             summary.Name="callerSummary";summary.Height=92;summary.Padding=new Padding(8);summary.BackColor=Color.FromArgb(23,49,65);content.Controls.Add(summary);
             var views=Flow();views.Controls.Add(Caption("Recorded view",26,96));view.Name="callerView";view.DropDownStyle=ComboBoxStyle.DropDownList;view.Width=340;views.Controls.Add(view);views.Controls.Add(Caption("Inspect fleet",26,85));fleet.Name="callerFleet";fleet.DropDownStyle=ComboBoxStyle.DropDownList;fleet.Width=235;views.Controls.Add(fleet);content.Controls.Add(views);
@@ -53,6 +53,7 @@ namespace FleetLab
             C<Button>("callerFourth").Click+=delegate{if(!closing&&!IsDisposed&&!Disposing&&State.CanCompleteFourthDecision){State=State.CompleteFourthDecision();Sync();}};C<Button>("callerFourthOne").Click+=delegate{AdvanceFourth(false);};C<Button>("callerFourthFinish").Click+=delegate{AdvanceFourth(true);};C<Button>("callerFifth").Click+=delegate{if(!closing&&!IsDisposed&&!Disposing&&State.CanCompleteFifthDecision){State=State.CompleteFifthDecision();Sync();}};C<Button>("callerLoad").Click+=delegate{LoadCopy(false);};C<Button>("callerReset").Click+=delegate{LoadCopy(true);};C<Button>("callerClose").Click+=delegate{Close();};
             C<Button>("callerTop").Click+=delegate{scroll.AutoScrollPosition=Point.Empty;seed.Focus();};C<Button>("callerNotes").Click+=delegate{Reveal(notes,true);};C<Button>("callerDetails").Click+=delegate{Reveal(details,false);};
             C<Button>("callerComparedOne").Click+=delegate{AdvanceCompared(false);};C<Button>("callerComparedRun").Click+=delegate{AdvanceCompared(true);};comparedTarget.ValueChanged+=delegate{ComparedControls();};
+            C<Button>("callerRoute").Click+=delegate{if(!closing&&!IsDisposed&&!Disposing&&PracticeScenarioRouteState.CanCreate(State))using(var f=new PracticeScenarioRouteStudy(programs,State))f.ShowDialog(this);};
             seed.SelectedIndexChanged+=delegate{Pending();};startupRate.CheckedChanged+=delegate{Pending();};view.SelectedIndexChanged+=delegate{if(!syncing)Inspect();};fleet.SelectedIndexChanged+=delegate{if(!syncing&&fleet.SelectedItem is FleetChoice)SelectFleet(((FleetChoice)fleet.SelectedItem).Id);};Resize+=delegate{Fit();};Sync();Fit();
         }
         static FlowLayoutPanel Flow(){return new FlowLayoutPanel{AutoSize=true,WrapContents=true,Margin=new Padding(0,0,0,5)};}
@@ -84,6 +85,7 @@ namespace FleetLab
         void ComparedControls()
         {
             if(closing||IsDisposed||Disposing||State==null)return;
+            C<Button>("callerRoute").Enabled=PracticeScenarioRouteState.CanCreate(State);
             C<Button>("callerComparedOne").Enabled=State.CanAdvanceCompared;
             C<Button>("callerComparedRun").Enabled=State.CanAdvanceCompared&&(int)comparedTarget.Value>State.Current.World.Visit;
         }

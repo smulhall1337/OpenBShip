@@ -134,6 +134,11 @@ namespace FleetLab
         }
         // Original2376 C40: all reached member states are0. Reuse the
         // existing zero-state leaf without admitting state1 or state2 here.
+        internal static PracticeFleetMemberPreparation ScenarioSeventhWaitVisit(string programs,byte[] ships,byte[] fleets,byte[] task,int actor,int clock,int selectedWaypoint,int participantKind,uint phase)
+        {
+            if(phase!=0x13579ca0||selectedWaypoint!=-1||participantKind<0||participantKind>2)throw new NotSupportedException("Only separately compared CA0 state-zero wait renewal.");
+            return ScenarioFirstVisit(programs,ships,fleets,task,actor,clock,selectedWaypoint);
+        }
         internal static PracticeFleetMemberPreparation ScenarioFourthWaitVisit(string programs,byte[] ships,byte[] fleets,byte[] task,int actor,int clock,int selectedWaypoint,int participantKind,uint phase)
         {
             if(phase!=0x13579c40||selectedWaypoint!=-1||participantKind<0||participantKind>2)throw new NotSupportedException("Only compared C40 state-zero wait renewal.");

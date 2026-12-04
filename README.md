@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.192**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.193**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -139,6 +139,20 @@ With **Use startup timing scale 1000** applied, finish the caller study through 
 The recovered owner pass renews **178 waiting members** across the four starts (47 / 40 / 45 / 46). Each compared owner pass consumes seven recovered random draws, while route callbacks total 2 / 3 / 2 / 2. These counts describe state renewals, not new shots. For seed **143514006**, the new clock is **817186**, RNG **1763578984**, and the existing nine cells / one unexpired projectile remain, without transient effects. Its firing and deadline remain in the future. The details show the member list, route requests and before/body/completed clock values. History core 95 and the gold inspector remain independent of the applied core 96. Reset retains the applied profile even if the checkbox has a different pending selection.
 
 All 6,912 prior buffers and 380 prior clock records remain exact. The new visit independently matches **72 final pools**, **24 producer pools**, **4 caller headers** and **721 changed mapped-image bytes**, with no unexplained changed image bytes in this bounded comparison. Fresh maintained-source and native form checks cover the separate action. The separate bounded caller runner below extends this controlled history through core 165. General later AI/combat, natural input/render pacing and full Practice remain incomplete.
+
+## Route continuation through core 223
+
+Open **Recovered maps -> First world cycle (study)... -> Frame caller study...**. Enable **Use startup timing scale 1000**, click **Load selected start**, then use **Run to selected core** to reach 165. **Route continuation (223)** opens a separate child copy. The existing caller stays at 165.
+
+In the child, **One frame (+40 ms)** advances once. **Run to target core** advances through the selected core, with a maximum of 223. Target edits and history viewing do not change the applied copy. Equal or earlier targets disable Run. **Reset applied copy to165** preserves the applied seed and pending target. Close returns to the unchanged caller. This is a manual comparison, with no background simulation or video playback.
+
+For **seed 0**, choose target **202** and Run. Fleet **98** is selected automatically. Its copied 64×64 pathfinding grid changes from the supplied `CD` fill, with navigation flag 1. Advance once to **203** to inspect the next waypoint. Gold marks the inspected fleet; cyan marks its retained route target; white shows queued points. Gray cells are blocked (`FF`), dark blue cells are open/unvisited (`FE`), and colored cells show the original search costs. The grid is X-major, with world X increasing right and Y increasing down. These colors and controls are modern inspection aids.
+
+Select an earlier **Recorded view** to inspect it without rewinding. Choose **fleet 100** for the submarine or **120/122** for AWACS movement and resource values. Seed 4294967295 starts its route grid at submarine fleet 100; seed 143514006 uses fleet 96. Seed 731 retains its uninitialized grid through this boundary. The original selection remains Fleet 91 / Unit 175.
+
+The continuation adds **4,176 whole-pool observations and 232 caller headers** across the same four supplied histories. Combined with the retained prefix, **16,128 pools and 892 headers** match independently captured original data through 223. The seventh aligned AI at 192 renews 178 member waits with actual-clock +1250 deadlines and retained targets; this does not imply 178 shots. Three 4,096-byte route grids change at 202. Submarine and AWACS movement, aircraft resource use, and selected-other arrival effects are preserved by the maintained routines. No timed-object expiry occurs in this range.
+
+The child stops **before core 224**, where additional AI and task behavior needs reconstruction. The fixed 40 ms samples, startup timing instruction, diagnostic starting phase, allocator fill and supplied map are comparison inputs. This does not establish natural initialization, frame pacing, full Practice, arbitrary AI histories or a completed game.
 
 ## Bounded caller history through core 165
 
@@ -964,7 +978,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.192, checks cover **907 model groups** and **479 form groups**. A fresh public checkout runs **782 model groups**, with **125 explicit skips** for optional private evidence; its form run can separately skip the optional private startup-palette comparison. The position vectors and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.193, checks cover **911 model groups** and **484 form groups**. A fresh public checkout runs **786 model groups**, with **125 explicit skips** for optional private evidence; its form run can separately skip the optional private startup-palette comparison. The position vectors and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 

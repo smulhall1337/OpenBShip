@@ -116,6 +116,15 @@ namespace FleetLab
             if(goal!=2&&goal!=4)throw new NotSupportedException("Initialized route requires compared goals2/4.");
             return BuildCore(grid,fleets,terrain,backing,clock,PracticeInitializedNavigationContext.DelayFor(profile),2,goal,navigationArrival,profile);
         }
+        // Original2486R2, source202: only the scenario205 owner1 task2
+        // terrain-collision continuation. Older public and initialized guards stay intact.
+        internal static PracticeGoalRouteResult BuildForScenario205(PracticeAiRouteGrid grid,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,int clock)
+        {
+            PracticeScenarioRoutePrephase.ValidateActor(grid,fleets,backing);
+            int goal=BitConverter.ToInt32(backing.CopyTaskRecord(grid.TaskSlot),200);
+            if(goal!=2&&goal!=4)throw new NotSupportedException("Compared scenario route goals2/4 only.");
+            return BuildCore(grid,fleets,terrain,backing,clock,4000,2,goal,true,PracticeNavigationProfile.Scenario205Task2);
+        }
         static PracticeGoalRouteResult BuildCore(PracticeAiRouteGrid previous, byte[] fleets,
             byte[] secondaryFleets, PracticeAiSharedBacking backing, int sourceClock, int delayWeight, int ownerPolicy, int expectedGoal, bool navigationArrival, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11)
         {

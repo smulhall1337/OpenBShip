@@ -120,9 +120,17 @@ namespace FleetLab {
             return new PracticeMovementState(next, terrain, auxiliary, SelectedFleet, SelectedWaypoint);
         }
 
-        public PracticeMovementUpdate Step(int slot) {
+        // Original4276DF..427748 and427A69..427CC7 share the movement
+        // body for surface1/submarine9. Only the scenario205 slot100 context
+        // reached193..223 is admitted by this separate wrapper.
+        internal PracticeMovementUpdate StepScenarioSubmarine(int slot) {
+            if(slot!=100||Integer(fleets,slot*FleetBytes)!=9)throw new NotSupportedException("Only separately compared scenario205 submarine100.");
+            return StepCore(slot,true);
+        }
+        public PracticeMovementUpdate Step(int slot) {return StepCore(slot,false);}
+        PracticeMovementUpdate StepCore(int slot,bool scenarioSubmarine) {
             Slot(slot); int at = slot * FleetBytes, flag = fleets[at + 485];
-            if (Integer(fleets, at) != 1 || Integer(fleets, at + 472) != 0 ||
+            if (Integer(fleets, at) != (scenarioSubmarine?9:1) || Integer(fleets, at + 472) != 0 ||
                 Integer(fleets, at + 476) != 0 || (flag != 2 && flag != 3))
                 throw new NotSupportedException("This fleet mode is outside the recovered movement subset.");
             Point before = Origin(slot);

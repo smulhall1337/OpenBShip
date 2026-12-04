@@ -40,6 +40,21 @@ namespace FleetLab
             if(old==null||old.Visit<96||old.Visit>=127||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||phase!=old.Phase+1||phase<0x13579c41||phase>0x13579c5f)throw new NotSupportedException("Only compared startup1000 cores97..127.");
             return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000);
         }
+        internal static PracticeScenarioFlightFrame ApplyAfterSeventhAI(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,uint random,byte[] orders)
+        {
+            if(old==null||old.Visit!=191||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||old.Phase!=0x13579c9f||old.Cursor!=24||old.Cycles!=6||clock!=old.Clock+40||phase!=0x13579ca0||orders==null||orders.Length!=78000)throw new NotSupportedException("Only one separately compared startup1000 CA0 core.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,random,orders);
+        }
+        internal static PracticeScenarioFlightFrame ApplySeventhCycle(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase)
+        {
+            if(old==null||old.Visit<192||old.Visit>=223||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||phase!=old.Phase+1||phase<0x13579ca1||phase>0x13579cbf)throw new NotSupportedException("Only separately compared scenario cores193..223.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000);
+        }
+        internal static PracticeScenarioFlightFrame ApplySixthCycle(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase)
+        {
+            if(old==null||old.Visit<165||old.Visit>=191||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||phase!=old.Phase+1||phase<0x13579c86||phase>0x13579c9f)throw new NotSupportedException("Only separately compared startup1000 cores166..191.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000);
+        }
         internal static PracticeScenarioFlightFrame ApplyAfterSixthAI(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,uint random,byte[] orders)
         {
             if(old==null||old.Visit!=159||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||old.Phase!=0x13579c7f||old.Cursor!=20||old.Cycles!=5||clock!=old.Clock+40||phase!=0x13579c80||orders==null||orders.Length!=78000)

@@ -7,7 +7,7 @@ namespace FleetLab
     // Separate admission, shared algorithms. Public task11 entry points retain
     // their existing profile; original1325R2/1326/1328 establish only this new
     // initialized task2 context, not arbitrary tasks or source worlds.
-    internal enum PracticeNavigationProfile { LegacyTask11, InitializedTask2, PairedInitializedTask2, ClockedPairedTask2, CadencedPairedTask2, DifficultyPairedTask2, DifficultyOnePairedTask2, DifficultyTwoPairedTask2 }
+    internal enum PracticeNavigationProfile { LegacyTask11, InitializedTask2, PairedInitializedTask2, ClockedPairedTask2, CadencedPairedTask2, DifficultyPairedTask2, DifficultyOnePairedTask2, DifficultyTwoPairedTask2, Scenario205Task2 }
 
     internal static class PracticeInitializedNavigationContext
     {
