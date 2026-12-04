@@ -123,6 +123,13 @@ namespace FleetLab
             var c=new PracticeFleetMemberPreparation{ships=(byte[])ships.Clone(),fleets=(byte[])fleets.Clone(),task=(byte[])task.Clone(),actor=actor,scenario=5,activeOwner=W(fleets,actor*492+6),scenarioFirstVisit=true,PlayerOverride=W(fleets,actor*492+6)==-1||owningParticipantKind==1,Difficulty=3,Clock=clock,SelectedWaypoint=selectedWaypoint,ComparisonWord=0};
             c.metadata=Table(programs,"EquipmentDispatchKinds.seqbin",41,"02CE3E390AC8866AD1F584102B9D10011B3D62663642AF1B117DE8A8D5A63A74");c.ranges=Table(programs,"AiCandidateRawRanges.seqbin",82,"BAD7B5737AE23238DF5F15E582D54426208E9A226AFF78F48696198B702DB68F");c.combat=Table(programs,"CombatMath.seqbin",1152,"976F96563684FC08774653BADCC75AF765F781605E91B4DF270936DEE7E2C337");c.delays=Table(programs,"AiPreparationDelays.seqbin",8,"545F5A83A9D7ADDC56D100898BBFAE1FC223BEFCD1F091ED724FB225F4BA39FE");c.Visit();c.Visits=1;return c;
         }
+        // Original2376 C40: all reached member states are0. Reuse the
+        // existing zero-state leaf without admitting state1 or state2 here.
+        internal static PracticeFleetMemberPreparation ScenarioFourthWaitVisit(string programs,byte[] ships,byte[] fleets,byte[] task,int actor,int clock,int selectedWaypoint,int participantKind,uint phase)
+        {
+            if(phase!=0x13579c40||selectedWaypoint!=-1||participantKind<0||participantKind>2)throw new NotSupportedException("Only compared C40 state-zero wait renewal.");
+            return ScenarioFirstVisit(programs,ships,fleets,task,actor,clock,selectedWaypoint);
+        }
         internal static PracticeFleetMemberPreparation ScenarioRequestVisit(string programs,byte[] ships,byte[] fleets,byte[] task,int actor,int clock,int selectedWaypoint,int owningParticipantKind,uint phase,FleetMemberRequestSink requests)
         {
             if(ships==null||fleets==null||task==null||ships.Length!=402000||fleets.Length!=123000||task.Length!=312||actor<0||actor>=250||(W(fleets,actor*492+6)!=-1&&W(fleets,actor*492+6)!=1))throw new InvalidDataException("Compared neutral joined input");

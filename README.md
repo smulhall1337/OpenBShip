@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.189**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.191**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -110,7 +110,7 @@ The history selector and gold fleet inspector leave the applied state and source
 
 Direct original-code captures cover **2,304 complete buffer comparisons**: 32 visits × four supplied starts × 18 pools. These include the earlier 16-visit comparison and are not thousands of gameplay scenarios. Forty-four original-derived pool hashes and 128 frame descriptors test the maintained state; recorded snapshots never drive the simulation. Across those four starts, 19 neutral movements and eight AWACS member-resource updates occur. The source caller's flag-1/even-cycle return follows the healthy repair visit; it does not broaden the existing movement API's admitted modes.
 
-The real 375 terrain objects, 64 secondary objects, 65 map columns, initialized AI data and observed guard tail remain. Positive enemy secondary contacts, positive repairs and aircraft return/retirement are explicitly outside this bounded profile. The original 362-byte core span through `410EAA` retains 26 call sites and their gates; this managed schematic compares the 18 world/AI pools while omitting original pixel copying, waits, cache/pointer presentation and remaining input/render work. Each +40 ms game-clock input is supplied separately from the original comparison's scripted system-tick endpoint. Natural frame pacing, aligned decisions after C3F, type-25 damage, later combat, campaign and full Practice gameplay remain incomplete. `--render-scenario-cycle` exports thirty-six schematic previews; twenty-one focused form groups include the modal parent copy and simulated focus/key edges. Physical display, keyboard/controller and audio acceptance remain separate checks.
+The real 375 terrain objects, 64 secondary objects, 65 map columns, initialized AI data and observed guard tail remain. Positive enemy secondary contacts, positive repairs and aircraft return/retirement are explicitly outside this bounded profile. The original 362-byte core span through `410EAA` retains 26 call sites and their gates; this managed schematic compares the 18 world/AI pools while omitting original pixel copying, waits, cache/pointer presentation and remaining input/render work. Each +40 ms game-clock input is supplied separately from the original comparison's scripted system-tick endpoint. Natural frame pacing, aligned decisions after C3F, type-25 damage, later combat, campaign and full Practice gameplay remain incomplete. `--render-scenario-cycle` exports thirty-six schematic previews; twenty-seven focused form groups include the modal parent copy and simulated focus/key edges. Physical display, keyboard/controller and audio acceptance remain separate checks.
 
 ## Controlled caller-clock study
 
@@ -123,6 +123,22 @@ Use **Advance through requests (64)**, **Advance through core 66**, or **Finish 
 The supported original's **112-byte mode-0 header at `4109F0`**, **3-byte epilogue at `410D04`**, and the existing 362-byte world body were compared together. Across four 96-core histories, all **6,912 complete world buffers** match the earlier study and **380 caller clock records** match the reconstructed clock. Independent accounting covers all **6,407 changed mapped-image bytes**, including **1,332 caller-clock bytes**. A sealed data replay and a fresh maintained-source replay agree. Hashes validate the model; captured states never drive it.
 
 This profile still supplies explicit **40 ms samples**, **primary mode 0**, **network mode 0** and captured **timing scale 0**. Core 0 is already complete when the caller comparison begins, and its current clock is seeded explicitly. It does not establish complete initialization, arbitrary sample histories, natural frame pacing, original input/rendering or full Practice gameplay. The isolated source clock model retains its zero-duration quirk; this child admits only the compared fixed-40-ms sequence. The earlier parent actions keep their existing supplied-clock behavior.
+
+## Source startup timing value
+
+In **Frame caller study...**, enable **Use startup timing scale 1000** and then **Load selected start**. The checkbox is a pending choice; the clock heading records the applied profile. Reset keeps the applied seed and profile. The original zero-scale history remains available and unchanged.
+
+For seed **143514006**, advance through requests (64), then finish through core 95. The normal startup value spaces the next firing by **4,000 ms** and sets the first projectile deadline **12,000 ms** after its request. At core 95 the clock is **817146**, with **9 queued cells**, **1 active timed object**, **no transient effects**, and ammunition **29** for source unit 323. Its next firing is **819906** and its deadline is **827906**. The copied source speed is the WORD **15**, whose integer half is 7; the source formula uses truncated distance 84. Early movement rounds to the same integer position **232,355**. This is a source timing comparison, not a calibrated physical speed.
+
+The supported executable's exact ten-byte writer at `42A518` stores **1000** at `4FB3D0`. Only that instruction was applied after the already-completed baseline core, under the same explicit 40 ms samples and primary/network modes 0. All 6,912 complete world buffers and 380 caller records per profile were independently compared. There are **147 changed buffers**, confined to the fourth seed from core 64 onward; all 24 producer observations remain equal. A fresh source-only rebuild checks both timing profiles. This does not establish the rest of initialization, natural frame pacing, general projectile expiry or complete Practice combat. The older parent actions retain their supplied zero-scale contract.
+
+## Fourth aligned AI visit
+
+With **Use startup timing scale 1000** applied, finish the caller study through core 95 and choose **Complete fourth AI (+40 ms)**. This separate finite action reaches **96 / C40 / cursor 20 / cycle 3**, then stops. Earlier core-95 actions keep their bounds; the zero-scale profile does not enable this new visit.
+
+The recovered owner pass renews **178 waiting members** across the four starts (47 / 40 / 45 / 46). Each renewal consumes seven recovered random draws, while route callbacks total 2 / 3 / 2 / 2. These counts describe state renewals, not new shots. For seed **143514006**, the new clock is **817186**, RNG **1763578984**, and the existing nine cells / one unexpired projectile remain, without transient effects. Its firing and deadline remain in the future. The details show the member list, route requests and before/body/completed clock values. History core 95 and the gold inspector remain independent of the applied core 96. Reset retains the applied profile even if the checkbox has a different pending selection.
+
+All 6,912 prior buffers and 380 prior clock records remain exact. The new visit independently matches **72 final pools**, **24 producer pools**, **4 caller headers** and **721 changed mapped-image bytes**, with no unexplained changed image bytes in this bounded comparison. Fresh maintained-source and native form checks cover the separate action. Later AI visits, firing/impact beyond this boundary, general combat, natural input/render pacing and full Practice remain incomplete.
 
 ## Ordinary setup and selective reset
 
@@ -925,7 +941,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.189, checks cover **890 model groups** and **466 form groups**. A fresh public checkout runs **765 model groups**, with **125 explicit skips** for optional private evidence; its form run can separately skip the optional private startup-palette comparison. The position vectors and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.191, checks cover **898 model groups** and **472 form groups**. A fresh public checkout runs **773 model groups**, with **125 explicit skips** for optional private evidence; its form run can separately skip the optional private startup-palette comparison. The position vectors and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 

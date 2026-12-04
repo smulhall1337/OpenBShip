@@ -27,6 +27,7 @@ namespace FleetLab
         internal ReadOnlyCollection<PracticeScenarioCallerRecord> History{get{return history;}}
         internal PracticeScenarioCallerRecord Current{get{return history[history.Count-1];}}
         internal uint Seed{get{return WorldState.Seed;}}
+        internal bool CanCompleteFourthDecision{get{return WorldState.CanCompleteFourthDecision;}}
         internal bool CanAdvance{get{return Current.World.Visit<95;}}
         PracticeScenarioCallerState(PracticeScenarioCycleState world,List<PracticeScenarioCallerRecord> records)
         {WorldState=world;history=records.AsReadOnly();}
@@ -62,6 +63,16 @@ namespace FleetLab
             var records=new List<PracticeScenarioCallerRecord>(history);
             records.Add(new PracticeScenarioCallerRecord(next.Current,before,body,completed,sample));
             return new PracticeScenarioCallerState(next,records);
+        }
+        internal PracticeScenarioCallerState CompleteFourthDecision()
+        {
+            if(!CanCompleteFourthDecision)throw new InvalidOperationException("Only one compared fourth AI core after the startup-rate95endpoint.");
+            var before=Current.Completed;uint sample=unchecked(before.CurrentMilliseconds+40);
+            var body=before.BeginFrame(sample,0);
+            if(body.DeltaMilliseconds!=40||body.GameMilliseconds!=Current.World.Clock+40||!body.WorldWaitSatisfied(sample))throw new NotSupportedException("Compared caller duration/sample required.");
+            var world=WorldState.CompleteFourthDecision();if(world.Current.Clock!=body.GameMilliseconds)throw new InvalidOperationException("C40 caller/world clock mismatch.");
+            var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
+            return new PracticeScenarioCallerState(world,records);
         }
         internal PracticeScenarioCallerState AdvanceTo(int visit)
         {

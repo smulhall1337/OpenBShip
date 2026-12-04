@@ -57,7 +57,7 @@ namespace FleetLab
                 int errors=0;System.Threading.ThreadExceptionEventHandler handler=delegate{errors++;};Application.ThreadException+=handler;
                 try{for(int n=0;n<2;n++)using(var f=new PracticeScenarioCycleStudy(programs)){f.Show(owner);Application.DoEvents();if(n==1){Click(f,"cycleFinish");Click(f,"cycleReset");Need(f.State.Current.Visit==0,"Reset completed cycle");Click(f,"cycleFinish");}Click(f,"cycleClose");f.StudyKey(Keys.Enter,true);f.StudyKey(Keys.Enter,false);Need(f.IsDisposed,"Closed cycle");}var disposed=new PracticeScenarioCycleStudy(programs);disposed.Dispose();disposed.StudyKey(Keys.Escape,true);Need(errors==0,"No close exception");}finally{Application.ThreadException-=handler;}
             });
-            PracticeScenarioOwnerFormChecks.Run(check,assets,owner);PracticeScenarioLaterFormChecks.Run(check,assets,owner);PracticeScenarioRequestFormChecks.Run(check,assets,owner);PracticeScenarioThirdCycleFormChecks.Run(check,assets,owner);PracticeScenarioCallerFormChecks.Run(check,assets,owner);
+            PracticeScenarioOwnerFormChecks.Run(check,assets,owner);PracticeScenarioLaterFormChecks.Run(check,assets,owner);PracticeScenarioRequestFormChecks.Run(check,assets,owner);PracticeScenarioThirdCycleFormChecks.Run(check,assets,owner);PracticeScenarioCallerFormChecks.Run(check,assets,owner);PracticeScenarioStartupRateFormChecks.Run(check,assets,owner);PracticeScenarioFourthFormChecks.Run(check,assets,owner);
         }
         static void Save(Form f,string file){using(var b=new Bitmap(f.Width,f.Height)){f.DrawToBitmap(b,new Rectangle(Point.Empty,f.Size));b.Save(file,System.Drawing.Imaging.ImageFormat.Png);}}
         internal static int SavePreviews(string assets,string output)

@@ -6,7 +6,7 @@ namespace FleetLab
  // Four BSSB205 histories only; no member-state2 firing or natural frame caller.
  internal sealed class PracticeScenarioOwnerEngine
  {
-  enum OwnerStage { First, SecondAligned, ThirdAligned }
+  enum OwnerStage { First, SecondAligned, ThirdAligned, FourthAligned }
   internal readonly byte[] Ships,Fleets,Runtime,Orders,Candidates;
   internal readonly uint Random;internal readonly int Waypoint,RouteUi,MemberVisits,GoalEmissions,ServiceDestinations;internal int RequestAttempts;
   PracticeScenarioOwnerEngine(byte[] s,byte[] f,byte[] r,byte[] o,byte[] c,uint rng,int w,int ui,int m,int e,int d)
@@ -59,6 +59,15 @@ namespace FleetLab
    fleets=PracticeOwnerVisibilityRules.Load(programs).Apply(fleets,0,0,0,0,91).CopyFleetPool();runtime=PracticePrephaseNavigation.Evaluate(fleets,new PracticeAiSharedBacking(before.CopyRegion("Shared"))).Backing.CopyTaskPool();
    return Run(startup,ships,fleets,runtime,orders,candidates,clock,waypoint,random,OwnerStage.ThirdAligned,before.CopyRegion("Terrain"),participants);
   }
+  internal static PracticeScenarioOwnerEngine Fourth(PracticeScenarioStartup startup,PracticeScenarioCycleRecord before)
+  {
+   if(startup==null||before==null||before.Visit!=95||before.FlightFrame==null||before.FlightFrame.TimingScale!=1000||before.Phase!=0x13579c3f||before.Cursor!=12||before.Cycles!=3||before.SelectedFleet!=91||before.SelectedUnit!=175||before.Waypoint!=-1)throw new NotSupportedException("Only compared first-cycle boundary before fourth aligned owner pass");
+   string programs=startup.Programs;byte[] participants=before.CopyRegion("Participants");
+   byte[] ships=before.CopyRegion("Ships"),fleets=before.CopyRegion("Fleets"),runtime=before.CopyRegion("Runtime"),orders=before.CopyRegion("PrimaryOrders"),candidates=before.CopyRegion("Candidates");
+   int clock=checked((int)before.Clock+40),waypoint=before.Waypoint;uint random=before.Random;
+   fleets=PracticeOwnerVisibilityRules.Load(programs).Apply(fleets,0,0,0,0,91).CopyFleetPool();runtime=PracticePrephaseNavigation.Evaluate(fleets,new PracticeAiSharedBacking(before.CopyRegion("Shared"))).Backing.CopyTaskPool();
+   return Run(startup,ships,fleets,runtime,orders,candidates,clock,waypoint,random,OwnerStage.FourthAligned,before.CopyRegion("Terrain"),participants);
+  }
   static PracticeScenarioOwnerEngine Run(PracticeScenarioStartup startup,byte[] ships,byte[] fleets,byte[] runtime,byte[] orders,byte[] candidates,int clock,int waypoint,uint random,OwnerStage stage,byte[] terrain,byte[] participants)
   {
    string programs=startup.Programs;var scene=startup.Scene;byte[] policy=PracticeScenarioResources.Policy(programs);
@@ -67,7 +76,7 @@ namespace FleetLab
    foreach(int owner in new[]{-1,1}){if(owner==1)fleets=PracticeOwnerVisibilityRules.Load(programs).Apply(fleets,1,0,0,0,91).CopyFleetPool();for(int actor=0;actor<250;actor++){
     int at=actor*492;if(W(fleets,at+6)!=owner||I(fleets,at)==0)continue;if(owner==1)Dispatch(ships,fleets,runtime,candidates,policy,actor,stage,ref waypoint,ref routeUi);
     //41C750 returns immediately forowner-1;whole41D2B0 still runs.
-    var requests=stage==OwnerStage.ThirdAligned?FleetMemberRequestSink.Scenario205(orders,random,0x13579c20):null;var prep=stage==OwnerStage.ThirdAligned?PracticeFleetMemberPreparation.ScenarioRequestVisit(programs,ships,fleets,Task(runtime,actor),actor,clock,waypoint,owner==-1?0:I(participants,owner*44),0x13579c20,requests):stage==OwnerStage.First?PracticeFleetMemberPreparation.ScenarioFirstVisit(programs,ships,fleets,Task(runtime,actor),actor,clock,waypoint):PracticeFleetMemberPreparation.ScenarioContinuedVisit(programs,ships,fleets,Task(runtime,actor),actor,clock,waypoint,owner==-1?0:I(participants,owner*44),0x13579c00);ships=prep.CopyShipPool();fleets=prep.CopyFleetPool();prep.CopyTaskRecord().CopyTo(runtime,actor*312);prep.CopyScratchBytes().CopyTo(candidates,0);byte[] list=prep.CopyRawList();Array.Copy(list,0,candidates,176,(prep.Candidates.Count+1)*4);routeUi+=prep.RouteUiRequests;if(prep.RouteUiRequests>0)waypoint=prep.SelectedWaypoint;members++;if(requests!=null){orders=requests.Orders;random=requests.Random;attempts+=requests.ScenarioAttempts;}
+    var requests=stage==OwnerStage.ThirdAligned?FleetMemberRequestSink.Scenario205(orders,random,0x13579c20):null;var prep=stage==OwnerStage.FourthAligned?PracticeFleetMemberPreparation.ScenarioFourthWaitVisit(programs,ships,fleets,Task(runtime,actor),actor,clock,waypoint,owner==-1?0:I(participants,owner*44),0x13579c40):stage==OwnerStage.ThirdAligned?PracticeFleetMemberPreparation.ScenarioRequestVisit(programs,ships,fleets,Task(runtime,actor),actor,clock,waypoint,owner==-1?0:I(participants,owner*44),0x13579c20,requests):stage==OwnerStage.First?PracticeFleetMemberPreparation.ScenarioFirstVisit(programs,ships,fleets,Task(runtime,actor),actor,clock,waypoint):PracticeFleetMemberPreparation.ScenarioContinuedVisit(programs,ships,fleets,Task(runtime,actor),actor,clock,waypoint,owner==-1?0:I(participants,owner*44),0x13579c00);ships=prep.CopyShipPool();fleets=prep.CopyFleetPool();prep.CopyTaskRecord().CopyTo(runtime,actor*312);prep.CopyScratchBytes().CopyTo(candidates,0);byte[] list=prep.CopyRawList();Array.Copy(list,0,candidates,176,(prep.Candidates.Count+1)*4);routeUi+=prep.RouteUiRequests;if(prep.RouteUiRequests>0)waypoint=prep.SelectedWaypoint;members++;if(requests!=null){orders=requests.Orders;random=requests.Random;attempts+=requests.ScenarioAttempts;}
     if(owner==1&&I(fleets,at)==8){var air=PracticeAircraftTransitions.ApplyOffscreen(PracticeAircraftTables.Load(programs),PracticeUnitCatalog.Load(programs),ships,fleets,orders,actor,1,91,waypoint,0);ships=air.CopyShipPool();fleets=air.CopyFleetPool();orders=air.CopyPrimaryOrders();routeUi+=air.Invalidations;waypoint=air.SelectedWaypoint;}
     if(W(fleets,at+40)==-1){int goal=I(runtime,actor*312+200),kind=I(fleets,at);
      if(goal==0){bool push13=(kind==1||kind==9),push2=(kind==3||kind==4||kind==5);if(push13||push2){int newKind=push13&&owner==-1?13:2;Push(fleets,runtime,actor,newKind,ref waypoint,ref routeUi);}}

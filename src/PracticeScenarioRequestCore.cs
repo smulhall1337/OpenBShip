@@ -12,6 +12,7 @@ namespace FleetLab
     internal sealed class PracticeScenarioRequestCore
     {
         internal const int ControlledTimingScale=0;
+        internal readonly int TimingScale;
         readonly PracticeScenarioCycleRecord before;
         readonly Dictionary<string,byte[]> producer,changed;
         internal readonly uint ProducerRandom,Random;
@@ -31,6 +32,10 @@ namespace FleetLab
         static int CountRows(byte[] orders){int n=0;for(int u=0;u<1500;u++)if(Cells(orders,u)!=0)n++;return n;}
 
         internal static PracticeScenarioRequestCore Apply(PracticeScenarioStartup startup,PracticeScenarioCycleRecord before)
+        {return ApplyProfile(startup,before,0);}
+        internal static PracticeScenarioRequestCore ApplyStartupRate(PracticeScenarioStartup startup,PracticeScenarioCycleRecord before)
+        {return ApplyProfile(startup,before,1000);}
+        static PracticeScenarioRequestCore ApplyProfile(PracticeScenarioStartup startup,PracticeScenarioCycleRecord before,int timingScale)
         {
             if(startup==null||before==null)throw new ArgumentNullException("scenario");
             if(before.Visit!=63||before.Phase!=0x13579c1f||before.Cursor!=8||before.Cycles!=2)
@@ -38,11 +43,11 @@ namespace FleetLab
             byte[] timed=before.CopyRegion("Timed");
             for(int at=0;at<timed.Length;at+=268)if(I(timed,at)!=0)
                 throw new NotSupportedException("The compared third decision starts with no timed projectiles.");
-            return new PracticeScenarioRequestCore(startup,before,timed);
+            return new PracticeScenarioRequestCore(startup,before,timed,timingScale);
         }
-        PracticeScenarioRequestCore(PracticeScenarioStartup startup,PracticeScenarioCycleRecord old,byte[] timed)
+        PracticeScenarioRequestCore(PracticeScenarioStartup startup,PracticeScenarioCycleRecord old,byte[] timed,int timingScale)
         {
-            before=old;
+            before=old;TimingScale=timingScale;
             var decision=PracticeScenarioOwnerEngine.Third(startup,old);
             ProducerRandom=decision.Random;RequestVisits=decision.RequestAttempts;
             RouteCallbacks=decision.RouteUi;MemberVisits=decision.MemberVisits;
@@ -64,9 +69,10 @@ namespace FleetLab
             string programs=startup.Programs;
             var weapons=PracticeTimedWeaponCatalog.Load(programs);
             var objects=new PracticeTimedCreationState(weapons,timed,decision.Ships,decision.Fleets,-1);
-            var consumer=PracticeFiringOrders.AdvanceScenario205(PracticeFiringRangeTable.Load(programs),
-                PracticeVisibility.Load(programs),PracticeFiringRateTable.Load(programs),weapons,
-                PracticeUnitCatalog.Load(programs),objects,decision.Orders,unchecked(old.Clock+40),0,0,0x13579c20);
+            var ranges=PracticeFiringRangeTable.Load(programs);var visibility=PracticeVisibility.Load(programs);var rates=PracticeFiringRateTable.Load(programs);var units=PracticeUnitCatalog.Load(programs);
+            var consumer=timingScale==1000
+                ?PracticeFiringOrders.AdvanceWithLaunch(ranges,visibility,rates,weapons,units,objects,decision.Orders,unchecked(old.Clock+40),0,0)
+                :PracticeFiringOrders.AdvanceScenario205(ranges,visibility,rates,weapons,units,objects,decision.Orders,unchecked(old.Clock+40),0,0,0x13579c20);
             Consumed=consumer.ConsumedOrders;Rejected=consumer.RejectedOrders;Created=consumer.CreatedObjects;
             LastTarget=consumer.Objects.LastTargetFleet;
             byte[] nextTimed=consumer.Objects.CopyTimedPool();
@@ -123,7 +129,7 @@ namespace FleetLab
                 " row head(s), rejected "+Rejected+" row(s); "+RemainingCells+" queued cells remain; "+Created+" timed object(s).");
             text.AppendLine("Producer random "+ProducerRandom+" -> final "+Random+"; media draws "+MediaRandomCalls+
                 "; last target "+LastTarget+" / launch signal "+LaunchSignal+".");
-            text.AppendLine("Controlled source timing scale0. This is the captured diagnostic setup; no natural frame timing or impact is advanced.");
+            text.AppendLine(TimingScale==0?"Controlled source timing scale0. This is the captured diagnostic setup; no natural frame timing or impact is advanced.":"Explicit startup-instruction timing scale1000. No full initialization, natural frame pacing or impact is established by this C20 construction.");
             if(Created!=0)
             {
                 text.AppendLine("Recorded movie selection "+Movie+" ("+ClassicWeapons.Clip(Movie)+"); no movie is played.");
