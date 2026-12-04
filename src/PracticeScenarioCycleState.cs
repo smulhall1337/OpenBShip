@@ -19,16 +19,20 @@ namespace FleetLab
             regions.Add("Candidates",r.CopyCandidates());regions.Add("Columns",core.Startup.CopyColumns());regions.Add("Participants",core.Startup.Participants.CopyRecords());
             backing=new PracticeAiSharedBacking(r.CopyShared());Clock=r.Clock;Phase=r.Phase;Random=r.Random;Cursor=r.WorldCursor;SelectedFleet=r.SelectedFleet;SelectedUnit=r.SelectedUnit;Waypoint=r.Waypoint;visited=new int[0];
         }
-        internal PracticeScenarioCycleRecord(PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,PracticeAiSharedBacking shared,PracticeFleetScheduler schedule,uint clock,uint phase,int waypoint,int[] slots,int moved,int resources)
+        internal PracticeScenarioCycleRecord(PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,PracticeAiSharedBacking shared,PracticeFleetScheduler schedule,uint clock,uint phase,int waypoint,int[] slots,int moved,int resources,PracticeScenarioFlightFrame flight=null)
         {
             // All unchanged arrays are private immutable storage. Exports clone.
-            regions=new Dictionary<string,byte[]>(old.regions);regions["Fleets"]=(byte[])fleets.Clone();regions["Ships"]=(byte[])ships.Clone();backing=shared;
-            Visit=old.Visit+1;Clock=clock;Phase=phase;Random=old.Random;Cursor=schedule.BatchStart;Cycles=schedule.CompletedCycles;
+            regions=new Dictionary<string,byte[]>(old.regions);regions["Fleets"]=(byte[])fleets.Clone();regions["Ships"]=(byte[])ships.Clone();backing=shared;if(flight!=null)foreach(string name in new[]{"PrimaryOrders","Timed","Effects","Participants"})regions[name]=flight.CopyRegion(name);
+            Visit=old.Visit+1;Clock=clock;Phase=phase;Random=flight==null?old.Random:flight.Random;FlightFrame=flight;Cursor=schedule.BatchStart;Cycles=schedule.CompletedCycles;
             SelectedFleet=old.SelectedFleet;SelectedUnit=old.SelectedUnit;Waypoint=waypoint;visited=(int[])slots.Clone();MovedFleets=moved;ResourceMembers=resources;
         }
         internal readonly int RouteCallbacks,MemberVisits,GoalEmissions,ServiceDestinations;
         internal bool IsSecondDecision{get{return Visit==32;}}
         internal readonly PracticeScenarioRequestCore RequestCore;
+        internal readonly PracticeScenarioFlightFrame FlightFrame;
+        internal int LastTargetFleet{get{return FlightFrame!=null?FlightFrame.LastTarget:RequestCore!=null?RequestCore.LastTarget:-1;}}
+        internal int LaunchSignalWord{get{return FlightFrame!=null?FlightFrame.LaunchSignal:RequestCore!=null?RequestCore.LaunchSignal:0;}}
+
         internal bool IsThirdDecision{get{return RequestCore!=null;}}
         internal PracticeScenarioCycleRecord(PracticeScenarioCycleRecord old,PracticeScenarioOwnerEngine decision,byte[] fleets,PracticeFleetScheduler schedule,int[] slots)
         {
@@ -60,8 +64,8 @@ namespace FleetLab
 
     internal sealed class PracticeScenarioCycleState
     {
-        internal const int MaximumVisits=32,LastFollowingVisit=63;
-        enum CycleSegment { First, Following }
+        internal const int MaximumVisits=32,LastFollowingVisit=63,LastThirdVisit=95;
+        enum CycleSegment { First, Following, Third }
         readonly ReadOnlyCollection<PracticeScenarioCycleRecord> history;
         readonly PracticeOwnerVisibilityRules visibility;
         internal readonly PracticeScenarioStartup Startup;
@@ -70,6 +74,7 @@ namespace FleetLab
         internal PracticeScenarioCycleRecord Current{get{return history[history.Count-1];}}
         internal bool CanAdvance{get{return history.Count<MaximumVisits;}}
         internal bool CanAdvanceFollowingCycle{get{return Current.Visit>=32&&Current.Visit<LastFollowingVisit;}}
+        internal bool CanAdvanceThirdCycle{get{return Current.Visit>=64&&Current.Visit<LastThirdVisit;}}
         internal bool CanCompleteRequests{get{return Current.Visit==63&&Current.Phase==0x13579c1f&&Current.Cursor==8&&Current.Cycles==2;}}
         internal bool CanCompleteNextDecision{get{return Current.Visit==31&&Current.Phase==0x13579bff&&Current.Cursor==4&&Current.Cycles==1;}}
         PracticeScenarioCycleState(PracticeScenarioStartup startup,PracticeOwnerVisibilityRules rules,List<PracticeScenarioCycleRecord> records){Startup=startup;visibility=rules;history=records.AsReadOnly();}
@@ -128,6 +133,16 @@ namespace FleetLab
             if(!CanAdvanceFollowingCycle||visit<Current.Visit||visit>LastFollowingVisit)throw new ArgumentOutOfRangeException("visit","Choose a following compared visit through63, before the third AI decision.");
             var next=this;while(next.Current.Visit<visit)next=next.AdvanceFollowingCycle();return next;
         }
+        internal PracticeScenarioCycleState AdvanceThirdCycle()
+        {
+            if(!CanAdvanceThirdCycle)throw new InvalidOperationException("Complete C20, then advance only through the compared C3F core.");
+            return AdvanceUnaligned(CycleSegment.Third);
+        }
+        internal PracticeScenarioCycleState AdvanceThirdTo(int visit)
+        {
+            if(!CanAdvanceThirdCycle||visit<Current.Visit||visit>LastThirdVisit)throw new ArgumentOutOfRangeException("visit");
+            var next=this;while(next.Current.Visit<visit)next=next.AdvanceThirdCycle();return next;
+        }
         PracticeScenarioCycleState AdvanceUnaligned(CycleSegment segment)
         {
             var old=Current;uint phase=new OriginalPracticePhase(old.Phase).Advance(0).Value,clock=unchecked(old.Clock+40);
@@ -157,8 +172,10 @@ namespace FleetLab
                 }
                 RequireNoSecondaryContact(fleets,secondary,slots);schedule=plan.Next;
             }
+            var flight=segment==CycleSegment.Third?PracticeScenarioFlightFrame.Apply(Startup.Programs,old,fleets,ships,clock,phase):null;
+            if(flight!=null){fleets=flight.CopyRegion("Fleets");ships=flight.CopyRegion("Ships");}
             fleets=visibility.Apply(fleets,0,0,0,0,old.SelectedFleet).CopyFleetPool();
-            var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,fleets,ships,shared,schedule,clock,phase,waypoint,visited.ToArray(),moved,resources));
+            var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,fleets,ships,shared,schedule,clock,phase,waypoint,visited.ToArray(),moved,resources,flight));
             return new PracticeScenarioCycleState(Startup,visibility,records);
         }
         internal PracticeScenarioCycleState CompleteNextDecision()

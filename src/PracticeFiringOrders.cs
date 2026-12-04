@@ -76,6 +76,15 @@ namespace FleetLab {
             return Advance(ranges,visibility,rates,objects.CopyShipPool(),objects.CopyFleetPool(),orderPool,
                 gameMilliseconds,0,visibilityFlag,localOwner,weapons,units,objects);
         }
+        internal static PracticeFiringOrderUpdate AdvanceScenarioContinuation(PracticeFiringRangeTable ranges,
+                PracticeVisibility visibility,PracticeFiringRateTable rates,PracticeTimedWeaponCatalog weapons,
+                PracticeUnitCatalog units,PracticeTimedCreationState objects,byte[] orderPool,
+                uint gameMilliseconds,byte visibilityFlag,short localOwner,uint phase) {
+            if(phase<0x13579c21||phase>0x13579c3f)throw new NotSupportedException("Only compared C21..C3F firing continuation uses zero timing scale.");
+            if(weapons==null||units==null||objects==null)throw new ArgumentNullException("launch state");
+            return Advance(ranges,visibility,rates,objects.CopyShipPool(),objects.CopyFleetPool(),orderPool,
+                gameMilliseconds,0,visibilityFlag,localOwner,weapons,units,objects);
+        }
         static PracticeFiringOrderUpdate Advance(PracticeFiringRangeTable ranges,
                 PracticeVisibility visibility,PracticeFiringRateTable rates,byte[] shipPool,byte[] fleetPool,
                 byte[] orderPool,uint gameMilliseconds,int rateScale,byte visibilityFlag,short localOwner,

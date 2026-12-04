@@ -59,9 +59,15 @@ namespace FleetLab {
                 byte[] timedPool,byte[] shipPool,byte[] fleetPool,byte[] effectPool,byte[] scoreRegion,int timedSlot,uint randomState,uint gameMilliseconds) {
             return ResolveCore(tables,units,visualRecords,timedPool,shipPool,fleetPool,effectPool,scoreRegion,timedSlot,randomState,null,0,gameMilliseconds==25585);
         }
+        // Original2328R2: the single type25 map-object defense/scatter at C22.
+        // Default Resolve and type25 damage retain their previous boundaries.
+        internal static PracticeImpactResult ResolveWithScenarioMapDefense(PracticeDefenseTables tables,PracticeUnitCatalog units,byte[] visualRecords,
+                byte[] timedPool,byte[] shipPool,byte[] fleetPool,byte[] effectPool,byte[] scoreRegion,int timedSlot,uint randomState,uint gameMilliseconds) {
+            return ResolveCore(tables,units,visualRecords,timedPool,shipPool,fleetPool,effectPool,scoreRegion,timedSlot,randomState,null,0,false,gameMilliseconds==815986);
+        }
         static PracticeImpactResult ResolveCore(PracticeDefenseTables tables,PracticeUnitCatalog units,byte[] visualRecords,
                 byte[] timedPool,byte[] shipPool,byte[] fleetPool,byte[] effectPool,byte[] scoreRegion,int timedSlot,uint randomState,
-                PracticeDestructionTables destruction,int movieCounter,bool exactType7Defense=false) {
+                PracticeDestructionTables destruction,int movieCounter,bool exactType7Defense=false,bool scenarioMapDefense=false) {
             if(tables==null)throw new ArgumentNullException("tables");if(units==null)throw new ArgumentNullException("units");
             if(timedPool==null||timedPool.Length!=21440||shipPool==null||shipPool.Length!=402000||fleetPool==null||fleetPool.Length!=123000||effectPool==null||effectPool.Length!=800||scoreRegion==null||scoreRegion.Length!=176)
                 throw new InvalidDataException("Impact resolution requires complete original pools and score region.");
@@ -92,10 +98,13 @@ namespace FleetLab {
             if(retiredFleet)throw new NotSupportedException("An inactive fleet still references a matching live unit; its damage continuation is not reconstructed.");
             int victimAt=victim*268,type=Dword(shipPool,victimAt);
             bool matchedType7=exactType7Defense&&type==7&&victim==27&&timedSlot==1&&weapon==17&&target==15&&x==3&&y==3&&Dword(timedPool,at+24)==25555&&Word(shipPool,victimAt+14)==5&&Word(shipPool,victimAt+16)==5&&shipPool[victimAt+88]==5&&shipPool[victimAt+89]==0;
-            if((type<1||type>4)&&!matchedType7)throw new NotSupportedException("This matched unit has unreconstructed impact callbacks.");
+            bool matchedScenarioMap=scenarioMapDefense&&type==25&&victim==144&&timedSlot==0&&weapon==18&&target==60&&kind==11&&x==1&&y==5&&
+                Dword(timedPool,at+24)==815946&&Word(shipPool,victimAt+8)==1&&Word(shipPool,victimAt+10)==4&&Word(shipPool,victimAt+14)==2&&Word(shipPool,victimAt+16)==2&&
+                Dword(shipPool,victimAt+76)==0&&Dword(shipPool,victimAt+80)==0&&shipPool[victimAt+88]==0&&shipPool[victimAt+89]==0;
+            if((type<1||type>4)&&!matchedType7&&!matchedScenarioMap)throw new NotSupportedException("This matched unit has unreconstructed impact callbacks.");
             if(Word(shipPool,victimAt+12)!=target)throw new InvalidDataException("Matched unit belongs to another fleet.");
             var defense=PracticeDefense.Resolve(tables,timedPool,shipPool,fleetPool,timedSlot,victim,randomState);
-            if(matchedType7&&defense.Outcome==PracticeDefenseOutcome.ProceedToDamage)throw new NotSupportedException("Type7 damage and attached-object callbacks remain unreconstructed.");
+            if((matchedType7||matchedScenarioMap)&&defense.Outcome==PracticeDefenseOutcome.ProceedToDamage)throw new NotSupportedException("Defense-only matched type7/map25 damage and attached-object callbacks remain unreconstructed.");
             byte[] ships=defense.CopyShipPool();var random=new NativeRandom(defense.RandomState);int effectSlot=-1,effectType=-1,attempts=0,points=0;bool destroyed=false;byte[] fleets=fleetPool,effects=effectPool,scores=scoreRegion;PracticeImpactOutcome outcome;
             if(defense.Outcome==PracticeDefenseOutcome.PrimaryStopped){
                 outcome=PracticeImpactOutcome.PrimaryStopped;

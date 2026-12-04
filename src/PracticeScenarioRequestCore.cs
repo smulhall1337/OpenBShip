@@ -70,15 +70,7 @@ namespace FleetLab
             Consumed=consumer.ConsumedOrders;Rejected=consumer.RejectedOrders;Created=consumer.CreatedObjects;
             LastTarget=consumer.Objects.LastTargetFleet;
             byte[] nextTimed=consumer.Objects.CopyTimedPool();
-            var random=new NativeRandom(decision.Random);Movie=-1;
-            foreach(int slot in consumer.CopyCreatedSlots())
-            {
-                int at=slot*268,source=W(nextTimed,at+16),weapon=I(nextTimed,at);
-                if(Created!=1||weapon!=18||source!=323||I(decision.Ships,source*268)!=1)
-                    throw new NotSupportedException("Only the compared C20 weapon18/source323 media selection is admitted.");
-                Movie=ClassicWeapons.Movie(1,weapon,random.Next());LaunchSignal=1;
-            }
-            Random=random.State;MediaRandomCalls=random.Calls;
+            Random=SelectLaunchMedia(decision.Random,consumer,0,out Movie,out LaunchSignal,out MediaRandomCalls);
             byte[] orders=consumer.CopyOrderPool();
             RemainingCells=CountCells(orders);
             byte[] fleets=PracticeOwnerVisibilityRules.Load(programs).Apply(
@@ -89,6 +81,20 @@ namespace FleetLab
                 {"PrimaryOrders",orders},{"Runtime",(byte[])decision.Runtime.Clone()},
                 {"Shared",(byte[])shared.Clone()},{"Candidates",(byte[])decision.Candidates.Clone()}
             };
+        }
+        internal static uint SelectLaunchMedia(uint state,PracticeFiringOrderUpdate consumer,int priorSignal,
+            out int movie,out int signal,out int draws)
+        {
+            var random=new NativeRandom(state);movie=-1;signal=priorSignal;
+            byte[] timed=consumer.Objects.CopyTimedPool(),ships=consumer.Objects.CopyShipPool();
+            foreach(int slot in consumer.CopyCreatedSlots())
+            {
+                int at=slot*268,source=W(timed,at+16),weapon=I(timed,at);
+                if(consumer.CreatedObjects!=1||weapon!=18||source!=323||I(ships,source*268)!=1)
+                    throw new NotSupportedException("Only compared weapon18/source323 view7 media selection is admitted.");
+                movie=ClassicWeapons.Movie(1,weapon,random.Next());signal=1;
+            }
+            draws=random.Calls;return random.State;
         }
         internal byte[] CopyProducerRegion(string name)
         {
