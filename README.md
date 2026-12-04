@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.188**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.189**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -41,7 +41,7 @@ Settings and saved battles live in **`build\current\UserData`**. Preserve that f
 
 ## Playing
 
-Use **Auto-place → Start battle**, or **Original menu → Solo → Classic → Start Game → Fleet Configuration → Start Game**.
+Use **Auto-place -> Start battle**, or **Original menu -> Solo -> Classic -> Start Game -> Fleet Configuration -> Start Game**.
 
 | Control | Action |
 | --- | --- |
@@ -50,15 +50,15 @@ Use **Auto-place → Start battle**, or **Original menu → Solo → Classic →
 | P / Escape | Pause or resume battle |
 | Space / Skip stage | Advance the movie stage |
 | F2 | Start a new battle |
-| Options → Restart this battle… | Restore this battle's starting deployment |
+| Options -> Restart this battle… | Restore this battle's starting deployment |
 
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
-**Options → Debug → Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+**Options -> Debug -> Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
 
 ## Scenario startup and first AI decision
 
-Open **Recovered maps → Scenario startup and first decision (study)...**. This separate tool loads its own pinned BSSB205 map and WORLDDOM fleet records; the main map dropdown does not change it. Choose one of four compared seeds, then use **Initialize roster + AI → Finish eight arrivals → Run first AI decision → Complete first world core → Next source phase**. **Next arrival boundary** lets you inspect one arrival at a time.
+Open **Recovered maps -> Scenario startup and first decision (study)...**. This separate tool loads its own pinned BSSB205 map and WORLDDOM fleet records; the main map dropdown does not change it. Choose one of four compared seeds, then use **Initialize roster + AI -> Finish eight arrivals -> Run first AI decision -> Complete first world core -> Next source phase**. **Next arrival boundary** lets you inspect one arrival at a time.
 
 Initialization creates the recovered carrier groups, completes the participant roster, selects source Fleet 91 / Unit 175, initializes AI records and schedules eight convoys. Each arrival action records three polls: exact deadline, deadline + 1 ms, and same-clock repeat. Equality leaves the event pending; +1 ms creates it; repeating that clock creates no duplicate. These clock jumps are diagnostic inputs, rather than elapsed gameplay.
 
@@ -78,7 +78,7 @@ The comparison supplies clock 12345 and initial phase `0x13579BDF`, retained thr
 
 ## World cycles and continuing volley
 
-Open **Recovered maps → First world cycle (study)...**. It creates a separate copy of the pinned BSSB205 start, completes its setup, eight arrivals, first AI decision and first world core, then starts at **visit 0 / phase `0x13579BE0` / cursor 8 / cycle 0**. After completing the first core in the startup study, its **First world cycle (study)...** button opens a copy of that applied start. Advancing the child leaves the parent and its following-pass action unchanged.
+Open **Recovered maps -> First world cycle (study)...**. It creates a separate copy of the pinned BSSB205 start, completes its setup, eight arrivals, first AI decision and first world core, then starts at **visit 0 / phase `0x13579BE0` / cursor 8 / cycle 0**. After completing the first core in the startup study, its **First world cycle (study)...** button opens a copy of that applied start. Advancing the child leaves the parent and its following-pass action unchanged.
 
 **One source core (+40 ms)** supplies one diagnostic clock step and advances two recovered fleet batches. **Advance to active fleets** stops at visit 15: with seed 0, neutral Fleet 126 moves from 350,220 to 350,222, and the two CPU AWACS groups consume member resource WORD 96 from 2000 to 1995. Inspect Fleet 120 or 122 and choose **Fleet details** to see that resource. One more core reaches the next neutral batch. Seed 731's Fleet 129 retains flag 1 and takes the recovered even-cycle return, so its stationary marker is expected. Movement occurs when a fleet's scheduler slot runs, rather than on every 40 ms input.
 
@@ -94,7 +94,7 @@ The fourth compared seed, **143514006**, produces 350 cells in 35 rows from 46 m
 
 This controlled original setup retains **timing scale 0 at `4FB3D0`**. Both the firing timer and projectile deadline use it. The captured current-clock deadline is caused by that scale; the source-to-target distance is nonzero. Existing public creation/launch APIs keep their normal 1000 default. These finite comparisons neither calibrate flight time nor establish natural frame pacing. Direct original captures, independent byte accounting and fresh sealed replays agree on all **24 producer pools and 72 final pools**, both random-state boundaries and launch scalars. Across four 65-core histories, 4,680 complete final-buffer comparisons agree, plus the 24 producer observations. Source hashes never drive the simulation.
 
-After C20, optional **One volley core (+40 ms)** and **Finish third cycle** advance visits **65�95 / C21�C3F**. The endpoint is **visit 95 / cursor 12 / cycle 3**, with 96 history records. The other three compared starts have no queued shots or effects. In the fourth start, nine more launches consume the remaining queue and ten expiry callbacks create ten effects. All timed objects and queued cells are gone by visit 74; two effects remain at visit 95. Unit 323's weapon-18 ammunition is 20. Select fleet 129 and use **Fleet details**, scrolling inside that text box to the last roster entry if needed.
+After C20, optional **One volley core (+40 ms)** and **Finish third cycle** advance visits **65–95 / C21–C3F**. The endpoint is **visit 95 / cursor 12 / cycle 3**, with 96 history records. The other three compared starts have no queued shots or effects. In the fourth start, nine more launches consume the remaining queue and ten expiry callbacks create ten effects. All timed objects and queued cells are gone by visit 74; two effects remain at visit 95. Unit 323's weapon-18 ammunition is 20. Select fleet 129 and use **Fleet details**, scrolling inside that text box to the last roster entry if needed.
 
 At recorded visit **66**, details show a **ScatteredMiss** against map-object unit 144, with two scatter attempts. Its HP stays 2. This exact type-25 defense case has a separate admitted entry; ordinary impact calls retain their earlier type bounds, and unverified type-25 damage still fails clearly. The diagram shows fleet positions and numeric projectile/effect details, rather than animating the original impact artwork.
 
@@ -110,7 +110,19 @@ The history selector and gold fleet inspector leave the applied state and source
 
 Direct original-code captures cover **2,304 complete buffer comparisons**: 32 visits × four supplied starts × 18 pools. These include the earlier 16-visit comparison and are not thousands of gameplay scenarios. Forty-four original-derived pool hashes and 128 frame descriptors test the maintained state; recorded snapshots never drive the simulation. Across those four starts, 19 neutral movements and eight AWACS member-resource updates occur. The source caller's flag-1/even-cycle return follows the healthy repair visit; it does not broaden the existing movement API's admitted modes.
 
-The real 375 terrain objects, 64 secondary objects, 65 map columns, initialized AI data and observed guard tail remain. Positive enemy secondary contacts, positive repairs and aircraft return/retirement are explicitly outside this bounded profile. The original 362-byte core span through `410EAA` retains 26 call sites and their gates; this managed schematic compares the 18 world/AI pools while omitting original pixel copying, waits, cache/pointer presentation and remaining input/render work. Each +40 ms game-clock input is supplied separately from the original comparison's scripted system-tick endpoint. Natural frame pacing, aligned decisions after C3F, type-25 damage, later combat, campaign and full Practice gameplay remain incomplete. `--render-scenario-cycle` exports thirty-six schematic previews; eighteen focused form groups include the modal parent copy and simulated focus/key edges. Physical display, keyboard/controller and audio acceptance remain separate checks.
+The real 375 terrain objects, 64 secondary objects, 65 map columns, initialized AI data and observed guard tail remain. Positive enemy secondary contacts, positive repairs and aircraft return/retirement are explicitly outside this bounded profile. The original 362-byte core span through `410EAA` retains 26 call sites and their gates; this managed schematic compares the 18 world/AI pools while omitting original pixel copying, waits, cache/pointer presentation and remaining input/render work. Each +40 ms game-clock input is supplied separately from the original comparison's scripted system-tick endpoint. Natural frame pacing, aligned decisions after C3F, type-25 damage, later combat, campaign and full Practice gameplay remain incomplete. `--render-scenario-cycle` exports thirty-six schematic previews; twenty-one focused form groups include the modal parent copy and simulated focus/key edges. Physical display, keyboard/controller and audio acceptance remain separate checks.
+
+## Controlled caller-clock study
+
+Open **Recovered maps -> First world cycle (study)… -> Frame caller study…**. This opens an independent copy at core 0, even if the parent has advanced. The parent and Classic battle are preserved.
+
+**One caller frame (+40 ms)** runs the recovered caller order around the existing bounded world model. The clock readout shows **previous / current / game / delta** before the body, inside it, and after completion. The first body sees delta **0**; its completion derives **40**, which the following body observes. The later volley consequently receives its prior duration from the preceding caller completion in this child.
+
+Use **Advance through requests (64)**, **Advance through core 66**, or **Finish through core 95**. The fourth seed, **143514006**, shows the previously compared request and scatter events. The endpoint stays **95 / C3F / cursor 12 / cycle 3**, before the fourth aligned AI. Selecting a recorded view changes inspection only. Click a world marker, or choose **Inspect fleet** for overlapping groups, to move the gold inspector; original selection **F91 / U175** stays distinct. Reset retains the applied seed, while Load applies a pending seed choice. The controls, clock rows, map, details and source observations scroll at the supported minimum size.
+
+The supported original's **112-byte mode-0 header at `4109F0`**, **3-byte epilogue at `410D04`**, and the existing 362-byte world body were compared together. Across four 96-core histories, all **6,912 complete world buffers** match the earlier study and **380 caller clock records** match the reconstructed clock. Independent accounting covers all **6,407 changed mapped-image bytes**, including **1,332 caller-clock bytes**. A sealed data replay and a fresh maintained-source replay agree. Hashes validate the model; captured states never drive it.
+
+This profile still supplies explicit **40 ms samples**, **primary mode 0**, **network mode 0** and captured **timing scale 0**. Core 0 is already complete when the caller comparison begins, and its current clock is seeded explicitly. It does not establish complete initialization, arbitrary sample histories, natural frame pacing, original input/rendering or full Practice gameplay. The isolated source clock model retains its zero-duration quirk; this child admits only the compared fixed-40-ms sequence. The earlier parent actions keep their existing supplied-clock behavior.
 
 ## Ordinary setup and selective reset
 
@@ -280,24 +292,24 @@ Reset restores the applied seed/delta while retaining pending edits. History and
 
 ## First consumer pass study
 
-Open **Recovered maps → First consumer pass (study)…**. The prepared copy starts with the previous study's frame-65 requests. Click **Consume one pass** to inspect queue shifts, range admission, ammunition and constructed projectile records. The default supplied timer 12345 and empty pool create two records: units 30/31 each consume one request and one round; out-of-range unit 33 clears its ten requests without using ammunition. **Inspect unit** changes only the displayed queue/grid. Green circles mark constructed projectiles' requested cells, not hits.
+Open **Recovered maps -> First consumer pass (study)…**. The prepared copy starts with the previous study's frame-65 requests. Click **Consume one pass** to inspect queue shifts, range admission, ammunition and constructed projectile records. The default supplied timer 12345 and empty pool create two records: units 30/31 each consume one request and one round; out-of-range unit 33 clears its ten requests without using ammunition. **Inspect unit** changes only the displayed queue/grid. Green circles mark constructed projectiles' requested cells, not hits.
 
 Compare **One free slot (79)** and **Full (0 free)**, then **Load selected copy**. With one free slot, unit 30 receives it while unit 31 still consumes its request without stock loss. With a full pool both requests are consumed without creating objects or spending stock. A timer equal to the fixed consumer clock 14905 holds all rows; retained diagnostic timer values demonstrate separate clamping. Reset restores applied seed/timer/capacity while retaining pending edits. The before/after history is view-only; Enter loads once per press, Escape closes, and details scroll while Close stays visible.
 
 This isolated one-pass composition matches **30 complete original consumer states** across two seeds, five timer fixtures and three capacity fixtures. Unrelated primary rows' X slots are explicitly cleared in the copied queue; original assets and producer state are preserved. The supplied timers, fixed clock, initial last-target value, positive stock and inactive capacity reservations are diagnostic inputs. This does not run projectile flight, impact, damage, depletion callbacks or the complete original parent frame, and does not establish natural Practice pacing. Earlier studies keep their original limits. Export eleven previews with `--render-first-consumer`; `--first-consumer-ui-check <report>` checks the four new form groups against packaged resources.
 ## First coupled cell requests study
 
-Open **Recovered maps → First cell requests (study)…**. **Place copied target**, then watch the first AI visit, second AI visit, and request producer. Frame 1 prepares members; frame 33 makes them ready; frame 65 stores 30 grid slots across units 30/31/33 using weapons 18/17/15. Their state returns to 0 while the raw deadline and target fields remain. Choose **Inspect unit** to view its queued cells; grid rows are X and columns are Y. Gold counts represent queue slots. **Finish + release** preserves the history and requests for inspection.
+Open **Recovered maps -> First cell requests (study)…**. **Place copied target**, then watch the first AI visit, second AI visit, and request producer. Frame 1 prepares members; frame 33 makes them ready; frame 65 stores 30 grid slots across units 30/31/33 using weapons 18/17/15. Their state returns to 0 while the raw deadline and target fields remain. Choose **Inspect unit** to view its queued cells; grid rows are X and columns are Y. Gold counts represent queue slots. **Finish + release** preserves the history and requests for inspection.
 
 The separate 65-frame factory admits raw difficulty 3 and seeds 731/0, matching **136 complete original state snapshots**. Earlier 33-frame and no-target contracts remain unchanged. Stored timer DWORDs are retained diagnostic input patterns; the request producer preserves them. This study excludes the order consumer, ammunition use, launched shots and damage. It does not establish natural battle pacing or complete Practice gameplay. Actions wrap at minimum width; focus loss pauses playback. Export eleven previews with `--render-owner-requests`; `--owner-requests-ui-check <report>` checks the four new form groups against packaged resources.
 ## Visible target and preparation study
 
-Open **Recovered maps → Visible targets (study)…**. Click **Place copied target**, then **Watch first AI visit** and **Watch second AI visit**. Compare raw difficulties 0–3 and seeds 731/0. Fleet 16 tracks the nearby target; both AI fleets share owner visibility. The member table shows which weapons prepare and their recovered deadlines. At frame 33 only raw difficulty 3 reaches ready state 2. **Finish + release** releases the copied heap without firing.
+Open **Recovered maps -> Visible targets (study)…**. Click **Place copied target**, then **Watch first AI visit** and **Watch second AI visit**. Compare raw difficulties 0–3 and seeds 731/0. Fleet 16 tracks the nearby target; both AI fleets share owner visibility. The member table shows which weapons prepare and their recovered deadlines. At frame 33 only raw difficulty 3 reaches ready state 2. **Finish + release** releases the copied heap without firing.
 
 This bounded 33-frame reconstruction matches **288 complete original state snapshots across eight controlled histories**. Target placement, sensor restoration, isolated actors and supplied 40 ms samples are explicit study inputs. The map is schematic; no shot launches here. This does not establish natural gameplay timing, general target selection, damage or a complete Practice battle. History selection is view-only; Load applies pending controls, Reset restores applied controls, and focus loss pauses playback. Export previews with `--render-visible-owner`; `--visible-owner-ui-check <report>` runs the four focused form checks against the packaged resources.
 ## Generated reinforcement study
 
-Open **Recovered maps → Generated reinforcements (study)…**. The original bank-five producer generates deadlines and payloads, then the recovered consumer chooses positions and constructs default fleets in independent copied pools. **At next deadline** demonstrates strict equality; **Just after deadline** creates all events due at that visit; **Repeat clock** verifies one-shot consumption. **Jump past remaining** keeps the original group/slot order, so its fleet order and RNG history can differ from **Finish by deadlines**.
+Open **Recovered maps -> Generated reinforcements (study)…**. The original bank-five producer generates deadlines and payloads, then the recovered consumer chooses positions and constructs default fleets in independent copied pools. **At next deadline** demonstrates strict equality; **Just after deadline** creates all events due at that visit; **Repeat clock** verifies one-shot consumption. **Jump past remaining** keeps the original group/slot order, so its fleet order and RNG history can differ from **Finish by deadlines**.
 
 The table distinguishes supplied producer and consumer counts. Events outside the consumer count remain scheduled. Choose the counts, seed, clock base, first-slot reservation and owner counter, then **Load selected copy**. **Reset applied copy** preserves pending control edits. Inspect each created fleet's units, local occupancy and type-15 stock below the map; content scrolls while Close remains visible. Enter loads once per press; Escape closes.
 
@@ -309,19 +321,19 @@ The **World copy** selector also offers the recovered occupied BSSB202 start for
 
 ## Participant completion study
 
-From **Recovered maps → Generated reinforcements (study)…**, choose **Participant records…**. Prepare configured/current counts, then **Complete records**. The four copied records show preserved existing bytes, appended source type-2 records, and unused records whose kind alone is cleared. **Repeat completed copy** makes no new name or formation requests. Reset restores the applied fixture while keeping pending control edits.
+From **Recovered maps -> Generated reinforcements (study)…**, choose **Participant records…**. Prepare configured/current counts, then **Complete records**. The four copied records show preserved existing bytes, appended source type-2 records, and unused records whose kind alone is cleared. **Repeat completed copy** makes no new name or formation requests. Reset restores the applied fixture while keeping pending control edits.
 
 The source routine uses the configured total at `4E384C` and a current count/working index at `55E820`. Initial values 2/1 can become 2/2 after completion; the latter global is not a permanent human-player or scenario-event count. An already larger current count is retained. **Use counts in reinforcement study** transfers a completed selection; **Load** in the parent applies it. A 3/3 choice is available alongside the retained comparison choices.
 
 All **120 original record/count/name-request/formation-request states** match. `CPU` / `CPU n` are supplied inspection labels, and the opaque initial records are modern comparison inputs. Modes 0/20 skip formation natively. Mode 5 exposes requests to `403D30`; that AI formation routine and the original localized labels are outside this implementation. Export six previews with `--render-participants` and a fresh directory.
 ## Phase-gated wave study
 
-Open **Recovered maps → Generated reinforcements (study)… → Phase-gated waves…**. Step one frame, up to 32 frames, or the finite 96-frame trace. The default copied world creates its first fleet at displayed frame 32 and the remaining seven by frame 64. With the negative pause on displayed frames 33–35, phase 32 is held and the remaining burst waits until frame 67. Initial phase 31 or MAX demonstrates an aligned exact-deadline hold and unsigned wrap. Click a trace row to inspect its past map and events while preserving the current simulation state.
+Open **Recovered maps -> Generated reinforcements (study)… -> Phase-gated waves…**. Step one frame, up to 32 frames, or the finite 96-frame trace. The default copied world creates its first fleet at displayed frame 32 and the remaining seven by frame 64. With the negative pause on displayed frames 33–35, phase 32 is held and the remaining burst waits until frame 67. Initial phase 31 or MAX demonstrates an aligned exact-deadline hold and unsigned wrap. Click a trace row to inspect its past map and events while preserving the current simulation state.
 
 Evidence covers **1,728 complete before/after frame comparisons across 18 timelines**, including phase, pause, caller and refresh-contact observations. The actual source phase/pause fragments and whole parent routine were compared. The inspection uses explicit idle runtime links, zero-cell columns/terrain, no active neutral owner or fleet policy, and supplied clock jumps. It does not run live AI, movement, the full clock header or pause-deadline compensation. The inactive fleet-249 contact byte is a diagnostic marker. The 96-frame limit and schematic map are modern aids. Export seven previews with `--render-phase-waves` and a fresh directory.
 ## Two initialized fleets study
 
-Open **Recovered maps → Generated reinforcements (study)… → Initialized startup → Initialized AI intent → Waypoint movement (separate copy)… → Two fleets (separate copy)…**. This separate copy retains original fleets 16 and 17, their rosters and speed words 3 and 5. The recovered owner visits them in ascending order, sharing one random stream and candidate buffer before the movement batches.
+Open **Recovered maps -> Generated reinforcements (study)… -> Initialized startup -> Initialized AI intent -> Waypoint movement (separate copy)… -> Two fleets (separate copy)…**. This separate copy retains original fleets 16 and 17, their rosters and speed words 3 and 5. The recovered owner visits them in ascending order, sharing one random stream and candidate buffer before the movement batches.
 
 Click **Prepare both waypoints**, then **1 normal poll** three times. With seed 731, neither fleet moves on the first two polls; on poll 3, fleet 16 moves from `230,420` to `230,418` and fleet 17 moves from `230,250` to `227,252`. The two local zooms use the same scale. **32 normal polls** stops at the verified 128-poll limit. **Finish + release** includes cleanup; Reset restores the applied profile.
 
@@ -339,7 +351,7 @@ Evidence covers **1,316 complete original states** and **2,560 nineteen-field ac
 
 ## Original AI difficulty study
 
-Open **Recovered maps → AI difficulty comparison (study)…**. The **Clock experiment** selector now includes all four recovered raw difficulty values. Choose a profile, **Load selected copy**, then **Apply copied terrain**. The raw-0 profile is **40 ms · 1,024 frames**; the other three identify their raw value. Original menu names remain unverified.
+Open **Recovered maps -> AI difficulty comparison (study)…**. The **Clock experiment** selector now includes all four recovered raw difficulty values. Choose a profile, **Load selected copy**, then **Apply copied terrain**. The raw-0 profile is **40 ms · 1,024 frames**; the other three identify their raw value. Original menu names remain unverified.
 
 Each profile uses the same copied fleets, supplied 40 ms samples and bounded 1,024-frame history. The original initializer supplies these weights and observed boundaries:
 
@@ -356,13 +368,13 @@ Use **Watch next movement**, **Watch next nav change**, the clock table and hist
 
 ## Clock and initialized fleets
 
-Open **Recovered maps → 40 ms initialized fleets (study)…** for the separate 1,024-frame profile. Apply terrain, then use the frame milestones to inspect **864 → 865 → 897**. At 865 the AI holds exactly at deadline **46,905 ms**. At 897 it emits the waypoint, while both positions stay unchanged. **Watch next movement** stops at the movement scheduler's later visit, frame **916**.
+Open **Recovered maps -> 40 ms initialized fleets (study)…** for the separate 1,024-frame profile. Apply terrain, then use the frame milestones to inspect **864 -> 865 -> 897**. At 865 the AI holds exactly at deadline **46,905 ms**. At 897 it emits the waypoint, while both positions stay unchanged. **Watch next movement** stops at the movement scheduler's later visit, frame **916**.
 
 On clear terrain, both fleets first move at 916. With the copied obstacle, fleet 16 collides at 916, **Watch next nav change** stops at 917, and **Watch next movement** reaches its first detour movement at 948. Select seed 0, Load and apply terrain to compare the other original starting positions. Movement/navigation watches follow the inspected actor. Both watches pause at the next observed change, or finish at the bounded release if there is no further change.
 
 This profile matches **4,108 complete original states across four controlled histories**, independently checked and replayed from a source-only archive. The earlier Create/SampleAt APIs still reject this profile; a separate factory and navigation admission preserve their 256-frame limits. The clock selector can explicitly load either family, and the displayed milestones and cap follow the applied copy. Reset retains pending edits. These are supplied 40 ms samples; original application pacing, busy wait, rendering, input/network orchestration and complete Practice gameplay remain unfinished. Export eleven software previews with `--render-paired-cadence` and a fresh directory.
 
-Open **Recovered maps → Clock + initialized fleets (study)…** directly. This separate 256-frame copy starts both fleets before their first AI task, with a continuous source phase counter. Apply the copied terrain, then use **Watch next AI visit** to follow task selection, shared random targets, waiting and waypoint emission. The earlier two-fleet windows remain available.
+Open **Recovered maps -> Clock + initialized fleets (study)…** directly. This separate 256-frame copy starts both fleets before their first AI task, with a continuous source phase counter. Apply the copied terrain, then use **Watch next AI visit** to follow task selection, shared random targets, waiting and waypoint emission. The earlier two-fleet windows remain available.
 
 The default **Repeat sample at frame 65** shows why the clock table has three rows. **Watch to frame 65** stops with body game time **75,345 ms**, prior delta **1,000 ms** and AI deadline **107,345 ms**. The completed clock then resets current/game/delta to **1**. One more source frame shows that the body still sees delta **1**, before completion calculates **77,344**. Changing the clock after the AI update would produce a different deadline.
 
@@ -374,7 +386,7 @@ Evidence covers **3,108 complete original world-and-clock records across twelve 
 
 ## Two-fleet arrival and wait
 
-Open **Recovered maps → Two-fleet arrival + wait (study)…** directly. It is also available from **Collision with two fleets → Arrival + wait with two fleets (separate copy)…**. This independent copy extends the compared run to 8,192 supplied polls, with separate original navigation grids for fleets 16 and 17. Earlier 128- and 320-poll studies retain their bounds.
+Open **Recovered maps -> Two-fleet arrival + wait (study)…** directly. It is also available from **Collision with two fleets -> Arrival + wait with two fleets (separate copy)…**. This independent copy extends the compared run to 8,192 supplied polls, with separate original navigation grids for fleets 16 and 17. Earlier 128- and 320-poll studies retain their bounds.
 
 Choose seed **0**, load it, then **Prepare waypoints + terrain** and select playback actor **17**. **Watch next nav change** stops at poll **2083**, after its collision at 2082. **Watch position arrival** stops at **2617**, with navigation still active. **Watch queue empty** stops at **2680**, after navigation clears at 2618. Successive **Watch next wait milestone** actions show the wait at **2688**, exact-deadline hold at **3488**, and later cached-point emission at **3520**.
 
@@ -385,7 +397,7 @@ Playback supplies up to eight recovered polls per UI tick, starts off, and stops
 Evidence covers **1,263 sampled complete original states** and **32,768 nineteen-field actor observations across two 8,192-poll histories**. Original-only digests, complete heap/pool/backing comparisons, actor order, scheduler and lifecycle are checked. Position arrival, navigation clear and queue consumption remain distinct. Clock visits, geometry, other fleets, visibility and policy are supplied comparison inputs; this does not establish natural application pacing, general AI, combat or a complete Practice battle. Export twelve previews with `--render-paired-arrival` and a fresh directory.
 ## Scenario position study
 
-Open **Recovered maps → Scenario positions (study)…**. Choose a scenario, group, seed and copied blocker profile, then **Load selected copy**. Gold marks the accepted point; orange marks rejected candidates. The details list the rejecting primary or terrain record and show RNG progression. **Reset applied copy** reproduces the applied inputs while retaining pending control changes. Enter loads once per press; Escape closes. The footer stays visible while the map and details scroll.
+Open **Recovered maps -> Scenario positions (study)…**. Choose a scenario, group, seed and copied blocker profile, then **Load selected copy**. Gold marks the accepted point; orange marks rejected candidates. The details list the rejecting primary or terrain record and show RNG progression. **Reset applied copy** reproduces the applied inputs while retaining pending control changes. Enter loads once per press; Escape closes. The footer stays visible while the map and details scroll.
 
 This reconstructs the original position selector and RNG for defined branches of scenarios 5, 6, 7, 8, 11, 12, 13, 14 and 18. It uses source coordinates 0..630, literal masks/modulo, strict primary per-axis distance `<10`, exact kind-1 terrain collision and complete dispatch retries. Scenario 18 scans eligible owner-1 bases and retains the last candidate while consuming RNG for every eligible base. Group zero in scenario 11 selects Y=0; other groups select Y=630.
 
@@ -393,7 +405,7 @@ The numeric fixtures contain **2,448 original input/position/RNG vectors**, incl
 
 ## Clock and moving fleets study
 
-Open **Recovered maps → Clock + moving fleets (study)…**. This separate 96-frame comparison adds the recovered clock header, phase producer and pause gate to the moving slice. It shows raw clock values **before / during / after** the body. Both earlier comparison views remain available.
+Open **Recovered maps -> Clock + moving fleets (study)…**. This separate 96-frame comparison adds the recovered clock header, phase producer and pause gate to the moving slice. It shows raw clock values **before / during / after** the body. Both earlier comparison views remain available.
 
 The first three presets hold phase 30 for three supplied pause words, then resume to phase 32. Other presets hold phase 32 after its neutral pass has already run; holding it does not repeat the simulation. Clocks continue through those held frames. No automatic timer advances the copy.
 
@@ -403,7 +415,7 @@ Seven complete original-code histories support these supplied scenarios. The vie
 
 ## Policy and moving fleets study
 
-Open **Recovered maps → Policy + moving fleets (study)…**. This separate comparison runs recovered aircraft policy, ship navigation and two movement batches per copied poll. It stops after 96 polls and preserves the active battle and settings. The earlier eight-visit **Navigation / aircraft policy** view remains available.
+Open **Recovered maps -> Policy + moving fleets (study)…**. This separate comparison runs recovered aircraft policy, ship navigation and two movement batches per copied poll. It stops after 96 polls and preserves the active battle and settings. The earlier eight-visit **Navigation / aircraft policy** view remains available.
 
 Load **Navigation first · blocked destination / activation**. After one poll, gold ship 16 moves from `100,100` to `107,100`. After the second, cyan aircraft 27 moves from `230,250` to `227,250` toward its queued point `210,250`. Each fleet moves when its scheduler slot is visited; movement on every click is not expected.
 
@@ -413,7 +425,7 @@ Seven 96-poll original-code histories support complete state comparisons, includ
 
 ## Navigation and aircraft policy study
 
-Open **Recovered maps → Navigation / aircraft policy (study)…**. Choose a scenario, press **Load selected copy**, then **1 copied visit**. **Remaining 8-visit window** stops at the verified limit. **Reset applied copy** retains any pending selector choice; Escape or Close exits. This independent copy preserves the active battle and settings.
+Open **Recovered maps -> Navigation / aircraft policy (study)…**. Choose a scenario, press **Load selected copy**, then **1 copied visit**. **Remaining 8-visit window** stops at the verified limit. **Reset applied copy** retains any pending selector choice; Escape or Close exits. This independent copy preserves the active battle and settings.
 
 Compare **Navigation first · blocked destination / activation** with **Navigation first · route start / activation**. After one visit, the aircraft has patrol phase 2 in the blocked case and phase 3 in the route-start case. Navigation writes a collision fleet's kind into a stack value later read by aircraft policy; a subsequent aircraft callback makes the final value 6 in both cases. The details show the intermediate values so that final equality does not hide the difference.
 
@@ -421,7 +433,7 @@ Gold marks ship 16 and its first queued point; blue marks the carrier; cyan mark
 
 ## Shared aircraft and AA study
 
-Open **Recovered maps → Shared flight / AA…**. This opens a separate copy of the first Practice map with fixed seed 143514006. It preserves the active battle, map preview and settings.
+Open **Recovered maps -> Shared flight / AA…**. This opens a separate copy of the first Practice map with fixed seed 143514006. It preserves the active battle, map preview and settings.
 
 Presets deliberately supply attachments, equipment, ammunition, visibility, routes and resources. The updates use recovered rules; placements and schematic graphics are diagnostic inputs. The clock advances only through the controls. It does not establish original application pacing or complete AI behavior.
 
@@ -486,7 +498,7 @@ The planner retains the source's stored angle constant, sector margins, radius r
 
 ## Map installation construction
 
-Open **Recovered maps → Map installations…**. The default **BSSB202.SCN** builds one compound installation: fleets 0–3, ten units, owner 1, origin **600,590**. Four tagged map cells produce one installation because the source checks existing fleet origins before creating another.
+Open **Recovered maps -> Map installations…**. The default **BSSB202.SCN** builds one compound installation: fleets 0–3, ten units, owner 1, origin **600,590**. Four tagged map cells produce one installation because the source checks existing fleet origins before creating another.
 
 Select an installation and one of its four fleets, then open **Fleet grid** and choose a referenced unit slot. The gold outline follows that unit. World placement uses X across and Y down; fleet-grid rows use local X and columns use local Y. Both views are schematic modern presentation of recovered data.
 
@@ -652,7 +664,7 @@ Positive matches for the category-1/3 target-kind filters, maximum list capacity
 
 ### Owner visibility and packed history
 
-From **BSSB202 startup → seed 731 / stage 4**, open **Owner visibility…**. The default prepares a separate copy for owner 1. Press **Apply one owner visibility pass**: fleet 14 stays at level 0 and fleet 15 receives level 1. Select a fleet to inspect its current level, observer far-contact byte and packed history before and after the pass. Reset restores the applied input; changed selectors remain pending until Load.
+From **BSSB202 startup -> seed 731 / stage 4**, open **Owner visibility…**. The default prepares a separate copy for owner 1. Press **Apply one owner visibility pass**: fleet 14 stays at level 0 and fleet 15 receives level 1. Select a fleet to inspect its current level, observer far-contact byte and packed history before and after the pass. Reset restores the applied input; changed selectors remain pending until Load.
 
 The copied-map presets retain the recovered positions and sensor radii. Controlled sensor and local-range presets instead supply positions, radii and history bytes explicitly. Marker colors show raw levels; coincident records share a marker and remain individually selectable in the list. This schematic view does not reproduce original fog graphics.
 
@@ -676,7 +688,7 @@ The continuation matches **48 complete original cases**, including exact prepara
 
 After the joined request visit with **global 0 and empty starting rows**, open **Inspect natural-distance consumer…**. This separate copy keeps the original map positions, equipment and observers. It supplies only the selected timer and projectile-capacity fixtures. The default retains diagnostic request timer tags: applying one pass clamps them to clock + 15,000 and holds the requests. These tags do not establish the original game's initial timers.
 
-Select **Supply timer 0 (due) → Load → Apply one consumer pass**. With task 0, both F2 rows are rejected and cleared: distance 150 exceeds weapon 18's range 60 and weapon 17's range 20. Ammunition stays 30 / 150 and no record is allocated. With task 8, weapon 22 has range 375 and is admitted at the same positions: an empty pool allocates slots 0 / 1, clears the two requests and changes ammunition 8 / 8 to 7 / 7. One free slot allocates only slot 79 and uses ammunition from unit 30; a full pool still consumes the requests but uses no ammunition.
+Select **Supply timer 0 (due) -> Load -> Apply one consumer pass**. With task 0, both F2 rows are rejected and cleared: distance 150 exceeds weapon 18's range 60 and weapon 17's range 20. Ammunition stays 30 / 150 and no record is allocated. With task 8, weapon 22 has range 375 and is admitted at the same positions: an empty pool allocates slots 0 / 1, clears the two requests and changes ammunition 8 / 8 to 7 / 7. One free slot allocates only slot 79 and uses ammunition from unit 30; a full pool still consumes the requests but uses no ammunition.
 
 Timer equality holds requests; **one before clock** is due. Successful consumption writes the recovered next rate timer. Pending timer/capacity selections require Load; Reset restores the applied copy. The separate eligibility readout ignores the timer gate. This continuation matches **60 complete original cases**, including admission, all ship/fleet/request/projectile bytes, timers, ammunition and last-target identity. It runs no projectile motion, impact, damage, original media or full AI policy. Initial timer production and natural world pacing remain unresolved.
 
@@ -727,7 +739,7 @@ This window joins only request storage. The separate local-launch study below co
 
 ### Generated requests to local launch
 
-From the **seed 731 / stage 4** startup, open **Requests → local launch…**. The default loads generated F2 requests with explicit copied fixtures: both target origins at exact source range **20**, observer fleet 249 with owner 1 and radii 255, zero order timers and an empty projectile pool. These overrides make the two sources admitted; they do not establish natural AI visibility or timer setup.
+From the **seed 731 / stage 4** startup, open **Requests -> local launch…**. The default loads generated F2 requests with explicit copied fixtures: both target origins at exact source range **20**, observer fleet 249 with owner 1 and radii 255, zero order timers and an empty projectile pool. These overrides make the two sources admitted; they do not establish natural AI visibility or timer setup.
 
 Press **Consume requests / one local launch pass**. Units 30 and 31 each lose one queued request and one round: requests become **9 / 9**, ammunition **6 / 6**, and two numeric projectile records appear in the list. Selecting a record shows its stored start, target offsets and deadline. The schematic's dashed lines show stored destinations; the records do not move in this window.
 
@@ -762,22 +774,22 @@ All four histories match **241 complete original observations**, including ship,
 
 ## Installation recovery study
 
-Open **Recovered maps → Installation study…** to inspect a fresh copy built by the original compound-constructor rules. The four grids keep the source convention: local X selects a row and local Y selects a column. Select a fleet and unit slot; the gold outline identifies its occupied cells.
+Open **Recovered maps -> Installation study…** to inspect a fresh copy built by the original compound-constructor rules. The four grids keep the source convention: local X selects a row and local Y selects a column. Select a fleet and unit slot; the gold outline identifies its occupied cells.
 
 The default unit is slot 0, source type 20, length 5:
 
-1. **Supply mixed cells / HP 0 → Up to 16 recovered cell steps** applies 11 calls, changing cells 10 times. All of that unit's cells reach state 2 while HP remains 1.
-2. **Reset → Supply one state 8 / HP length−1 → One recovered cell step** changes 8→7 and HP 4→5. A second step returns without changing state 7 because the source leaf stops when HP equals length.
+1. **Supply mixed cells / HP 0 -> Up to 16 recovered cell steps** applies 11 calls, changing cells 10 times. All of that unit's cells reach state 2 while HP remains 1.
+2. **Reset -> Supply one state 8 / HP length−1 -> One recovered cell step** changes 8->7 and HP 4->5. A second step returns without changing state 7 because the source leaf stops when HP equals length.
 3. **Find type in aligned four-fleet block**, with type 19, finds unit slot 2. Type 0 finds no matching referenced unit in this copy. Lookup is read-only.
 
 The same study can run the recovered **startup pass** once per copied layout. Choose **Early diagnostic block 0–3**, set **Startup player count** to **1**, and **Load layout / player count**. Press **Run recovered startup pass (once)**: it fills one type-19 inventory and creates stored AWACS data at fleet 4, linked to home unit 0. This is stored data; flight does not run in this window. Select fleet 1, unit 2 and scroll to the details to inspect stocks such as IDs 14:80, 17:150 and 34:10.
 
 The default later block 32–35 gets inventory but no AWACS for counts 0–4. The source uses base position and the supplied startup count for that eligibility. Only one installation is supplied; the count does not create other player bases. Layout/count changes remain pending until Load; Reset restores the applied construction before startup. The button disables after one pass because calling the original routine again can allocate another AWACS. The separate source API preserves that repeated-call behavior.
-One recovered step changes only the first eligible cell: 5→2, 6→5, 7→6 or 8→7; only the last transition increments the signed HP field. This does not reconstruct the complete repair system or restore equipment records. Damage, location and explicit calls are diagnostic inputs. The general support caller remains guarded; constructor output alone does not establish a valid running installation. The separate paired yard below supplies the required roster explicitly.
+One recovered step changes only the first eligible cell: 5->2, 6->5, 7->6 or 8->7; only the last transition increments the signed HP field. This does not reconstruct the complete repair system or restore equipment records. Damage, location and explicit calls are diagnostic inputs. The general support caller remains guarded; constructor output alone does not establish a valid running installation. The separate paired yard below supplies the required roster explicitly.
 
 ## Prepared paired yard study
 
-Open **Recovered maps → Installation study… → Paired yard study…**. This independent copy supplies one valid target/marker pair, an inventory depot and the source fleet. It does not change the parent installation, battle or settings.
+Open **Recovered maps -> Installation study… -> Paired yard study…**. This independent copy supplies one valid target/marker pair, an inventory depot and the source fleet. It does not change the parent installation, battle or settings.
 
 With the default type-2 profile:
 
@@ -824,7 +836,7 @@ AI cinematic upscaling remains stretch goal **SG01**; no upscaled assets are ins
 
 ## Copied service waypoint study
 
-Open **Recovered maps → Service waypoints (study)…** directly. The fixed BSSB202 seed731 copy preserves your active battle and settings. Choose a preset, press **Load selected waypoint copy**, then **Apply one copied service callback**. Reset restores the applied preset; pending selector changes take effect on Load.
+Open **Recovered maps -> Service waypoints (study)…** directly. The fixed BSSB202 seed731 copy preserves your active battle and settings. Choose a preset, press **Load selected waypoint copy**, then **Apply one copied service callback**. Reset restores the applied preset; pending selector changes take effect on Load.
 
 The default chooses yard 3 and replaces queue point 3 with **50,0**. **Equal distance** chooses the earlier yard 2. **No yard** keeps the supplied cached destination **550,290**. **Queue gap** replaces point 1 and preserves the later unused words. Three skip presets return without selecting a destination; the active-reference and signed-limit presets expose additional compared branches. Origins stay fixed, and one callback runs per reset.
 
@@ -835,7 +847,7 @@ The plot is a modern schematic of copied intent: gold origin, selected yard in g
 
 ## Copied route costs study
 
-Open **Recovered maps → Route costs (study)…** directly. Load a preset and press **Build one copied cost field**. Gold fleet and green destination markers stay fixed. Click a grid cell to read its exact byte: costs 1–127, FF blocked or FE unvisited. The display is a modern inspection diagram of recovered data; it does not show a moving fleet or a completed travel path.
+Open **Recovered maps -> Route costs (study)…** directly. Load a preset and press **Build one copied cost field**. Gold fleet and green destination markers stay fixed. Click a grid cell to read its exact byte: costs 1–127, FF blocked or FE unvisited. The display is a modern inspection diagram of recovered data; it does not show a moving fleet or a completed travel path.
 
 For the **Encircled destination** preset, build once to reach a failed search. **Retry at deadline · same blockers** assigns the prior deadline to the source clock and demonstrates the original neighborhood-cache hold. Reset and build again, then choose **add nearby blocker** to change that cache comparison and run another failed search. No clock runs between clicks. One retry is admitted; Reset restores the applied preset while a pending selection takes effect only on Load.
 
@@ -847,7 +859,7 @@ The default queues **110,110** from fixed **100,100** toward **130,120**. **Enci
 
 ## Active navigation study
 
-Open **Recovered maps → Active navigation (study)…** directly. This separate view reuses the cost-grid renderer and supplies one controlled original prephase input. Only fleet 16 has active navigation; other tasks and policy/idle callbacks are dormant. Gold positions stay fixed and no clock runs between actions.
+Open **Recovered maps -> Active navigation (study)…** directly. This separate view reuses the cost-grid renderer and supplies one controlled original prephase input. Only fleet 16 has active navigation; other tasks and policy/idle callbacks are dormant. Gold positions stay fixed and no clock runs between actions.
 
 The default **Replan** mode calls the grid function twice and the waypoint callback once, then clears the supplied collision byte. Open water emits **110,110** from fixed **100,100**. **Wait** holds without a grid call. **Arrive** supplies an intermediate point exactly at the fleet position and invokes one waypoint callback; no fleet movement is simulated to create that input.
 
@@ -865,7 +877,7 @@ The existing Active navigation window keeps its earlier inputs. The separate com
 
 ## Navigation and movement study
 
-Open **Recovered maps → Navigation + movement (study)…** directly. This copied profile runs the original navigation prephase followed by two movement batches. Gold moves only when fleet 16's scheduler slot is visited; cyan shows the first queued point, green the cached navigation target, and the gold trail is a modern inspection aid. Other policy/idle work is dormant, with supplied test obstacles, inactive secondary data and a fixed selected-other context.
+Open **Recovered maps -> Navigation + movement (study)…** directly. This copied profile runs the original navigation prephase followed by two movement batches. Gold moves only when fleet 16's scheduler slot is visited; cyan shows the first queued point, green the cached navigation target, and the gold trail is a modern inspection aid. Other policy/idle work is dormant, with supplied test obstacles, inactive secondary data and a fixed selected-other context.
 
 Try **Until pose changes · up to 64 polls**. The default reaches **102,102** after 32 supplied polls, including the initially locked arrival. **1 supplied poll** and **32 supplied polls** expose individual transitions. The five earlier presets retain their 256-poll windows. The speed-7 preset reaches **130,120**, completes navigation and consumes the copied queue; the blocked preset can hold at **100,100** with goal 2 still active. Navigation completion retains goal 4 and does not complete a mission.
 
@@ -897,7 +909,7 @@ This establishes the phase producer and the bounded simulation gate. Samples, pa
 
 ## Clock and aircraft policy study
 
-Open **Recovered maps → Clock / aircraft policy (study)…** directly. No map or fleet selection is required first. This separate copy joins the recovered clock header to the whole bounded AI driver and aircraft policy; it preserves the active battle and settings. Nothing advances automatically.
+Open **Recovered maps -> Clock / aircraft policy (study)…** directly. No map or fleet selection is required first. This separate copy joins the recovered clock header to the whole bounded AI driver and aircraft policy; it preserves the active battle and settings. Nothing advances automatically.
 
 Choose **Exact 5000 activation · selection carry**, then **Load selected copy**:
 
@@ -913,7 +925,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.188, checks cover **886 model groups** and **463 form groups**. A fresh public checkout runs **761 model groups**, with **125 explicit skips** for optional private evidence; its form run can separately skip the optional private startup-palette comparison. The position vectors and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.189, checks cover **890 model groups** and **466 form groups**. A fresh public checkout runs **765 model groups**, with **125 explicit skips** for optional private evidence; its form run can separately skip the optional private startup-palette comparison. The position vectors and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 
@@ -995,7 +1007,7 @@ The source API `PracticeAiSharedBacking` preserves the overlapping AI task and m
 
 ## Copied idle-return study
 
-Open **Recovered maps → Idle returns (study)…** directly. The fixed BSSB202 seed731 copy starts with fleet16 supplied in return state5. **Apply one idle + navigation pass** updates its first queued destination, caches its origin and reports one requested UI refresh. Fleet origins stay fixed; the cyan line shows queue intent, not travel. **Reset** restores the applied fixture. Selectors stay pending until **Load**.
+Open **Recovered maps -> Idle returns (study)…** directly. The fixed BSSB202 seed731 copy starts with fleet16 supplied in return state5. **Apply one idle + navigation pass** updates its first queued destination, caches its origin and reports one requested UI refresh. Fleet origins stay fixed; the cyan line shows queue intent, not travel. **Reset** restores the applied fixture. Selectors stay pending until **Load**.
 
 The no-return fixture preserves selected waypoint4. Mixed returns produce two requests; the all250 diagnostic produces250, including inactive records. These supplied states are numeric comparison fixtures, not naturally valid full-world gameplay. Record selection is view-only. Original rendering, policy, pathfinding, clock pacing, movies and audio do not run in this window. Closing preserves the active battle and settings. `--render-idle-returns` exports seven actual-form controls/queue/details previews.
 
@@ -1005,7 +1017,7 @@ The no-return fixture preserves selected waypoint4. Mixed returns produce two re
 
 ### Copied carrier patrol study
 
-Open **Recovered maps → Carrier patrol (study)…** directly. The window uses its own fixed copied BSSB202 seed-731 state, with no map selection required. The default fleet 15 has four actual attached aircraft groups. **Apply one carrier policy visit** crosses the supplied timer from 4,999 to 5,000, activates four groups, reports four member visits and four UI refresh requests, and clears selected waypoint 4 to −1. Gold marks the carrier, purple marks the viewed aircraft origin, and cyan shows queued patrol intent. Aircraft origins stay fixed.
+Open **Recovered maps -> Carrier patrol (study)…** directly. The window uses its own fixed copied BSSB202 seed-731 state, with no map selection required. The default fleet 15 has four actual attached aircraft groups. **Apply one carrier policy visit** crosses the supplied timer from 4,999 to 5,000, activates four groups, reports four member visits and four UI refresh requests, and clears selected waypoint 4 to −1. Gold marks the carrier, purple marks the viewed aircraft origin, and cyan shows queued patrol intent. Aircraft origins stay fixed.
 
 Choose a different pending fixture or fleet 17, then **Load selected patrol copy**. The timer-hold fixture performs no activation; active fixtures show preserved or replaced targets, the state-1 early return, and diagnostic integer overflow. **Reset** restores the applied copy without applying pending selectors. Apply disables after one visit. The group selector and scrollable queue/details expose each attached group; Escape closes the window. The current Classic battle and settings are preserved. These supplied no-target cases do not run a moving-aircraft world or visible-target combat.
 
@@ -1031,19 +1043,19 @@ The carrier window also offers **Whole pass** scope with zero, one or two suppli
 
 ### Clock-header wave comparison
 
-Recovered maps → Generated reinforcements (study)... → Clock-header waves... runs the recovered frame-clock header around the phase driver. The ordinary Phase-gated waves window remains available with its earlier supplied clock trace. This mode supplies 40 ms sample intervals, an overdue jump at frame 65 and a repeated timestamp at frame 67. Initial phase 31 starts overdue so a first-frame refresh can be inspected before visibility clears.
+Recovered maps -> Generated reinforcements (study)... -> Clock-header waves... runs the recovered frame-clock header around the phase driver. The ordinary Phase-gated waves window remains available with its earlier supplied clock trace. This mode supplies 40 ms sample intervals, an overdue jump at frame 65 and a repeated timestamp at frame 67. Initial phase 31 starts overdue so a first-frame refresh can be inspected before visibility clears.
 
 The body sees the newly sampled time and the previous delta. On a zero interval the epilogue resets current time, game time and delta to 1 after the body has run. With initial phase 0 and the negative pause profile, frame 67 creates eight due fleets before that reset. Select a trace row to compare body and completed clocks without rewinding the current simulation. All 1,152 original before/after states and clock observations are compared, with fourteen exercised wrong-rule controls. This retains the explicit idle runtime links and zero-cell geometry; full wait/render/input, pause-deadline compensation, live AI, movement and natural pacing remain absent. The 96-frame cap is a modern inspection guard.
 
 ### Pause-compensated wave comparison
 
-Recovered maps → Generated reinforcements (study)... → Pause-compensated waves... adds the recovered pause tail after the wave driver and before the clock epilogue. It starts with a negative pause word on frames 33–35. Supplied intervals make the body see preceding deltas of 40, 160 and 40 ms, shifting active deadlines by 240 ms. Details show the per-frame shift, cumulative shift, pending deadline and selected opaque timer fields. The two earlier wave modes remain available.
+Recovered maps -> Generated reinforcements (study)... -> Pause-compensated waves... adds the recovered pause tail after the wave driver and before the clock epilogue. It starts with a negative pause word on frames 33–35. Supplied intervals make the body see preceding deltas of 40, 160 and 40 ms, shifting active deadlines by 240 ms. Details show the per-frame shift, cumulative shift, pending deadline and selected opaque timer fields. The two earlier wave modes remain available.
 
 At frame 67, seven due fleets spawn before the zero-interval clock reset. At the 96-frame inspection limit, seven fleets have spawned and one late wave remains pending. This is the expected finite checkpoint, not mission completion. The model preserves inactive minus-one timestamps, payloads, opaque bytes and unsigned wrapping across the complete 80 timed records, 1,500 primary records, four counters and global field. All 1,152 original expanded before/after states and clock observations match, with seventeen exercised wrong-rule controls. These timer fixtures do not execute full object or order simulation; idle links and zero-cell geometry remain supplied. Full wait/render/input, live AI, movement and natural pacing remain absent.
 
 ### Formation preset inspector
 
-Recovered maps → Generated reinforcements (study)... → Formation presets... loads WORLDDOM.FLT and displays its raw tags, owner bytes and 100 little-endian cell values per record. Filter all 40 records, the 24 tag-9 records or the 16 tag-10 CPU candidates. Selecting a record updates its matrix and raw value counts. The grid orientation is a modern array-index display; it does not establish fleet placement coordinates or assign unit meanings to unresolved flags.
+Recovered maps -> Generated reinforcements (study)... -> Formation presets... loads WORLDDOM.FLT and displays its raw tags, owner bytes and 100 little-endian cell values per record. Filter all 40 records, the 24 tag-9 records or the 16 tag-10 CPU candidates. Selecting a record updates its matrix and raw value counts. The grid orientation is a modern array-index display; it does not establish fleet placement coordinates or assign unit meanings to unresolved flags.
 
 The recovered loader stops at byte 16,081 of the 20,137-byte file and leaves 4,056 trailing bytes uninterpreted. The reader preserves original bytes, that trailer and unwritten table slots. Four complete original loader comparisons cover successful and failed opens with two opaque table patterns; source-derived synthetic cases cover skipped tags and modern bounds. The separate selector study records request selection with an RNG-preserving constructor callback. Actual construction, placement and live AI remain absent. Setup now verifies and copies this one additional original asset; original data is still excluded from Git.
 
@@ -1055,7 +1067,7 @@ The source draws modulo all 40 loaded slots and rejects tags other than 10. It p
 
 ### Initialized startup sequence
 
-Open **Recovered maps → Generated reinforcements (study)… → Initialized startup…**. The copied sequence combines participant completion and formation-file loading with the original late-setup, fleet-selection and AI-initialization order. Source UI refresh is represented by a request counter. The schematic map shows the source-selected fleet in gold and newly generated fleets in orange.
+Open **Recovered maps -> Generated reinforcements (study)… -> Initialized startup…**. The copied sequence combines participant completion and formation-file loading with the original late-setup, fleet-selection and AI-initialization order. Source UI refresh is represented by a request counter. The schematic map shows the source-selected fleet in gold and newly generated fleets in orange.
 
 **One supplied visit** first holds at an exact deadline, then consumes due events, then repeats that clock without duplicate creation. **Finish trace + release study heap** completes the bounded visits and supplied mode-20 cleanup. Runtime records, normalized table links and row payloads remain inspectable after release; the recorded live-lease count becomes zero. Select a trace row to inspect its historical state without changing the current sequence. Reset restores the applied setup while leaving control edits pending. Enter loads once per press; Escape closes.
 
@@ -1087,7 +1099,7 @@ Historical rows and the runtime selector inspect copies without changing source 
 
 ## Initialized waypoint movement study
 
-Open **Recovered maps → Generated reinforcements (study)… → Initialized startup → Initialized AI intent… → Waypoint movement (separate copy)…**. This starts a separate admitted-owner copy with startup seed 731 or 0 and first AI phase 31 or 32. **Prepare first waypoint** performs the six compared intent visits. **1 normal poll** then advances the recovered scheduler by two batches; fleet 16 first moves on poll 3. **32 normal polls** batches these supplied visits. **Finish + release** stops at 128 movement polls and releases the study heap.
+Open **Recovered maps -> Generated reinforcements (study)… -> Initialized startup -> Initialized AI intent… -> Waypoint movement (separate copy)…**. This starts a separate admitted-owner copy with startup seed 731 or 0 and first AI phase 31 or 32. **Prepare first waypoint** performs the six compared intent visits. **1 normal poll** then advances the recovered scheduler by two batches; fleet 16 first moves on poll 3. **32 normal polls** batches these supplied visits. **Finish + release** stops at 128 movement polls and releases the study heap.
 
 The world map shows the destination and fleet position; a fixed local zoom makes the small integer steps visible. The source selection remains fleet 14 / unit 20 while fleet 16 moves. By poll 128, seed 731 moves from 230,420 to 230,412; seed 0 moves from 240,200 to 248,208. Select historical trace rows to inspect past positions, cursor and completed cycles. Reset restores the applied copy while retaining pending edits; Enter loads once per press. Close stays visible when the content scrolls.
 
