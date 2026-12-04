@@ -29,6 +29,33 @@ namespace FleetLab
                 throw new NotSupportedException("Only one compared startup-rate C40 core.");
             return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,random,orders);
         }
+        internal static PracticeScenarioFlightFrame ApplyAfterFifthAI(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,uint random,byte[] orders)
+        {
+            if(old==null||old.Visit!=127||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||old.Phase!=0x13579c5f||old.Cursor!=16||old.Cycles!=4||clock!=old.Clock+40||phase!=0x13579c60||orders==null||orders.Length!=78000)
+                throw new NotSupportedException("Only one compared startup-rate C60 core.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,random,orders);
+        }
+        internal static PracticeScenarioFlightFrame ApplyFourthCycle(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase)
+        {
+            if(old==null||old.Visit<96||old.Visit>=127||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||phase!=old.Phase+1||phase<0x13579c41||phase>0x13579c5f)throw new NotSupportedException("Only compared startup1000 cores97..127.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000);
+        }
+        internal static PracticeScenarioFlightFrame ApplyAfterSixthAI(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,uint random,byte[] orders)
+        {
+            if(old==null||old.Visit!=159||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||old.Phase!=0x13579c7f||old.Cursor!=20||old.Cycles!=5||clock!=old.Clock+40||phase!=0x13579c80||orders==null||orders.Length!=78000)
+                throw new NotSupportedException("Only one compared startup-rate C80 core.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,random,orders);
+        }
+        internal static PracticeScenarioFlightFrame ApplyFifthCycle(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase)
+        {
+            if(old==null||old.Visit<128||old.Visit>=159||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||phase!=old.Phase+1||phase<0x13579c61||phase>0x13579c7f)throw new NotSupportedException("Only compared startup1000 cores129..159.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000);
+        }
+        internal static PracticeScenarioFlightFrame ApplyFiringWindow(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase)
+        {
+            if(old==null||old.Visit<160||old.Visit>=165||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||phase!=old.Phase+1||phase<0x13579c81||phase>0x13579c85)throw new NotSupportedException("Only compared startup1000 firing-boundary cores161..165.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000);
+        }
         static PracticeScenarioFlightFrame ApplyProfile(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,int timingScale)
         {
             if(old==null||clock!=unchecked(old.Clock+40)||old.Visit<64||old.Visit>=95||phase!=old.Phase+1||phase<0x13579c21||phase>0x13579c3f)
@@ -58,7 +85,7 @@ namespace FleetLab
                 :PracticeFiringOrders.AdvanceScenarioContinuation(ranges,visibility,rates,weapons,units,objects,orderOverride??old.CopyRegion("PrimaryOrders"),clock,0,0,phase);
             Created=consumer.CreatedObjects;Consumed=consumer.ConsumedOrders;Rejected=consumer.RejectedOrders;
             LastTarget=consumer.Objects.LastTargetFleet;
-            Random=PracticeScenarioRequestCore.SelectLaunchMedia(impact.State.RandomState,consumer,
+            Random=phase==0x13579c80?PracticeScenarioRequestCore.SelectC80LaunchMedia(impact.State.RandomState,consumer,old.LaunchSignalWord,phase,out Movie,out LaunchSignal,out MediaRandomCalls):PracticeScenarioRequestCore.SelectLaunchMedia(impact.State.RandomState,consumer,
                 old.LaunchSignalWord,out Movie,out LaunchSignal,out MediaRandomCalls);
             var effects=new PracticeVisualPool(impact.State.CopyEffectPool(),visuals).Advance();Effects=effects.Count;
             byte[] timed=consumer.Objects.CopyTimedPool(),orders=consumer.CopyOrderPool();

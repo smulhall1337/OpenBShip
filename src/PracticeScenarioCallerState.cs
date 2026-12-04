@@ -74,6 +74,78 @@ namespace FleetLab
             var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
             return new PracticeScenarioCallerState(world,records);
         }
+        internal PracticeScenarioCallerState CompleteFifthDecision()
+        {
+            if(!CanCompleteFifthDecision)throw new InvalidOperationException("Only one compared fifth AI core after startup1000 core127.");
+            var before=Current.Completed;uint sample=unchecked(before.CurrentMilliseconds+40);
+            var body=before.BeginFrame(sample,0);
+            if(body.DeltaMilliseconds!=40||body.GameMilliseconds!=Current.World.Clock+40||!body.WorldWaitSatisfied(sample))throw new NotSupportedException("Compared caller duration/sample required.");
+            var world=WorldState.CompleteFifthDecision();if(world.Current.Clock!=body.GameMilliseconds)throw new InvalidOperationException("C60 caller/world clock mismatch.");
+            var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
+            return new PracticeScenarioCallerState(world,records);
+        }
+        internal bool CanAdvanceFourthCycle{get{return WorldState.CanAdvanceFourthCycle;}}
+        internal bool CanCompleteFifthDecision{get{return WorldState.CanCompleteFifthDecision;}}
+        internal PracticeScenarioCallerState AdvanceFourthCycle()
+        {
+            if(!CanAdvanceFourthCycle)throw new InvalidOperationException("Separate startup1000 cores97..127 only.");
+            var before=Current.Completed;uint sample=unchecked(before.CurrentMilliseconds+40);var body=before.BeginFrame(sample,0);
+            if(body.DeltaMilliseconds!=40||body.GameMilliseconds!=Current.World.Clock+40||!body.WorldWaitSatisfied(sample))throw new NotSupportedException("Compared40ms caller only.");
+            var world=WorldState.AdvanceFourthCycle();if(world.Current.Clock!=body.GameMilliseconds)throw new InvalidOperationException("Fourth cycle caller/world clock mismatch.");
+            var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
+            return new PracticeScenarioCallerState(world,records);
+        }
+        internal PracticeScenarioCallerState CompleteSixthDecision()
+        {
+            if(!CanCompleteSixthDecision)throw new InvalidOperationException("Only one compared sixth AI core after startup1000 core159.");
+            var before=Current.Completed;uint sample=unchecked(before.CurrentMilliseconds+40);
+            var body=before.BeginFrame(sample,0);
+            if(body.DeltaMilliseconds!=40||body.GameMilliseconds!=Current.World.Clock+40||!body.WorldWaitSatisfied(sample))throw new NotSupportedException("Compared caller duration/sample required.");
+            var world=WorldState.CompleteSixthDecision();if(world.Current.Clock!=body.GameMilliseconds)throw new InvalidOperationException("C80 caller/world clock mismatch.");
+            var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
+            return new PracticeScenarioCallerState(world,records);
+        }
+        internal bool CanAdvanceFifthCycle{get{return WorldState.CanAdvanceFifthCycle;}}
+        internal bool CanCompleteSixthDecision{get{return WorldState.CanCompleteSixthDecision;}}
+        internal PracticeScenarioCallerState AdvanceFifthCycle()
+        {
+            if(!CanAdvanceFifthCycle)throw new InvalidOperationException("Separate startup1000 cores129..159 only.");
+            var before=Current.Completed;uint sample=unchecked(before.CurrentMilliseconds+40);var body=before.BeginFrame(sample,0);
+            if(body.DeltaMilliseconds!=40||body.GameMilliseconds!=Current.World.Clock+40||!body.WorldWaitSatisfied(sample))throw new NotSupportedException("Compared40ms caller only.");
+            var world=WorldState.AdvanceFifthCycle();if(world.Current.Clock!=body.GameMilliseconds)throw new InvalidOperationException("Fifth cycle caller/world clock mismatch.");
+            var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
+            return new PracticeScenarioCallerState(world,records);
+        }
+        internal bool CanAdvanceFiringWindow{get{return WorldState.CanAdvanceFiringWindow;}}
+        internal PracticeScenarioCallerState AdvanceFiringWindow()
+        {
+            if(!CanAdvanceFiringWindow)throw new InvalidOperationException("Separate startup1000 firing-boundary cores161..165 only.");
+            var before=Current.Completed;uint sample=unchecked(before.CurrentMilliseconds+40);var body=before.BeginFrame(sample,0);
+            if(body.DeltaMilliseconds!=40||body.GameMilliseconds!=Current.World.Clock+40||!body.WorldWaitSatisfied(sample))throw new NotSupportedException("Compared40ms caller only.");
+            var world=WorldState.AdvanceFiringWindow();if(world.Current.Clock!=body.GameMilliseconds)throw new InvalidOperationException("Firing-boundary caller/world clock mismatch.");
+            var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
+            return new PracticeScenarioCallerState(world,records);
+        }
+        // Modern comparison orchestration over the already verified source
+        // phase actions. Earlier manual entrypoints retain their own fences.
+        internal bool CanAdvanceCompared{get{return WorldState.TimingScale==1000&&Current.World.Visit<165;}}
+        internal PracticeScenarioCallerState AdvanceCompared()
+        {
+            if(!CanAdvanceCompared)throw new InvalidOperationException("Only the compared startup1000 sequence through165/C85.");
+            if(CanAdvance)return Advance();
+            if(CanCompleteFourthDecision)return CompleteFourthDecision();
+            if(CanAdvanceFourthCycle)return AdvanceFourthCycle();
+            if(CanCompleteFifthDecision)return CompleteFifthDecision();
+            if(CanAdvanceFifthCycle)return AdvanceFifthCycle();
+            if(CanCompleteSixthDecision)return CompleteSixthDecision();
+            if(CanAdvanceFiringWindow)return AdvanceFiringWindow();
+            throw new NotSupportedException("Uncompared phase in bounded world runner.");
+        }
+        internal PracticeScenarioCallerState AdvanceComparedTo(int visit)
+        {
+            if(visit<Current.World.Visit||visit>165)throw new ArgumentOutOfRangeException("visit");
+            var state=this;while(state.Current.World.Visit<visit)state=state.AdvanceCompared();return state;
+        }
         internal PracticeScenarioCallerState AdvanceTo(int visit)
         {
             if(visit<Current.World.Visit||visit>95)throw new ArgumentOutOfRangeException("visit");

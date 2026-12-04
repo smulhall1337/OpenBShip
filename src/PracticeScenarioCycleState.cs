@@ -66,7 +66,7 @@ namespace FleetLab
     internal sealed class PracticeScenarioCycleState
     {
         internal const int MaximumVisits=32,LastFollowingVisit=63,LastThirdVisit=95;
-        enum CycleSegment { First, Following, Third }
+        enum CycleSegment { First, Following, Third, Fourth, Fifth, FiringWindow }
         readonly ReadOnlyCollection<PracticeScenarioCycleRecord> history;
         readonly PracticeOwnerVisibilityRules visibility;
         internal readonly PracticeScenarioStartup Startup;
@@ -136,6 +136,26 @@ namespace FleetLab
             if(!CanAdvanceFollowingCycle||visit<Current.Visit||visit>LastFollowingVisit)throw new ArgumentOutOfRangeException("visit","Choose a following compared visit through63, before the third AI decision.");
             var next=this;while(next.Current.Visit<visit)next=next.AdvanceFollowingCycle();return next;
         }
+        internal bool CanAdvanceFourthCycle{get{return TimingScale==1000&&Current.Visit>=96&&Current.Visit<127;}}
+        internal bool CanCompleteFifthDecision{get{return TimingScale==1000&&Current.Visit==127&&Current.Phase==0x13579c5f&&Current.Cursor==16&&Current.Cycles==4;}}
+        internal PracticeScenarioCycleState AdvanceFourthCycle()
+        {
+            if(!CanAdvanceFourthCycle)throw new InvalidOperationException("Only separate startup1000 fourth-cycle cores97..127.");
+            return AdvanceUnaligned(CycleSegment.Fourth);
+        }
+        internal bool CanAdvanceFifthCycle{get{return TimingScale==1000&&Current.Visit>=128&&Current.Visit<159;}}
+        internal bool CanCompleteSixthDecision{get{return TimingScale==1000&&Current.Visit==159&&Current.Phase==0x13579c7f&&Current.Cursor==20&&Current.Cycles==5;}}
+        internal PracticeScenarioCycleState AdvanceFifthCycle()
+        {
+            if(!CanAdvanceFifthCycle)throw new InvalidOperationException("Only separate startup1000 fifth-cycle cores129..159.");
+            return AdvanceUnaligned(CycleSegment.Fifth);
+        }
+        internal bool CanAdvanceFiringWindow{get{return TimingScale==1000&&Current.Visit>=160&&Current.Visit<165;}}
+        internal PracticeScenarioCycleState AdvanceFiringWindow()
+        {
+            if(!CanAdvanceFiringWindow)throw new InvalidOperationException("Only separate startup1000 firing-boundary cores161..165.");
+            return AdvanceUnaligned(CycleSegment.FiringWindow);
+        }
         internal PracticeScenarioCycleState AdvanceThirdCycle()
         {
             if(!CanAdvanceThirdCycle)throw new InvalidOperationException("Complete C20, then advance only through the compared C3F core.");
@@ -175,7 +195,7 @@ namespace FleetLab
                 }
                 RequireNoSecondaryContact(fleets,secondary,slots);schedule=plan.Next;
             }
-            var flight=segment==CycleSegment.Third?(TimingScale==1000?PracticeScenarioFlightFrame.ApplyStartupRate(Startup.Programs,old,fleets,ships,clock,phase):PracticeScenarioFlightFrame.Apply(Startup.Programs,old,fleets,ships,clock,phase)):null;
+            var flight=segment==CycleSegment.FiringWindow?PracticeScenarioFlightFrame.ApplyFiringWindow(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Fifth?PracticeScenarioFlightFrame.ApplyFifthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Fourth?PracticeScenarioFlightFrame.ApplyFourthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Third?(TimingScale==1000?PracticeScenarioFlightFrame.ApplyStartupRate(Startup.Programs,old,fleets,ships,clock,phase):PracticeScenarioFlightFrame.Apply(Startup.Programs,old,fleets,ships,clock,phase)):null;
             if(flight!=null){fleets=flight.CopyRegion("Fleets");ships=flight.CopyRegion("Ships");}
             fleets=visibility.Apply(fleets,0,0,0,0,old.SelectedFleet).CopyFleetPool();
             var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,fleets,ships,shared,schedule,clock,phase,waypoint,visited.ToArray(),moved,resources,flight));
@@ -200,6 +220,30 @@ namespace FleetLab
             foreach(int slot in slots)if(I(decision.Fleets,slot*492)!=2)throw new NotSupportedException("Compared C40 scheduler visits installations only.");
             if(poll.Next.BatchStart!=20||poll.Next.CompletedCycles!=3)throw new NotSupportedException("Compared C40 scheduler endpoint.");
             var flight=PracticeScenarioFlightFrame.ApplyAfterFourthAI(Startup.Programs,old,decision.Fleets,decision.Ships,old.Clock+40,0x13579c40,decision.Random,decision.Orders);
+            byte[] fleets=visibility.Apply(flight.CopyRegion("Fleets"),0,0,0,0,old.SelectedFleet).CopyFleetPool();
+            var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,decision,fleets,poll.Next,slots,flight));
+            return new PracticeScenarioCycleState(Startup,visibility,records,TimingScale);
+        }
+        internal PracticeScenarioCycleState CompleteFifthDecision()
+        {
+            if(!CanCompleteFifthDecision)throw new InvalidOperationException("Complete the startup-rate caller through127/C5F before the separate fifth AI core.");
+            var old=Current;var decision=PracticeScenarioOwnerEngine.Fifth(Startup,old);
+            var poll=new PracticeFleetScheduler(old.Cursor,old.Cycles).TakeWorldPoll(false);int[] slots=poll.CopySlots();
+            foreach(int slot in slots)if(I(decision.Fleets,slot*492)!=2)throw new NotSupportedException("Compared C60 scheduler visits installations only.");
+            if(poll.Next.BatchStart!=24||poll.Next.CompletedCycles!=4)throw new NotSupportedException("Compared C60 scheduler endpoint.");
+            var flight=PracticeScenarioFlightFrame.ApplyAfterFifthAI(Startup.Programs,old,decision.Fleets,decision.Ships,old.Clock+40,0x13579c60,decision.Random,decision.Orders);
+            byte[] fleets=visibility.Apply(flight.CopyRegion("Fleets"),0,0,0,0,old.SelectedFleet).CopyFleetPool();
+            var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,decision,fleets,poll.Next,slots,flight));
+            return new PracticeScenarioCycleState(Startup,visibility,records,TimingScale);
+        }
+        internal PracticeScenarioCycleState CompleteSixthDecision()
+        {
+            if(!CanCompleteSixthDecision)throw new InvalidOperationException("Complete the startup-rate caller through159/C7F before the separate sixth AI core.");
+            var old=Current;var decision=PracticeScenarioOwnerEngine.Sixth(Startup,old);
+            var poll=new PracticeFleetScheduler(old.Cursor,old.Cycles).TakeWorldPoll(false);int[] slots=poll.CopySlots();
+            foreach(int slot in slots)if(I(decision.Fleets,slot*492)!=2)throw new NotSupportedException("Compared C80 scheduler visits installations only.");
+            if(poll.Next.BatchStart!=28||poll.Next.CompletedCycles!=5)throw new NotSupportedException("Compared C80 scheduler endpoint.");
+            var flight=PracticeScenarioFlightFrame.ApplyAfterSixthAI(Startup.Programs,old,decision.Fleets,decision.Ships,old.Clock+40,0x13579c80,decision.Random,decision.Orders);
             byte[] fleets=visibility.Apply(flight.CopyRegion("Fleets"),0,0,0,0,old.SelectedFleet).CopyFleetPool();
             var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,decision,fleets,poll.Next,slots,flight));
             return new PracticeScenarioCycleState(Startup,visibility,records,TimingScale);

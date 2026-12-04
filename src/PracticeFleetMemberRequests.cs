@@ -11,6 +11,7 @@ namespace FleetLab
         internal FleetMemberRequestSink(byte[] orders,bool originalEquipment){Orders=(byte[])orders.Clone();Random=731;this.originalEquipment=originalEquipment;}
         FleetMemberRequestSink(byte[] orders,uint random){Orders=(byte[])orders.Clone();Random=random;scenario205=true;originalEquipment=true;}
         internal static FleetMemberRequestSink Scenario205(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579c20)throw new NotSupportedException("Only the third aligned205 request boundary");return new FleetMemberRequestSink(orders,random);}
+        internal static FleetMemberRequestSink Scenario205C80(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579c80)throw new NotSupportedException("Only the separately compared C80 request boundary");return new FleetMemberRequestSink(orders,random);}
         internal void Apply(byte[] ships,byte[] fleets,int source,int target){if(scenario205){Orders=FleetMemberCellRequests.ApplyScenario205(ships,fleets,Orders,source,target,Random,out Random);ScenarioAttempts++;}else Orders=FleetMemberCellRequests.Apply(ships,fleets,Orders,source,target,Random,out Random,originalEquipment);}
 
     }
