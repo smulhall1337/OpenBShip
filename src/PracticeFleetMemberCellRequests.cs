@@ -76,6 +76,43 @@ internal sealed class FleetMemberCellRequests
         var state=new FleetMemberCellRequests{ships=ships,fleets=fleets,orders=orders,sourceUnit=source,targetFleet=target,weapon=weapon,random=seed,originalEquipment=true};
         int visibility=fleets[target*492+467];Need(visibility>=0&&visibility<=3,"D00visibility");if(visibility!=0)state.RunNonCompound(visibility);randomAfter=state.random;return state.orders;
     }
+    internal static byte[] ApplyScenario205D60(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,uint phase,out uint randomAfter)
+    {
+        Need(phase==0x13579d60&&ships!=null&&ships.Length==402000&&fleets!=null&&fleets.Length==123000&&orders!=null&&orders.Length==78000,"Only full D60request pools");
+        Need(source>=0&&source<1500&&target>=0&&target<250&&W(ships,source*268+4)==source&&W(fleets,target*492+4)==target,"D60request identities");
+        int parent=W(ships,source*268+12),kind=I(fleets,target*492),weapon=I(ships,source*268+84);
+        Need(I(ships,source*268)==10&&weapon==27&&(parent==145||parent==149||parent==153)&&I(fleets,parent*492)==3&&I(fleets,parent*492+472)==9&&I(fleets,parent*492+476)==2,"Only observed activepatrol helicopter F227");
+        Need(kind==1||kind==11,"D60 noncompound targets only");
+        var state=new FleetMemberCellRequests{ships=ships,fleets=fleets,orders=orders,sourceUnit=source,targetFleet=target,weapon=weapon,random=seed,originalEquipment=true};
+        int visibility=fleets[target*492+467];Need(visibility>=0&&visibility<=3,"D60visibility");if(visibility!=0)state.RunNonCompound(visibility);randomAfter=state.random;return state.orders;
+    }
+    internal static byte[] ApplyScenario205DC0(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,uint phase,out uint randomAfter)
+    {
+        Need(phase==0x13579dc0&&ships!=null&&ships.Length==402000&&fleets!=null&&fleets.Length==123000&&orders!=null&&orders.Length==78000,"Only full DC0request pools");
+        Need(source>=0&&source<1500&&target>=0&&target<250&&W(ships,source*268+4)==source&&W(fleets,target*492+4)==target,"DC0request identities");
+        int parent=W(ships,source*268+12),kind=I(fleets,target*492),weapon=I(ships,source*268+84);
+        Need(I(ships,source*268)==10&&weapon==27&&(parent==145||parent==149||parent==153)&&I(fleets,parent*492)==3&&I(fleets,parent*492+472)==9&&I(fleets,parent*492+476)==2,"Only observed activepatrol helicopter F227");
+        Need(kind==1||kind==11,"DC0 noncompound targets only");
+        var state=new FleetMemberCellRequests{ships=ships,fleets=fleets,orders=orders,sourceUnit=source,targetFleet=target,weapon=weapon,random=seed,originalEquipment=true};
+        int visibility=fleets[target*492+467];Need(visibility>=0&&visibility<=3,"DC0visibility");if(visibility!=0)state.RunNonCompound(visibility);randomAfter=state.random;return state.orders;
+    }
+    // RIP41D080 returns at41D09B on visibility0 before a target-kind selector.
+    // The separate DA0 profile reaches seven weapon15 requests toward active
+    // helicopter145, under the requesting owner view. Compound selection is unsupported.
+    internal static byte[] ApplyScenario205DA0(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,uint phase,out uint randomAfter)
+    {
+        Need(phase==0x13579da0&&ships!=null&&ships.Length==402000&&fleets!=null&&fleets.Length==123000&&orders!=null&&orders.Length==78000,"Complete DA0 request pools");
+        Need(source>=0&&source<1500&&target>=0&&target<250&&W(ships,source*268+4)==source&&W(fleets,target*492+4)==target,"DA0 identities");
+        int kind=I(fleets,target*492);
+        if(kind==1||kind==11)return ApplyScenario205(ships,fleets,orders,source,target,seed,out randomAfter);
+        Need(target==145&&kind==3&&I(fleets,target*492+472)==9&&I(fleets,target*492+476)==2&&I(ships,source*268+84)==15&&Array.IndexOf(new[]{305,307,311,315,317,324,328},source)>=0,"Only observed145/weapon15 DA0 profile; unit="+source+" kind="+kind+" visibility="+fleets[target*492+467]+" state="+I(fleets,target*492+472)+" mode="+I(fleets,target*492+476));
+        // 41D080 dispatches on visibility in the current owner's pass. The
+        // three selector entries41CCA1/41CE1B/41CFC8 special-case only kind2;
+        // kind3 uses the existing noncompound kernel. A later final view can
+        // have a different visibility byte and must not replace this input.
+        var state=new FleetMemberCellRequests{ships=ships,fleets=fleets,orders=orders,sourceUnit=source,targetFleet=target,weapon=15,random=seed,originalEquipment=true};
+        int visibility=fleets[target*492+467];Need(visibility>=0&&visibility<=3,"DA0 request-time visibility");if(visibility!=0)state.RunNonCompound(visibility);randomAfter=state.random;return state.orders;
+    }
     internal static byte[] ApplyScenario205(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,out uint randomAfter)
     {
         Need(ships!=null&&ships.Length==402000&&fleets!=null&&fleets.Length==123000&&orders!=null&&orders.Length==78000,"Complete scenario request pools");

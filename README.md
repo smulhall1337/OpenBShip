@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.194**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.195**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -75,6 +75,16 @@ Direct original-capture SHA256 goldens cover 120 complete startup buffers, 480 c
 The joined original core comparison covers 136 complete core/following buffers across the same four histories. Its 352-byte source range retains 24 call sites and their gates, ending before the selection-cache update and remaining presentation work. The real 375 terrain objects, 64 secondary objects, full 65 SCN columns and observed AI backing are preserved. The original comparison uses an exact 40 ms tick endpoint and owned pixel buffers; this modern schematic study advances neither a wall-clock wait nor the original pixel-copy path. This remains a bounded first-core comparison, with natural frame pacing and full Practice still incomplete.
 
 The comparison supplies clock 12345 and initial phase `0x13579BDF`, retained through startup and arrivals. The recovered source prefix advances it to `0x13579BE0` for the first decision and `0x13579BE1` for the following unaligned return; no post-startup phase replacement is used. Direct original captures verify 64 complete first-decision buffers and 68 following-pass buffers across the same four histories. The comparison backing includes 16 supplied A7 guard bytes and 544 zero tail bytes; this is an observed fixture, not a recovered natural movement allocation. Neutral numbering word 0 and CD-filled diagnostic AI rows remain supplied inputs. Game state 5, view context 7 and local owner 0 are distinct inputs; difficulty is 3. File, clock, UI and allocation endpoints were explicit original-comparison adapters. The default raw owner-control value 1 admits neutral and CPU participant 1; human participant 0 and empty slots 2–3 skip. Natural application/frame timing, later aligned decisions, movement/combat integration, full campaign and playable Practice remain incomplete. Classic battles retain their accepted presentation and rules. `--render-scenario-startup` exports fifteen previews; the focused UI check covers six form groups, including simulated released/still-held Enter and Escape behavior on focus return. Physical keyboard/scaling acceptance remains a separate check.
+
+## Installation hit and later volleys
+
+Open **Recovered maps -> Installation hit and later volleys (study)...**. This separate copied BSSB205 study preloads core400 and stops at480. Use **Prepare expiry: seed143514006 / core454**, then **One frame**: core455 clears local cell X1,Y5, reduces installation unit144 from HP2 to1 and deducts150 from player0's source score field. No explosion effect or destruction occurs. The gold outline marks that fixed inspected cell; it is a modern aid.
+
+For the repeated volley, load seed0, set **Target core** to462, run, then advance one frame. Core463 creates one timed object. The producer details at416/448/480 distinguish requested cells from the following firing consumer. Recorded history changes the view; Reset restores the loaded400 copy. Essential controls, scrolling details, Enter/Escape edge handling and clean close follow the earlier studies.
+
+The local grid uses original cell codes and coordinates: rows are X and columns are Y. Its colors and labels are schematic. The score readout shows the change since400 because the controlled initial score bytes are diagnostic fill. The recovered nonlethal installation path reuses the segment calculation with an explicit adapter for the full participant records' +16 score fields; existing damage APIs retain their earlier admission limits.
+
+Independent original captures, sealed data replays and a fresh maintained source replay agree across four481-record histories:34,632 complete buffers,1,920 caller headers and the separately captured producer boundaries. These records use fixed40ms samples and an explicit startup timing value; they do not establish481 turns, natural pacing, full playable Practice or a completed game. The earlier365 study keeps its stopping point. Classic controls and accepted cinematic presentation remain unchanged.
 
 ## World cycles and continuing volley
 

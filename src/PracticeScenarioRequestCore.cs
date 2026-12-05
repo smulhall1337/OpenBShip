@@ -117,6 +117,12 @@ namespace FleetLab
             var random=new NativeRandom(state);movie=-1;signal=priorSignal;byte[] timed=consumer.Objects.CopyTimedPool(),ships=consumer.Objects.CopyShipPool();
             foreach(int slot in consumer.CopyCreatedSlots()){int at=slot*268,source=W(timed,at+16),weapon=I(timed,at);if(consumer.CreatedObjects!=1||weapon!=18||source!=328||I(ships,source*268)!=1||priorSignal!=1)throw new NotSupportedException("Only compared source328/class1/weapon18 repeat launch with retained signal1.");movie=ClassicWeapons.Movie(1,weapon,random.Next());signal=1;}draws=random.Calls;return random.State;
         }
+        internal static uint SelectDAFRepeated328Media(uint state,PracticeFiringOrderUpdate consumer,int priorSignal,uint phase,out int movie,out int signal,out int draws)
+        {
+            if(phase!=0x13579daf)throw new NotSupportedException("Only separately compared DAF repeat-launch media.");
+            var random=new NativeRandom(state);movie=-1;signal=priorSignal;byte[] timed=consumer.Objects.CopyTimedPool(),ships=consumer.Objects.CopyShipPool();
+            foreach(int slot in consumer.CopyCreatedSlots()){int at=slot*268,source=W(timed,at+16),weapon=I(timed,at);if(consumer.CreatedObjects!=1||weapon!=18||source!=328||I(ships,source*268)!=1||priorSignal!=1)throw new NotSupportedException("Only compared source328/class1/weapon18 repeat launch with retained signal1.");movie=ClassicWeapons.Movie(1,weapon,random.Next());signal=1;}draws=random.Calls;return random.State;
+        }
         internal static uint SelectLaunchMedia(uint state,PracticeFiringOrderUpdate consumer,int priorSignal,
             out int movie,out int signal,out int draws)
         {

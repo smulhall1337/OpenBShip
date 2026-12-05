@@ -6,7 +6,7 @@ namespace FleetLab
 {
     internal sealed class FleetMemberRequestSink
     {
-        internal byte[] Orders;internal uint Random;readonly bool originalEquipment;readonly bool scenario205;bool d00;internal int ScenarioAttempts;
+        internal byte[] Orders;internal uint Random;readonly bool originalEquipment;readonly bool scenario205;bool d00;bool d60;bool dc0;bool da0;internal int ScenarioAttempts;
         internal FleetMemberRequestSink(byte[] orders):this(orders,false){}
         internal FleetMemberRequestSink(byte[] orders,bool originalEquipment){Orders=(byte[])orders.Clone();Random=731;this.originalEquipment=originalEquipment;}
         FleetMemberRequestSink(byte[] orders,uint random){Orders=(byte[])orders.Clone();Random=random;scenario205=true;originalEquipment=true;}
@@ -15,7 +15,10 @@ namespace FleetLab
         internal static FleetMemberRequestSink Scenario205CE0(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579ce0)throw new NotSupportedException("Only separate CE0requestboundary");return new FleetMemberRequestSink(orders,random);}
         internal static FleetMemberRequestSink Scenario205D00(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579d00)throw new NotSupportedException("Only separate D00requestboundary");var sink=new FleetMemberRequestSink(orders,random);sink.d00=true;return sink;}
         internal static FleetMemberRequestSink Scenario205D40(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579d40)throw new NotSupportedException("Only separate D40requestboundary");return new FleetMemberRequestSink(orders,random);}
-        internal void Apply(byte[] ships,byte[] fleets,int source,int target){if(scenario205){Orders=d00?FleetMemberCellRequests.ApplyScenario205D00(ships,fleets,Orders,source,target,Random,0x13579d00,out Random):FleetMemberCellRequests.ApplyScenario205(ships,fleets,Orders,source,target,Random,out Random);ScenarioAttempts++;}else Orders=FleetMemberCellRequests.Apply(ships,fleets,Orders,source,target,Random,out Random,originalEquipment);}
+        internal static FleetMemberRequestSink Scenario205D60(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579d60)throw new NotSupportedException("Only separate D60 request boundary");var sink=new FleetMemberRequestSink(orders,random);sink.d60=true;return sink;}
+        internal static FleetMemberRequestSink Scenario205DA0(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579da0)throw new NotSupportedException("Only separate DA0requestboundary");var sink=new FleetMemberRequestSink(orders,random);sink.da0=true;return sink;}
+        internal static FleetMemberRequestSink Scenario205DC0(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579dc0)throw new NotSupportedException("Only separate DC0 request boundary");var sink=new FleetMemberRequestSink(orders,random);sink.dc0=true;return sink;}
+        internal void Apply(byte[] ships,byte[] fleets,int source,int target){if(scenario205){Orders=da0?FleetMemberCellRequests.ApplyScenario205DA0(ships,fleets,Orders,source,target,Random,0x13579da0,out Random):dc0?FleetMemberCellRequests.ApplyScenario205DC0(ships,fleets,Orders,source,target,Random,0x13579dc0,out Random):d60?FleetMemberCellRequests.ApplyScenario205D60(ships,fleets,Orders,source,target,Random,0x13579d60,out Random):d00?FleetMemberCellRequests.ApplyScenario205D00(ships,fleets,Orders,source,target,Random,0x13579d00,out Random):FleetMemberCellRequests.ApplyScenario205(ships,fleets,Orders,source,target,Random,out Random);ScenarioAttempts++;}else Orders=FleetMemberCellRequests.Apply(ships,fleets,Orders,source,target,Random,out Random,originalEquipment);}
 
     }
     public sealed class PracticeFleetQueuedCell

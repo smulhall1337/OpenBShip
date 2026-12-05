@@ -66,7 +66,7 @@ namespace FleetLab
     internal sealed class PracticeScenarioCycleState
     {
         internal const int MaximumVisits=32,LastFollowingVisit=63,LastThirdVisit=95;
-        enum CycleSegment { First, Following, Third, Fourth, Fifth, FiringWindow, Sixth, Seventh, Eighth, Ninth, NinthTail, Later }
+        enum CycleSegment { First, Following, Third, Fourth, Fifth, FiringWindow, Sixth, Seventh, Eighth, Ninth, NinthTail, Later, PostExpiry, LaterImpact }
         readonly ReadOnlyCollection<PracticeScenarioCycleRecord> history;
         readonly PracticeOwnerVisibilityRules visibility;
         internal readonly PracticeScenarioStartup Startup;
@@ -106,7 +106,7 @@ namespace FleetLab
         static int ConsumeResource(byte[] ships,byte[] fleets,int slot,CycleSegment segment)
         {
             int at=slot*492;
-            if(I(fleets,at)!=5||W(fleets,at+6)!=1||I(fleets,at+472)!=0||I(fleets,at+476)!=1||(W(fleets,at+40)!=-1&&segment!=CycleSegment.Seventh&&segment!=CycleSegment.Eighth&&segment!=CycleSegment.Ninth&&segment!=CycleSegment.NinthTail&&segment!=CycleSegment.Later)||fleets[at+485]!=(segment==CycleSegment.First?0:2))
+            if(I(fleets,at)!=5||W(fleets,at+6)!=1||I(fleets,at+472)!=0||I(fleets,at+476)!=1||(W(fleets,at+40)!=-1&&segment!=CycleSegment.Seventh&&segment!=CycleSegment.Eighth&&segment!=CycleSegment.Ninth&&segment!=CycleSegment.NinthTail&&segment!=CycleSegment.Later&&segment!=CycleSegment.PostExpiry&&segment!=CycleSegment.LaterImpact)||fleets[at+485]!=(segment==CycleSegment.First?0:2))
                 throw new NotSupportedException("Only the compared idle CPU AWACS resource visit is admitted.");
             int associated=W(fleets,at+8);if(associated<0||associated>=1500)throw new InvalidDataException("Associated AWACS unit.");int home=W(ships,associated*268+12);
             if(home<0||home>=250)throw new InvalidDataException("Associated home fleet.");
@@ -163,6 +163,62 @@ namespace FleetLab
         {
             if(!CanAdvanceSeventhCycle)throw new InvalidOperationException("Only separate scenario193..223 continuation.");
             return AdvanceUnaligned(CycleSegment.Seventh);
+        }
+        internal bool CanAdvanceLaterImpact{get{return TimingScale==1000&&Current.Visit>=400&&Current.Visit<480&&Current.Visit!=415&&Current.Visit!=447&&Current.Visit!=479;}}
+        internal PracticeScenarioCycleState AdvanceLaterImpact(){if(!CanAdvanceLaterImpact)throw new InvalidOperationException("Only compared401..479 unaligned continuation.");return AdvanceUnaligned(CycleSegment.LaterImpact);}
+        internal bool CanCompleteFourteenthDecision{get{return TimingScale==1000&&Current.Visit==415&&Current.Phase==0x13579d7f&&Current.Cursor==52&&Current.Cycles==13;}}
+        internal PracticeScenarioCycleState CompleteFourteenthDecision()
+        {
+            if(!CanCompleteFourteenthDecision)throw new InvalidOperationException("Complete the startup-rate caller through415/D7F before the separate fourteenth AI core.");
+            var old=Current;var decision=PracticeScenarioOwnerEngine.Fourteenth(Startup,old);
+            var poll=new PracticeFleetScheduler(old.Cursor,old.Cycles).TakeWorldPoll(false);int[] slots=poll.CopySlots();
+            foreach(int slot in slots)if(!PracticeAircraftResourceBatch.IsRecordedEarlySkip(decision.Fleets,slot*492))throw new NotSupportedException("Compared D80 scheduler admits only existing early-return kinds.");
+            if(poll.Next.BatchStart!=60||poll.Next.CompletedCycles!=13)throw new NotSupportedException("Compared D80 scheduler endpoint.");
+            var flight=PracticeScenarioFlightFrame.ApplyAfterFourteenthAI(Startup.Programs,old,decision.Fleets,decision.Ships,old.Clock+40,0x13579d80,decision.Random,decision.Orders);
+            byte[] fleets=visibility.Apply(flight.CopyRegion("Fleets"),0,0,0,0,old.SelectedFleet).CopyFleetPool();
+            var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,decision,fleets,poll.Next,slots,flight));
+            return new PracticeScenarioCycleState(Startup,visibility,records,TimingScale);
+        }
+        internal bool CanCompleteFifteenthDecision{get{return TimingScale==1000&&Current.Visit==447&&Current.Phase==0x13579d9f&&Current.Cursor==56&&Current.Cycles==14;}}
+        internal PracticeScenarioCycleState CompleteFifteenthDecision()
+        {
+            if(!CanCompleteFifteenthDecision)throw new InvalidOperationException("Complete the startup-rate caller through447/D9F before the separate fifteenth AI core.");
+            var old=Current;var decision=PracticeScenarioOwnerEngine.Fifteenth(Startup,old);
+            var poll=new PracticeFleetScheduler(old.Cursor,old.Cycles).TakeWorldPoll(false);int[] slots=poll.CopySlots();
+            foreach(int slot in slots)if(!PracticeAircraftResourceBatch.IsRecordedEarlySkip(decision.Fleets,slot*492))throw new NotSupportedException("Compared DA0 scheduler admits only existing early-return kinds.");
+            if(poll.Next.BatchStart!=64||poll.Next.CompletedCycles!=14)throw new NotSupportedException("Compared DA0 scheduler endpoint.");
+            var flight=PracticeScenarioFlightFrame.ApplyAfterFifteenthAI(Startup.Programs,old,decision.Fleets,decision.Ships,old.Clock+40,0x13579da0,decision.Random,decision.Orders);
+            byte[] fleets=visibility.Apply(flight.CopyRegion("Fleets"),0,0,0,0,old.SelectedFleet).CopyFleetPool();
+            var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,decision,fleets,poll.Next,slots,flight));
+            return new PracticeScenarioCycleState(Startup,visibility,records,TimingScale);
+        }
+        internal bool CanCompleteSixteenthDecision{get{return TimingScale==1000&&Current.Visit==479&&Current.Phase==0x13579dbf&&Current.Cursor==60&&Current.Cycles==15;}}
+        internal PracticeScenarioCycleState CompleteSixteenthDecision()
+        {
+            if(!CanCompleteSixteenthDecision)throw new InvalidOperationException("Complete the startup-rate caller through479/DBF before the separate sixteenth AI core.");
+            var old=Current;var decision=PracticeScenarioOwnerEngine.Sixteenth(Startup,old);
+            var poll=new PracticeFleetScheduler(old.Cursor,old.Cycles).TakeWorldPoll(false);int[] slots=poll.CopySlots();
+            foreach(int slot in slots)if(!PracticeAircraftResourceBatch.IsRecordedEarlySkip(decision.Fleets,slot*492))throw new NotSupportedException("Compared DC0 scheduler admits only existing early-return kinds.");
+            if(poll.Next.BatchStart!=68||poll.Next.CompletedCycles!=15)throw new NotSupportedException("Compared DC0 scheduler endpoint.");
+            var flight=PracticeScenarioFlightFrame.ApplyAfterSixteenthAI(Startup.Programs,old,decision.Fleets,decision.Ships,old.Clock+40,0x13579dc0,decision.Random,decision.Orders);
+            byte[] fleets=visibility.Apply(flight.CopyRegion("Fleets"),0,0,0,0,old.SelectedFleet).CopyFleetPool();
+            var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,decision,fleets,poll.Next,slots,flight));
+            return new PracticeScenarioCycleState(Startup,visibility,records,TimingScale);
+        }
+        internal bool CanAdvancePostExpiry{get{return TimingScale==1000&&Current.Visit>=365&&Current.Visit<400&&Current.Visit!=383;}}
+        internal PracticeScenarioCycleState AdvancePostExpiry(){if(!CanAdvancePostExpiry)throw new InvalidOperationException("Only compared366..400 unaligned continuation.");return AdvanceUnaligned(CycleSegment.PostExpiry);}
+        internal bool CanCompleteThirteenthDecision{get{return TimingScale==1000&&Current.Visit==383&&Current.Phase==0x13579d5f&&Current.Cursor==48&&Current.Cycles==12;}}
+        internal PracticeScenarioCycleState CompleteThirteenthDecision()
+        {
+            if(!CanCompleteThirteenthDecision)throw new InvalidOperationException("Complete the startup-rate caller through383/D5F before the separate thirteenth AI core.");
+            var old=Current;var decision=PracticeScenarioOwnerEngine.Thirteenth(Startup,old);
+            var poll=new PracticeFleetScheduler(old.Cursor,old.Cycles).TakeWorldPoll(false);int[] slots=poll.CopySlots();
+            foreach(int slot in slots)if(I(decision.Fleets,slot*492)!=2)throw new NotSupportedException("Compared D60 scheduler visits installations only.");
+            if(poll.Next.BatchStart!=56||poll.Next.CompletedCycles!=12)throw new NotSupportedException("Compared D60 scheduler endpoint.");
+            var flight=PracticeScenarioFlightFrame.ApplyAfterThirteenthAI(Startup.Programs,old,decision.Fleets,decision.Ships,old.Clock+40,0x13579d60,decision.Random,decision.Orders);
+            byte[] fleets=visibility.Apply(flight.CopyRegion("Fleets"),0,0,0,0,old.SelectedFleet).CopyFleetPool();
+            var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,decision,fleets,poll.Next,slots,flight));
+            return new PracticeScenarioCycleState(Startup,visibility,records,TimingScale);
         }
         internal bool CanAdvanceComparedLate{get{return TimingScale==1000&&Current.Visit>=288&&Current.Visit<365&&Current.Visit!=319&&Current.Visit!=351;}}
         internal PracticeScenarioCycleState AdvanceComparedLate(){if(!CanAdvanceComparedLate)throw new InvalidOperationException("Only comparedlateunaligned range.");return AdvanceUnaligned(CycleSegment.Later);}
@@ -257,7 +313,7 @@ namespace FleetLab
             if((phase&31)==0)throw new NotSupportedException("Aligned AI decisions require their separate compared action; the third decision is unsupported.");
             byte[] fleets=old.CopyRegion("Fleets"),ships=old.CopyRegion("Ships"),terrain=old.CopyRegion("Terrain"),secondary=old.CopyRegion("SecondaryObjects");
             var shared=new PracticeAiSharedBacking(old.CopyRegion("Shared"));var schedule=new PracticeFleetScheduler(old.Cursor,old.Cycles);int waypoint=old.Waypoint,moved=0,resources=0;var visited=new List<int>();
-            byte[] rows=null;fleets=visibility.Apply(fleets,0,0,0,0,old.SelectedFleet).CopyFleetPool();if(segment==CycleSegment.Seventh||segment==CycleSegment.Eighth||segment==CycleSegment.Ninth||segment==CycleSegment.NinthTail||segment==CycleSegment.Later){var nav=segment==CycleSegment.Later?PracticeScenarioRoutePrephase.ApplyComparedLate(old,fleets,terrain,shared,clock):segment==CycleSegment.NinthTail?PracticeScenarioRoutePrephase.ApplyNinthTail(old,fleets,terrain,shared,clock):segment==CycleSegment.Ninth?PracticeScenarioRoutePrephase.ApplyNinthCycle(old,fleets,terrain,shared,clock):segment==CycleSegment.Eighth?PracticeScenarioRoutePrephase.ApplyEighthCycle(old,fleets,terrain,shared,clock):PracticeScenarioRoutePrephase.Apply(old,fleets,terrain,shared,clock);fleets=nav.Fleets;shared=nav.Backing;rows=nav.Rows;waypoint=nav.Waypoint;}else shared=PracticePrephaseNavigation.Evaluate(fleets,shared).Backing;
+            byte[] rows=null;fleets=visibility.Apply(fleets,0,0,0,0,old.SelectedFleet).CopyFleetPool();if(segment==CycleSegment.Seventh||segment==CycleSegment.Eighth||segment==CycleSegment.Ninth||segment==CycleSegment.NinthTail||segment==CycleSegment.Later||segment==CycleSegment.PostExpiry||segment==CycleSegment.LaterImpact){var nav=segment==CycleSegment.LaterImpact?PracticeScenarioRoutePrephase.ApplyLaterImpact(old,fleets,terrain,shared,clock):segment==CycleSegment.PostExpiry?PracticeScenarioRoutePrephase.ApplyPostExpiry(old,fleets,terrain,shared,clock):segment==CycleSegment.Later?PracticeScenarioRoutePrephase.ApplyComparedLate(old,fleets,terrain,shared,clock):segment==CycleSegment.NinthTail?PracticeScenarioRoutePrephase.ApplyNinthTail(old,fleets,terrain,shared,clock):segment==CycleSegment.Ninth?PracticeScenarioRoutePrephase.ApplyNinthCycle(old,fleets,terrain,shared,clock):segment==CycleSegment.Eighth?PracticeScenarioRoutePrephase.ApplyEighthCycle(old,fleets,terrain,shared,clock):PracticeScenarioRoutePrephase.Apply(old,fleets,terrain,shared,clock);fleets=nav.Fleets;shared=nav.Backing;rows=nav.Rows;waypoint=nav.Waypoint;}else shared=PracticePrephaseNavigation.Evaluate(fleets,shared).Backing;
             for(int batch=0;batch<2;batch++)
             {
                 var plan=schedule.TakeBatch();int[] slots=plan.CopySlots();visited.AddRange(slots);
@@ -274,17 +330,17 @@ namespace FleetLab
                     if(kind==1&&fleets[at+485]==1&&W(fleets,at+40)==-1&&I(fleets,at+472)==0&&I(fleets,at+476)==0)continue;
                     if(PracticeAircraftResourceBatch.IsRecordedEarlySkip(fleets,at))continue;
                     if(kind==1){var step=new PracticeMovementState(fleets,terrain,shared.CopyMovementAuxiliary(),old.SelectedFleet,waypoint).Step(slot);fleets=step.State.CopyFleetPool();shared=shared.WithMovementAuxiliary(step.State.CopyAuxiliary());waypoint=step.State.SelectedWaypoint;if(step.Outcome==PracticeMovementOutcome.Moved)moved++;}
-                    else if(kind==9){if((segment==CycleSegment.Seventh||segment==CycleSegment.Eighth||segment==CycleSegment.Ninth||segment==CycleSegment.NinthTail||segment==CycleSegment.Later)&&W(fleets,at+40)!=-1){var step=new PracticeMovementState(fleets,terrain,shared.CopyMovementAuxiliary(),old.SelectedFleet,waypoint).StepScenarioSubmarine(slot);fleets=step.State.CopyFleetPool();shared=shared.WithMovementAuxiliary(step.State.CopyAuxiliary());waypoint=step.State.SelectedWaypoint;if(step.Outcome==PracticeMovementOutcome.Moved)moved++;}else if(W(fleets,at+40)!=-1||I(fleets,at+472)!=0||I(fleets,at+476)!=0)throw new NotSupportedException("Only empty-waypoint submarines are compared here.");}
-                    else if(kind==3&&(segment==CycleSegment.Eighth||segment==CycleSegment.Ninth||segment==CycleSegment.NinthTail||segment==CycleSegment.Later)){
+                    else if(kind==9){if((segment==CycleSegment.Seventh||segment==CycleSegment.Eighth||segment==CycleSegment.Ninth||segment==CycleSegment.NinthTail||segment==CycleSegment.Later||segment==CycleSegment.PostExpiry||segment==CycleSegment.LaterImpact)&&W(fleets,at+40)!=-1){var step=new PracticeMovementState(fleets,terrain,shared.CopyMovementAuxiliary(),old.SelectedFleet,waypoint).StepScenarioSubmarine(slot);fleets=step.State.CopyFleetPool();shared=shared.WithMovementAuxiliary(step.State.CopyAuxiliary());waypoint=step.State.SelectedWaypoint;if(step.Outcome==PracticeMovementOutcome.Moved)moved++;}else if(W(fleets,at+40)!=-1||I(fleets,at+472)!=0||I(fleets,at+476)!=0)throw new NotSupportedException("Only empty-waypoint submarines are compared here.");}
+                    else if(kind==3&&(segment==CycleSegment.Eighth||segment==CycleSegment.Ninth||segment==CycleSegment.NinthTail||segment==CycleSegment.Later||segment==CycleSegment.PostExpiry||segment==CycleSegment.LaterImpact)){
                         int members=ConsumeEighthHelicopter(ships,fleets,slot);resources+=members;
                         var prefix=new PracticeAircraftResourceBatchResult(ships,fleets,old.CopyRegion("Participants"),old.CopyRegion("Effects"),schedule,members,0,old.LaunchSignalWord,old.Random);
                         var air=PracticeAircraftWaypointBatch.CompleteAfterResources(prefix,shared.CopyMovementAuxiliary(),slot,waypoint,new System.Drawing.Point(W(fleets,at+12),W(fleets,at+14)),old.SelectedFleet);
                         fleets=air.Batch.CopyFleetPool();shared=shared.WithMovementAuxiliary(air.CopyAuxiliary());waypoint=air.SelectedWaypoint;if(air.Outcome==PracticeAircraftWaypointOutcome.Moved)moved++;
                     }
                     else if(kind==5){
-                        if((segment==CycleSegment.Seventh||segment==CycleSegment.Eighth||segment==CycleSegment.Ninth||segment==CycleSegment.NinthTail||segment==CycleSegment.Later)&&(slot!=120&&slot!=122))throw new NotSupportedException("Only separately compared AWACS120/122.");
+                        if((segment==CycleSegment.Seventh||segment==CycleSegment.Eighth||segment==CycleSegment.Ninth||segment==CycleSegment.NinthTail||segment==CycleSegment.Later||segment==CycleSegment.PostExpiry||segment==CycleSegment.LaterImpact)&&(slot!=120&&slot!=122))throw new NotSupportedException("Only separately compared AWACS120/122.");
                         int members=ConsumeResource(ships,fleets,slot,segment);resources+=members;
-                        if(segment==CycleSegment.Seventh||segment==CycleSegment.Eighth||segment==CycleSegment.Ninth||segment==CycleSegment.NinthTail||segment==CycleSegment.Later){
+                        if(segment==CycleSegment.Seventh||segment==CycleSegment.Eighth||segment==CycleSegment.Ninth||segment==CycleSegment.NinthTail||segment==CycleSegment.Later||segment==CycleSegment.PostExpiry||segment==CycleSegment.LaterImpact){
                             var prefix=new PracticeAircraftResourceBatchResult(ships,fleets,old.CopyRegion("Participants"),old.CopyRegion("Effects"),schedule,members,0,old.LaunchSignalWord,old.Random);
                             var air=PracticeAircraftWaypointBatch.CompleteAfterResources(prefix,shared.CopyMovementAuxiliary(),slot,waypoint,new System.Drawing.Point(W(fleets,at+12),W(fleets,at+14)),old.SelectedFleet);
                             fleets=air.Batch.CopyFleetPool();shared=shared.WithMovementAuxiliary(air.CopyAuxiliary());waypoint=air.SelectedWaypoint;if(air.Outcome==PracticeAircraftWaypointOutcome.Moved)moved++;
@@ -294,7 +350,7 @@ namespace FleetLab
                 }
                 RequireNoSecondaryContact(fleets,secondary,slots);schedule=plan.Next;
             }
-            var flight=segment==CycleSegment.Later?PracticeScenarioFlightFrame.ApplyComparedLate(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.NinthTail?PracticeScenarioFlightFrame.ApplyNinthTail(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Ninth?PracticeScenarioFlightFrame.ApplyNinthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Eighth?PracticeScenarioFlightFrame.ApplyEighthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Seventh?PracticeScenarioFlightFrame.ApplySeventhCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Sixth?PracticeScenarioFlightFrame.ApplySixthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.FiringWindow?PracticeScenarioFlightFrame.ApplyFiringWindow(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Fifth?PracticeScenarioFlightFrame.ApplyFifthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Fourth?PracticeScenarioFlightFrame.ApplyFourthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Third?(TimingScale==1000?PracticeScenarioFlightFrame.ApplyStartupRate(Startup.Programs,old,fleets,ships,clock,phase):PracticeScenarioFlightFrame.Apply(Startup.Programs,old,fleets,ships,clock,phase)):null;
+            var flight=segment==CycleSegment.LaterImpact?PracticeScenarioFlightFrame.ApplyLaterImpact(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.PostExpiry?PracticeScenarioFlightFrame.ApplyPostExpiry(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Later?PracticeScenarioFlightFrame.ApplyComparedLate(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.NinthTail?PracticeScenarioFlightFrame.ApplyNinthTail(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Ninth?PracticeScenarioFlightFrame.ApplyNinthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Eighth?PracticeScenarioFlightFrame.ApplyEighthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Seventh?PracticeScenarioFlightFrame.ApplySeventhCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Sixth?PracticeScenarioFlightFrame.ApplySixthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.FiringWindow?PracticeScenarioFlightFrame.ApplyFiringWindow(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Fifth?PracticeScenarioFlightFrame.ApplyFifthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Fourth?PracticeScenarioFlightFrame.ApplyFourthCycle(Startup.Programs,old,fleets,ships,clock,phase):segment==CycleSegment.Third?(TimingScale==1000?PracticeScenarioFlightFrame.ApplyStartupRate(Startup.Programs,old,fleets,ships,clock,phase):PracticeScenarioFlightFrame.Apply(Startup.Programs,old,fleets,ships,clock,phase)):null;
             if(flight!=null){fleets=flight.CopyRegion("Fleets");ships=flight.CopyRegion("Ships");}
             fleets=visibility.Apply(fleets,0,0,0,0,old.SelectedFleet).CopyFleetPool();
             var records=new List<PracticeScenarioCycleRecord>(history);records.Add(new PracticeScenarioCycleRecord(old,fleets,ships,shared,schedule,clock,phase,waypoint,visited.ToArray(),moved,resources,flight,rows));

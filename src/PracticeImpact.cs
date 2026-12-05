@@ -65,9 +65,13 @@ namespace FleetLab {
                 byte[] timedPool,byte[] shipPool,byte[] fleetPool,byte[] effectPool,byte[] scoreRegion,int timedSlot,uint randomState,uint gameMilliseconds) {
             return ResolveCore(tables,units,visualRecords,timedPool,shipPool,fleetPool,effectPool,scoreRegion,timedSlot,randomState,null,0,false,gameMilliseconds==815986);
         }
+        internal static PracticeImpactResult ResolveWithScenarioMapDamage(PracticeDefenseTables tables,PracticeUnitCatalog units,byte[] visualRecords,
+                byte[] timedPool,byte[] shipPool,byte[] fleetPool,byte[] effectPool,byte[] scoreRegion,int timedSlot,uint randomState,uint gameMilliseconds) {
+            return ResolveCore(tables,units,visualRecords,timedPool,shipPool,fleetPool,effectPool,scoreRegion,timedSlot,randomState,null,0,false,false,gameMilliseconds==831546);
+        }
         static PracticeImpactResult ResolveCore(PracticeDefenseTables tables,PracticeUnitCatalog units,byte[] visualRecords,
                 byte[] timedPool,byte[] shipPool,byte[] fleetPool,byte[] effectPool,byte[] scoreRegion,int timedSlot,uint randomState,
-                PracticeDestructionTables destruction,int movieCounter,bool exactType7Defense=false,bool scenarioMapDefense=false) {
+                PracticeDestructionTables destruction,int movieCounter,bool exactType7Defense=false,bool scenarioMapDefense=false,bool scenarioMapDamage=false) {
             if(tables==null)throw new ArgumentNullException("tables");if(units==null)throw new ArgumentNullException("units");
             if(timedPool==null||timedPool.Length!=21440||shipPool==null||shipPool.Length!=402000||fleetPool==null||fleetPool.Length!=123000||effectPool==null||effectPool.Length!=800||scoreRegion==null||scoreRegion.Length!=176)
                 throw new InvalidDataException("Impact resolution requires complete original pools and score region.");
@@ -101,7 +105,8 @@ namespace FleetLab {
             bool matchedScenarioMap=scenarioMapDefense&&type==25&&victim==144&&timedSlot==0&&weapon==18&&target==60&&kind==11&&x==1&&y==5&&
                 Dword(timedPool,at+24)==815946&&Word(shipPool,victimAt+8)==1&&Word(shipPool,victimAt+10)==4&&Word(shipPool,victimAt+14)==2&&Word(shipPool,victimAt+16)==2&&
                 Dword(shipPool,victimAt+76)==0&&Dword(shipPool,victimAt+80)==0&&shipPool[victimAt+88]==0&&shipPool[victimAt+89]==0;
-            if((type<1||type>4)&&!matchedType7&&!matchedScenarioMap)throw new NotSupportedException("This matched unit has unreconstructed impact callbacks.");
+            bool matchedScenarioDamage=scenarioMapDamage&&type==25&&victim==144&&timedSlot==1&&weapon==18&&target==60&&kind==11&&x==1&&y==5&&Dword(timedPool,at+24)==831517&&Word(timedPool,at+16)==323&&Word(timedPool,at+6)==-1;
+            if((type<1||type>4)&&!matchedType7&&!matchedScenarioMap&&!matchedScenarioDamage)throw new NotSupportedException("This matched unit has unreconstructed impact callbacks.");
             if(Word(shipPool,victimAt+12)!=target)throw new InvalidDataException("Matched unit belongs to another fleet.");
             var defense=PracticeDefense.Resolve(tables,timedPool,shipPool,fleetPool,timedSlot,victim,randomState);
             if((matchedType7||matchedScenarioMap)&&defense.Outcome==PracticeDefenseOutcome.ProceedToDamage)throw new NotSupportedException("Defense-only matched type7/map25 damage and attached-object callbacks remain unreconstructed.");
@@ -120,7 +125,7 @@ namespace FleetLab {
                 if(PracticeMissImpact.MovieRandomCalls(weapon,kind)!=0)random.Next();
             }else{
                 outcome=PracticeImpactOutcome.Damage;PracticeSegmentDamageResult damage;
-                if(destruction==null)damage=PracticeDamage.Apply(tables,units,ships,fleetPool,scoreRegion,victim,x,y,weapon,Word(timedPool,at+6));
+                if(destruction==null)damage=matchedScenarioDamage?PracticeScenarioMapSegment.Apply(units,ships,fleetPool,scoreRegion,victim,x,y,weapon,Word(timedPool,at+6)):PracticeDamage.Apply(tables,units,ships,fleetPool,scoreRegion,victim,x,y,weapon,Word(timedPool,at+6));
                 else{var complete=PracticeDamageWithDestruction.Apply(tables,units,destruction,visualRecords,ships,fleetPool,scoreRegion,effectPool,victim,x,y,victimIndex,weapon,Word(timedPool,at+6),movieCounter);damage=complete.Damage;effects=complete.CopyEffectPool();movieCounter=complete.MovieCounter;destroyed=complete.Destroyed;effectSlot=complete.EffectSlot;if(destroyed)effectType=type;}
                 ships=damage.CopyShipPool();fleets=damage.CopyFleetPool();scores=damage.CopyScoreRegion();points=damage.Points;
             }
