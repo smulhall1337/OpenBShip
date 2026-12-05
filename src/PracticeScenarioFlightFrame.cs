@@ -147,13 +147,23 @@ namespace FleetLab
             if(old==null||old.Visit<400||old.Visit>=480||old.Visit==415||old.Visit==447||old.Visit==479||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||phase!=old.Phase+1||phase<0x13579d71||phase>0x13579dbf)throw new NotSupportedException("Only separately compared401..479 unaligned continuation.");
             return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,null,null,false,false,true);
         }
+        internal static PracticeScenarioFlightFrame ApplyAfterImpact(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase)
+        {
+            if(old==null||old.Visit<480||old.Visit>=511||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||phase!=old.Phase+1||phase<0x13579dc1||phase>0x13579ddf)throw new NotSupportedException("Only separately compared481..511 unaligned continuation.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,null,null,false,false,false,true);
+        }
+        internal static PracticeScenarioFlightFrame ApplyAfterSeventeenthAI(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,uint random,byte[] orders)
+        {
+            if(old==null||old.Visit!=511||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||old.Phase!=0x13579ddf||old.Cursor!=64||old.Cycles!=16||clock!=old.Clock+40||phase!=0x13579de0||orders==null||orders.Length!=78000)throw new NotSupportedException("Only one separately compared startup1000 DE0 core.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,random,orders);
+        }
         static PracticeScenarioFlightFrame ApplyProfile(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,int timingScale)
         {
             if(old==null||clock!=unchecked(old.Clock+40)||old.Visit<64||old.Visit>=95||phase!=old.Phase+1||phase<0x13579c21||phase>0x13579c3f)
                 throw new NotSupportedException("Only compared future cores65..95 with explicit40ms prior duration.");
             return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,timingScale);
         }
-        PracticeScenarioFlightFrame(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,int timingScale,uint? randomOverride=null,byte[] orderOverride=null,bool observedEquality=false,bool postExpiry=false,bool laterImpact=false)
+        PracticeScenarioFlightFrame(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,int timingScale,uint? randomOverride=null,byte[] orderOverride=null,bool observedEquality=false,bool postExpiry=false,bool laterImpact=false,bool afterImpact=false)
         {
             TimingScale=timingScale;
             byte[] oldTimed=old.CopyRegion("Timed");
@@ -161,7 +171,8 @@ namespace FleetLab
                 bool equality=observedEquality&&old.Visit==363&&phase==0x13579d4c&&clock==827906&&at==0&&BitConverter.ToInt32(oldTimed,at)==18&&BitConverter.ToInt16(oldTimed,at+16)==323&&BitConverter.ToInt16(oldTimed,at+12)==60&&BitConverter.ToUInt32(oldTimed,at+24)==clock&&old.Random==1890975023&&old.LaunchSignalWord==1;
                 bool after=postExpiry&&old.Visit==395&&phase==0x13579d6c&&clock==850186&&at==0&&BitConverter.ToInt32(oldTimed,at)==18&&BitConverter.ToInt16(oldTimed,at+16)==328&&BitConverter.ToInt16(oldTimed,at+12)==80&&BitConverter.ToUInt32(oldTimed,at+24)==850174&&old.Random==2706869736&&old.LaunchSignalWord==1;
                 bool mapHit=laterImpact&&old.Visit==454&&phase==0x13579da7&&clock==831546&&at==268&&BitConverter.ToInt32(oldTimed,at)==18&&BitConverter.ToInt16(oldTimed,at+16)==323&&BitConverter.ToInt16(oldTimed,at+12)==60&&BitConverter.ToUInt32(oldTimed,at+24)==831517&&old.Random==1716600938&&old.LaunchSignalWord==1;
-                if(!equality&&!after&&!mapHit)throw new NotSupportedException("Uncompared startup-rate expiry; only observed364equality or396late12ms admitted.");}
+                bool lateMiss=afterImpact&&old.Visit==489&&phase==0x13579dca&&clock==853946&&at==268&&BitConverter.ToInt32(oldTimed,at)==18&&BitConverter.ToInt16(oldTimed,at+16)==328&&BitConverter.ToInt16(oldTimed,at+12)==80&&BitConverter.ToInt16(oldTimed,at+18)==4&&BitConverter.ToInt16(oldTimed,at+20)==7&&BitConverter.ToUInt32(oldTimed,at+24)==853928&&old.Random==1773941803&&old.LaunchSignalWord==1&&BitConverter.ToInt32(fleets,80*492+64+(4*10+7)*4)==0;
+                if(!equality&&!after&&!mapHit&&!lateMiss)throw new NotSupportedException("Uncompared startup-rate expiry; only observed364equality or396late12ms admitted.");}
             if(observedEquality&&due!=1)throw new NotSupportedException("Exactly one captured364equality expected.");
             byte[] visuals=File.ReadAllBytes(Path.Combine(programs,"ClassicVisuals.seqbin"));
             var units=PracticeUnitCatalog.Load(programs);
