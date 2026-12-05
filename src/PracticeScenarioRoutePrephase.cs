@@ -14,9 +14,37 @@ namespace FleetLab
             int slot=grid.TaskSlot,at=slot*492;byte[] task=backing.CopyTaskRecord(slot);
             if((slot!=96&&slot!=98&&slot!=100)||(I(fleets,at)!=1&&!(slot==100&&I(fleets,at)==9))||W(fleets,at+6)!=1||I(task,0)!=2||I(task,304)!=1||I(task,204)!=0x4b47a0+at||BitConverter.ToUInt32(task,208)!=grid.NormalizedTableReference||(task[284]!=0&&task[284]!=1&&task[284]!=0xa7))throw new NotSupportedException("Only compared scenario205 owner1 task2 navigation actors96/98/100.");
         }
+        internal static void ValidateLateActor(PracticeAiRouteGrid grid,byte[] fleets,PracticeAiSharedBacking backing)
+        {
+            if(grid!=null&&(grid.TaskSlot==97||grid.TaskSlot==99)){byte[] task=backing.CopyTaskRecord(grid.TaskSlot);int at=grid.TaskSlot*492;if(fleets==null||fleets.Length!=123000||I(fleets,at)!=1||W(fleets,at+4)!=grid.TaskSlot||W(fleets,at+6)!=1||I(task,0)!=2||I(task,304)!=1||I(task,204)!=0x4b47a0+at||BitConverter.ToUInt32(task,208)!=grid.NormalizedTableReference||(task[284]!=0&&task[284]!=1&&task[284]!=0xa7))throw new NotSupportedException("Only separately compared owner1/task2 late actors97/99.");return;}ValidateActor(grid,fleets,backing);
+        }
         internal static PracticeScenarioRoutePrephase Apply(PracticeScenarioCycleRecord old,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,uint clock)
         {
             if(old==null||old.Visit<192||old.Visit>=223||old.SelectedFleet!=91||old.Waypoint!=-1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||terrain==null||terrain.Length!=246000)throw new NotSupportedException("Only separately compared193..223 prephase.");
+            return ApplyCore(old,fleets,terrain,backing,clock);
+        }
+        internal static PracticeScenarioRoutePrephase ApplyEighthCycle(PracticeScenarioCycleRecord old,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,uint clock)
+        {
+            if(old==null||old.Visit<224||old.Visit>=255||old.SelectedFleet!=91||old.Waypoint!=-1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||terrain==null||terrain.Length!=246000)throw new NotSupportedException("Only separately compared225..255 prephase.");
+            return ApplyCore(old,fleets,terrain,backing,clock);
+        }
+        internal static PracticeScenarioRoutePrephase ApplyNinthCycle(PracticeScenarioCycleRecord old,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,uint clock)
+        {
+            if(old==null||old.Visit<256||old.Visit>=266||old.SelectedFleet!=91||old.Waypoint!=-1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||terrain==null||terrain.Length!=246000)throw new NotSupportedException("Only separately compared257..266 prephase.");
+            return ApplyCore(old,fleets,terrain,backing,clock);
+        }
+        internal static PracticeScenarioRoutePrephase ApplyNinthTail(PracticeScenarioCycleRecord old,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,uint clock)
+        {
+            if(old==null||old.Visit<266||old.Visit>=287||old.SelectedFleet!=91||old.Waypoint!=-1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||terrain==null||terrain.Length!=246000)throw new NotSupportedException("Only separately compared267..287 prephase.");
+            return ApplyCore(old,fleets,terrain,backing,clock);
+        }
+        internal static PracticeScenarioRoutePrephase ApplyComparedLate(PracticeScenarioCycleRecord old,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,uint clock)
+        {
+            if(old==null||old.Visit<288||old.Visit>=365||old.Visit==319||old.Visit==351||old.SelectedFleet!=91||old.Waypoint!=-1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||terrain==null||terrain.Length!=246000)throw new NotSupportedException("Only separately compared289..365 exceptaligned320/352 prephase.");
+            return ApplyCore(old,fleets,terrain,backing,clock,true);
+        }
+        static PracticeScenarioRoutePrephase ApplyCore(PracticeScenarioCycleRecord old,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,uint clock,bool late=false)
+        {
             var s=new PracticeScenarioRoutePrephase{Fleets=(byte[])fleets.Clone(),Rows=old.CopyRegion("Rows"),Backing=backing,Waypoint=old.Waypoint};
             for(int slot=0;slot<250;slot++){
                 int at=slot*492,flag=s.Fleets[at+486],state=I(s.Fleets,at+472);byte[] task=s.Backing.CopyTaskRecord(slot);
@@ -26,18 +54,23 @@ namespace FleetLab
                 if(!needs){s.Backing=PracticeNavigationGate.Evaluate(s.Fleets,s.Backing,slot).Backing;continue;}
                 var cells=new byte[4096];Array.Copy(s.Rows,slot*4096,cells,0,4096);var grid=new PracticeAiRouteGrid(slot,cells);
                 if(nav==0){
-                    if(collision!=254||I(task,200)!=4)throw new NotSupportedException("Only compared queued goal4 terrainFE start.");
-                    Put(task,304,1);s.Backing=s.Backing.WithTaskRecord(slot,task);ValidateActor(grid,s.Fleets,s.Backing);
+                    bool installation=late&&old.Visit>=358&&old.Visit<365&&((slot==99&&collision==87)||(slot==97&&collision==88))&&I(s.Fleets,collision*492)==11&&I(task,200)==2;
+                    if(!installation&&(collision!=254||(I(task,200)!=4&&!(late&&old.Visit>=358&&old.Visit<365&&(slot>=96&&slot<=100)&&I(task,200)==2))))throw new NotSupportedException("Queued navigation visit="+(old.Visit+1)+" actor="+slot+" kind="+I(s.Fleets,at)+" task="+I(task,0)+" goal="+I(task,200)+" collision="+collision+" nav="+nav);
+                    if(installation&&W(s.Fleets,at+40)==W(s.Fleets,collision*492+12)&&W(s.Fleets,at+50)==W(s.Fleets,collision*492+14))continue;
+                    Put(task,304,1);s.Backing=s.Backing.WithTaskRecord(slot,task);if(late)ValidateLateActor(grid,s.Fleets,s.Backing);else ValidateActor(grid,s.Fleets,s.Backing);
                     for(int n=4;n>0;n--){Word(s.Fleets,at+40+n*2,W(s.Fleets,at+40+(n-1)*2));Word(s.Fleets,at+50+n*2,W(s.Fleets,at+50+(n-1)*2));}
                     Put(task,296,W(s.Fleets,at+40));Put(task,300,W(s.Fleets,at+50));s.Backing=s.Backing.WithTaskRecord(slot,task);
-                    var route=PracticeGoalRoute.BuildForScenario205(grid,s.Fleets,terrain,s.Backing,checked((int)clock));s.Backing=route.Backing;grid=route.Grid;
-                    Word(s.Fleets,at+40,x/10*10);Word(s.Fleets,at+50,y/10*10);s.Fleets[at+482]=255;
+                    var route=late?PracticeGoalRoute.BuildForScenario205Late(grid,s.Fleets,terrain,s.Backing,checked((int)clock)):PracticeGoalRoute.BuildForScenario205(grid,s.Fleets,terrain,s.Backing,checked((int)clock));s.Backing=route.Backing;grid=route.Grid;
+                    Word(s.Fleets,at+40,x/10*10);Word(s.Fleets,at+50,y/10*10);
+                    //41FA9D..FAE9: first-point rounding relative to the collided installation.
+                    if(installation){int other=collision*492;if(x>W(s.Fleets,other+12)&&W(s.Fleets,other+12)%10!=0&&x<630)Word(s.Fleets,at+40,W(s.Fleets,at+40)+10);if(W(s.Fleets,other+14)<y&&W(s.Fleets,other+14)%10!=0&&y<630)Word(s.Fleets,at+50,W(s.Fleets,at+50)+10);}
+                    s.Fleets[at+482]=255;
                 }else{
-                    ValidateActor(grid,s.Fleets,s.Backing);
+                    if(late)ValidateLateActor(grid,s.Fleets,s.Backing);else ValidateActor(grid,s.Fleets,s.Backing);
                     if(I(task,296)==x&&I(task,300)==y){Put(task,304,0);s.Backing=s.Backing.WithTaskRecord(slot,task);}
                     else{
-                        if(collision!=255){if(collision!=254)throw new NotSupportedException("Only compared active terrainFE replan.");var route=PracticeGoalRoute.BuildForScenario205(grid,s.Fleets,terrain,s.Backing,checked((int)clock));s.Backing=route.Backing;grid=route.Grid;var point=PracticeGoalWaypoint.EvaluateForScenario205(grid,s.Fleets,terrain,s.Backing,checked((int)clock),true);s.Fleets=point.CopyFleetPool();s.Backing=point.Backing;grid=point.Grid;s.Fleets[at+482]=255;}
-                        if(W(s.Fleets,at+40)==x&&W(s.Fleets,at+50)==y){var point=PracticeGoalWaypoint.EvaluateForScenario205(grid,s.Fleets,terrain,s.Backing,checked((int)clock),collision!=255);s.Fleets=point.CopyFleetPool();s.Backing=point.Backing;grid=point.Grid;}
+                        if(collision!=255){if(collision!=254)throw new NotSupportedException("Only compared active terrainFE replan.");var route=late?PracticeGoalRoute.BuildForScenario205Late(grid,s.Fleets,terrain,s.Backing,checked((int)clock)):PracticeGoalRoute.BuildForScenario205(grid,s.Fleets,terrain,s.Backing,checked((int)clock));s.Backing=route.Backing;grid=route.Grid;var point=late?PracticeGoalWaypoint.EvaluateForScenario205Late(grid,s.Fleets,terrain,s.Backing,checked((int)clock),true):PracticeGoalWaypoint.EvaluateForScenario205(grid,s.Fleets,terrain,s.Backing,checked((int)clock),true);s.Fleets=point.CopyFleetPool();s.Backing=point.Backing;grid=point.Grid;s.Fleets[at+482]=255;}
+                        if(W(s.Fleets,at+40)==x&&W(s.Fleets,at+50)==y){var point=late?PracticeGoalWaypoint.EvaluateForScenario205Late(grid,s.Fleets,terrain,s.Backing,checked((int)clock),collision!=255):PracticeGoalWaypoint.EvaluateForScenario205(grid,s.Fleets,terrain,s.Backing,checked((int)clock),collision!=255);s.Fleets=point.CopyFleetPool();s.Backing=point.Backing;grid=point.Grid;}
                     }
                 }
                 grid.CopyCells().CopyTo(s.Rows,slot*4096);

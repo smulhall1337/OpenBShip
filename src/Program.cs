@@ -57,6 +57,7 @@ namespace FleetLab {
                 }
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
+                if(args.Length==2&&args[0]=="--render-scenario-support")return PracticeScenarioSupportFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-scenario-cycle")return PracticeScenarioCycleFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-scenario-startup")return PracticeScenarioFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-ordinary-setup")return PracticeOrdinarySetupFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));

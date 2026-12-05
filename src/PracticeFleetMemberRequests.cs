@@ -6,13 +6,16 @@ namespace FleetLab
 {
     internal sealed class FleetMemberRequestSink
     {
-        internal byte[] Orders;internal uint Random;readonly bool originalEquipment;readonly bool scenario205;internal int ScenarioAttempts;
+        internal byte[] Orders;internal uint Random;readonly bool originalEquipment;readonly bool scenario205;bool d00;internal int ScenarioAttempts;
         internal FleetMemberRequestSink(byte[] orders):this(orders,false){}
         internal FleetMemberRequestSink(byte[] orders,bool originalEquipment){Orders=(byte[])orders.Clone();Random=731;this.originalEquipment=originalEquipment;}
         FleetMemberRequestSink(byte[] orders,uint random){Orders=(byte[])orders.Clone();Random=random;scenario205=true;originalEquipment=true;}
         internal static FleetMemberRequestSink Scenario205(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579c20)throw new NotSupportedException("Only the third aligned205 request boundary");return new FleetMemberRequestSink(orders,random);}
         internal static FleetMemberRequestSink Scenario205C80(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579c80)throw new NotSupportedException("Only the separately compared C80 request boundary");return new FleetMemberRequestSink(orders,random);}
-        internal void Apply(byte[] ships,byte[] fleets,int source,int target){if(scenario205){Orders=FleetMemberCellRequests.ApplyScenario205(ships,fleets,Orders,source,target,Random,out Random);ScenarioAttempts++;}else Orders=FleetMemberCellRequests.Apply(ships,fleets,Orders,source,target,Random,out Random,originalEquipment);}
+        internal static FleetMemberRequestSink Scenario205CE0(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579ce0)throw new NotSupportedException("Only separate CE0requestboundary");return new FleetMemberRequestSink(orders,random);}
+        internal static FleetMemberRequestSink Scenario205D00(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579d00)throw new NotSupportedException("Only separate D00requestboundary");var sink=new FleetMemberRequestSink(orders,random);sink.d00=true;return sink;}
+        internal static FleetMemberRequestSink Scenario205D40(byte[] orders,uint random,uint phase){if(orders==null||orders.Length!=78000||phase!=0x13579d40)throw new NotSupportedException("Only separate D40requestboundary");return new FleetMemberRequestSink(orders,random);}
+        internal void Apply(byte[] ships,byte[] fleets,int source,int target){if(scenario205){Orders=d00?FleetMemberCellRequests.ApplyScenario205D00(ships,fleets,Orders,source,target,Random,0x13579d00,out Random):FleetMemberCellRequests.ApplyScenario205(ships,fleets,Orders,source,target,Random,out Random);ScenarioAttempts++;}else Orders=FleetMemberCellRequests.Apply(ships,fleets,Orders,source,target,Random,out Random,originalEquipment);}
 
     }
     public sealed class PracticeFleetQueuedCell

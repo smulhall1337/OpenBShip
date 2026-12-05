@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.193**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.194**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -153,6 +153,18 @@ Select an earlier **Recorded view** to inspect it without rewinding. Choose **fl
 The continuation adds **4,176 whole-pool observations and 232 caller headers** across the same four supplied histories. Combined with the retained prefix, **16,128 pools and 892 headers** match independently captured original data through 223. The seventh aligned AI at 192 renews 178 member waits with actual-clock +1250 deadlines and retained targets; this does not imply 178 shots. Three 4,096-byte route grids change at 202. Submarine and AWACS movement, aircraft resource use, and selected-other arrival effects are preserved by the maintained routines. No timed-object expiry occurs in this range.
 
 The child stops **before core 224**, where additional AI and task behavior needs reconstruction. The fixed 40 ms samples, startup timing instruction, diagnostic starting phase, allocator fill and supplied map are comparison inputs. This does not establish natural initialization, frame pacing, full Practice, arbitrary AI histories or a completed game.
+
+## Helicopter support and first projectile expiry
+
+Open **Recovered maps -> Helicopter support and first expiry (study)...**. This direct entry loads a separate BSSB205 comparison at **core 223**, using one of four compared seeds. **Next comparison boundary** visits activation, flight, AI and expiry boundaries; **One frame (+40 ms)** and **Run to target core** allow finer inspection. The tool stops at **365**. **Reset applied copy to223** retains the loaded seed; seed changes take effect only with **Load selected start** or a fresh Enter press. Escape closes.
+
+At **224**, inspect Fleets **145, 149 and 153**: their stored helicopters become active, receive five patrol points and resource 400. At **238/239**, scheduled resource use and movement begin. Gold marks the inspected fleet, cyan numbers show queued points, and white squares mark active timed objects. History inspection changes the viewed record without rewinding the applied simulation or the original selection, which remains Fleet 91 / Unit 175. **Actions** and **Fleet / event details** remain available in the fixed footer at the supported minimum size.
+
+At **288**, the details distinguish the AI producer from the following consumer: each compared start emits **12 helicopter request rows / 120 cells**, which are rejected without creating a new shot. Later compared AI boundaries **320** and **352** retain member waits, request phases and task-stack effects. Separately admitted navigation handles the observed late terrain and installation collisions; earlier navigation and route-study limits remain intact.
+
+For the first expiry, click **Prepare expiry: seed143514006 / core 363**, then **One frame** twice. Core 363 holds the projectile. At **364 / clock 827906**, exact deadline equality retires slot 0 with **NonshipCell**, one impact random draw and one effect. A zero interpolation quotient returns the whole projectile pass; other objects resume at 365. This event establishes no ship damage. Seed 0 instead has a repeat launch at 362; the other compared seeds need not show an expiry here.
+
+The new continuation matches **10,224 additional whole-pool observations and 568 caller headers**, plus all 366 per-frame clock/phase/cursor/cycle/random states in each of the same four histories. Including the earlier prefix gives 26,352 pool observations and1,460 headers; 120 selected AI producer buffers are checked separately. These are observations from four diagnostic histories, not 26,352 gameplay scenarios. The source uses maintained C# and supplied data. Timing scale 1000, phase initialization and 40ms endpoints are explicit comparison inputs. Natural application pacing, general AI, original effect artwork, full Practice and campaign remain incomplete. `--render-scenario-support` exports twelve schematic previews; native owned-window captures and physical input acceptance are separate checks.
 
 ## Bounded caller history through core 165
 
@@ -978,7 +990,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.193, checks cover **911 model groups** and **484 form groups**. A fresh public checkout runs **786 model groups**, with **125 explicit skips** for optional private evidence; its form run can separately skip the optional private startup-palette comparison. The position vectors and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.194, checks cover **917 model groups** and **490 form groups**. A fresh public checkout runs **792 model groups**, with **125 explicit skips** for optional private evidence; its form run can separately skip the optional private startup-palette comparison. The position vectors and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 

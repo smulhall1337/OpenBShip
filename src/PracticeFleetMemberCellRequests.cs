@@ -64,6 +64,18 @@ internal sealed class FleetMemberCellRequests
     }
     void Run(int visibility){Need(I(fleets,targetFleet*492)==1,"Cell selector compound target branch is not admitted");RunNonCompound(visibility);}
     void RunNonCompound(int visibility){if(visibility==1)PartialScan(false);else if(visibility==2)PartialScan(true);else if(visibility==3)FullScan();else throw new InvalidDataException("Cell selector visibility");}
+    // RIP41C7A0 uses the common queue for F2-kind27 (dispatch byteF2,
+    // not the F3 forced-return byte). Only the reached D00 helicopter profile.
+    internal static byte[] ApplyScenario205D00(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,uint phase,out uint randomAfter)
+    {
+        Need(phase==0x13579d00&&ships!=null&&ships.Length==402000&&fleets!=null&&fleets.Length==123000&&orders!=null&&orders.Length==78000,"Only full D00request pools");
+        Need(source>=0&&source<1500&&target>=0&&target<250&&W(ships,source*268+4)==source&&W(fleets,target*492+4)==target,"D00request identities");
+        int parent=W(ships,source*268+12),kind=I(fleets,target*492),weapon=I(ships,source*268+84);
+        Need(I(ships,source*268)==10&&weapon==27&&(parent==145||parent==149||parent==153)&&I(fleets,parent*492)==3&&I(fleets,parent*492+472)==9&&I(fleets,parent*492+476)==2,"Only observed activepatrol helicopter F227");
+        Need(kind==1||kind==11,"D00 noncompound targets only");
+        var state=new FleetMemberCellRequests{ships=ships,fleets=fleets,orders=orders,sourceUnit=source,targetFleet=target,weapon=weapon,random=seed,originalEquipment=true};
+        int visibility=fleets[target*492+467];Need(visibility>=0&&visibility<=3,"D00visibility");if(visibility!=0)state.RunNonCompound(visibility);randomAfter=state.random;return state.orders;
+    }
     internal static byte[] ApplyScenario205(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,out uint randomAfter)
     {
         Need(ships!=null&&ships.Length==402000&&fleets!=null&&fleets.Length==123000&&orders!=null&&orders.Length==78000,"Complete scenario request pools");
