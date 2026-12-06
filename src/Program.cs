@@ -61,6 +61,7 @@ namespace FleetLab {
                 if(args.Length==2&&args[0]=="--render-scenario-support")return PracticeScenarioSupportFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-scenario-impact")return PracticeScenarioImpactFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-scenario-expiry")return PracticeScenarioExpiryFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
+                if(args.Length==2&&args[0]=="--render-player-world-study")return PracticePlayerWorldFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-player-fire-study")return PracticePlayerFireFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-cached-fire-command")return PracticeCachedFireCommandFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-scenario-cycle")return PracticeScenarioCycleFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));

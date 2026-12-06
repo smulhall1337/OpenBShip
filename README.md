@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.199**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.200**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -78,11 +78,13 @@ The comparison supplies clock 12345 and initial phase `0x13579BDF`, retained thr
 
 ## Player command in the recovered world update
 
-The maintained world model now has a separate bounded continuation for two supplied player-command histories. It reproduces the original512 endpoint, queues Unit175's weapon18 request against Fleet80, and runs the next original-comparison caller/world update513. All18 pools and caller clocks are compared in each history.
+Open **Recovered maps â†’ Player command and shot admission (study)... â†’ Follow command in world (512-544)...**. Choose original or nearby copied positions, advance one update, then advance to AI update 544. The history selector inspects earlier applied states; it does not rewind or run the simulation. Reset returns to the queued command at512.
 
-At the original fleet positions the request is rejected without spending ammunition. With only copied Fleet91's origin moved to370,380, it creates one projectile, changes stock30 to29 and selects movie3 using the actual retained parent random state. Existing timed objects update before the new projectile is created, following source order. UI/media requests are counted and suppressed; no clip is played by this diagnostic. It stops after513 and makes no new-projectile travel or hit/impact claim.
+This bounded reconstruction follows two supplied player-command histories through 32 original-comparison world updates. All 18 pools, caller clocks and random state are compared at each update:1,152 whole-pool states across two histories. At original positions the command is rejected without spending stock. With only copied Fleet 91's origin moved to 370,380 it creates a projectile, spends stock30â†’29 and selects movie 3 from the retained world RNG. Update 544 resumes AI order production, including the selected-weapon 18 ammunition check and the nearby installation-contact task stack. The projectile remains in flight at this endpoint; no new-projectile impact is established.
 
-After setup, this focused check writes a report without opening a game window:
+The diagrams, timeline and labels are modern inspection aids. Source coordinates, state bytes and timing remain explicit. Existing objects update before new projectiles are created. UI/media callbacks are counted and suppressed; this study plays no clips. It does not establish natural mouse selection, live frame pacing, full Practice, campaign, save or network behavior. The earlier 512, 513 and 543 API limits remain; the longer sequence uses separate guarded entries.
+
+For a focused report after setup:
 
 ```powershell
 $report = Join-Path $PWD 'build\current\UserData\player-world-check.txt'
@@ -90,9 +92,7 @@ Start-Process .\build\current\BattleshipLab.exe -ArgumentList @('--player-world-
 Get-Content $report
 ```
 
-Use an absolute report path if launching from another directory. The three model groups compare36whole-pool outputs across two supplied histories. The command is also covered by the full self-check. The normal menus and the separate interactive shot-admission study below retain their existing behavior and explicit isolated random input.
-
-This does not establish natural mouse selection/targeting, live frame pacing, source rendering/media, impact, full Practice, AI policy beyond the compared boundaries, or campaign/save/network behavior. Earlier512 and general local-owner consumer limits remain in place; the new continuation has its own guarded entry and endpoint.
+The three model groups compare 1,152 pool states across two supplied histories. The earlier interactive shot-admission study below retains its supplied isolated random input and movie 123/BATFIRE4; the world continuation uses the actual parent RNG and movie 3.
 
 ## Player command and shot admission
 

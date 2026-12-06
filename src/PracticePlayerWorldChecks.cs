@@ -21,8 +21,8 @@ namespace FleetLab {
                         Need(w.Visit==visit&&r.Body.GameMilliseconds==w.Clock&&r.Body.CurrentMilliseconds==w.Clock&&r.Body.PreviousMilliseconds+40==w.Clock&&r.Body.DeltaMilliseconds==40&&r.Completed.DeltaMilliseconds==40&&r.Completed.GameMilliseconds==w.Clock&&r.Completed.CurrentMilliseconds==w.Clock&&r.Completed.PreviousMilliseconds==r.Body.PreviousMilliseconds,"Caller begin/body/completion");
                         var flight=w.FlightFrame;
                         if(visit==513){Need(flight.Created==(near?1:0)&&flight.Rejected==(near?0:1)&&flight.Consumed==(near?1:0),"Observed player admission");Need(flight.MediaRandomCalls==(near?1:0)&&(!near||flight.Movie==PracticePlayerWorldGoldens.NearMovie),"Movie selection on actual parent RNG");}
-                        else Need(flight.Expired==0&&flight.Created==0&&flight.Rejected==0&&flight.Consumed==0&&flight.MediaRandomCalls==0,"Compared preimpact interval");
-                        if(visit<PracticePlayerWorldGoldens.LastVisit)state=state.AdvancePlayerWorld();
+                        else {Need(flight.Expired==0&&flight.Created==0&&flight.MediaRandomCalls==0,"Compared preimpact interval");if(visit<544)Need(flight.Rejected==0&&flight.Consumed==0,"No unaligned requests");else Need(w.RouteCallbacks==(near?4:2),"Aligned544 route callbacks");}
+                        if(visit<PracticePlayerWorldGoldens.LastVisit)state=PracticePlayerWorldHistory.Advance(state);
                     }
                     ends[profile]=state;
                 });
@@ -32,7 +32,7 @@ namespace FleetLab {
                 foreach(string name in PracticeScenarioCycleGoldens.Pools){Need(Hash(parent.Current.World.CopyRegion(name))==PracticePlayerWorldGoldens.Before(name),"Parent retained / "+name);for(int n=0;n<2;n++)Need(Hash(firsts[n].CopyRegion(name))==PracticePlayerWorldGoldens.Expected(n==1,513,name),"First513 snapshot immutable");}
                 Need(parent.Current.World.Visit==512&&parent.Current.World.Clock==854826&&parent.Current.World.Random==1398644947u&&parent.History.Count==513&&!parent.CanAdvanceAfterImpact,"Original512 caps/header/RNG");
                 Need(Reject(delegate{parent.AdvancePlayerWorld();}),"Queue a command first");
-                foreach(var end in ends){Need(end.History.Count==PracticePlayerWorldGoldens.LastVisit+1,"Finite caller history");Need(Reject(delegate{end.AdvancePlayerWorld();}),"Stop at compared endpoint");byte[] copy=end.Current.World.CopyRegion("Timed");copy[0]^=255;Need(Hash(end.Current.World.CopyRegion("Timed"))==PracticePlayerWorldGoldens.Expected(end==ends[1],PracticePlayerWorldGoldens.LastVisit,"Timed"),"Independent exported bytes");}
+                foreach(var end in ends){Need(end.History.Count==PracticePlayerWorldGoldens.LastVisit+1,"Finite caller history");Need(Reject(delegate{PracticePlayerWorldHistory.Advance(end);}),"Stop at compared endpoint");Need(Reject(delegate{end.AdvancePlayerWorld();})&&Reject(delegate{end.AdvancePlayerFollow();}),"Earlier entry caps retained");byte[] copy=end.Current.World.CopyRegion("Timed");copy[0]^=255;Need(Hash(end.Current.World.CopyRegion("Timed"))==PracticePlayerWorldGoldens.Expected(end==ends[1],PracticePlayerWorldGoldens.LastVisit,"Timed"),"Independent exported bytes");}
                 var queued=parent.PreparePlayerWorld(true).Current.World;var weapons=PracticeTimedWeaponCatalog.Load(programs);var units=PracticeUnitCatalog.Load(programs);
                 var objects=new PracticeTimedCreationState(weapons,queued.CopyRegion("Timed"),queued.CopyRegion("Ships"),queued.CopyRegion("Fleets"),queued.LastTargetFleet);
                 Need(Reject(delegate{PracticeFiringOrders.AdvanceWithLaunch(PracticeFiringRangeTable.Load(programs),PracticeVisibility.Load(programs),PracticeFiringRateTable.Load(programs),weapons,units,objects,queued.CopyRegion("PrimaryOrders"),854866,0,0);}),"General local-owner callback guard retained");

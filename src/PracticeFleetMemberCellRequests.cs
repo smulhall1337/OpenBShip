@@ -86,6 +86,11 @@ internal sealed class FleetMemberCellRequests
         var state=new FleetMemberCellRequests{ships=ships,fleets=fleets,orders=orders,sourceUnit=source,targetFleet=target,weapon=weapon,random=seed,originalEquipment=true};
         int visibility=fleets[target*492+467];Need(visibility>=0&&visibility<=3,"D60visibility");if(visibility!=0)state.RunNonCompound(visibility);randomAfter=state.random;return state.orders;
     }
+    internal static byte[] ApplyScenario205E00(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,uint phase,out uint randomAfter)
+    {
+        Need(phase==0x13579e00,"Compared aligned player E00 request phase");
+        return ApplyScenario205(ships,fleets,orders,source,target,seed,out randomAfter);
+    }
     internal static byte[] ApplyScenario205DC0(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,uint phase,out uint randomAfter)
     {
         Need(phase==0x13579dc0&&ships!=null&&ships.Length==402000&&fleets!=null&&fleets.Length==123000&&orders!=null&&orders.Length==78000,"Only full DC0request pools");

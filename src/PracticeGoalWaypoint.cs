@@ -122,8 +122,15 @@ namespace FleetLab
             if(goal!=2&&goal!=4)throw new NotSupportedException("Compared scenario waypoint goals2/4 only.");
             return EvaluateCore(grid,fleets,terrain,backing,clock,4000,2,true,goal,collision,PracticeNavigationProfile.Scenario205LateTask2);
         }
+        internal static PracticeGoalWaypointResult EvaluateForPlayerFollow(PracticeAiRouteGrid grid,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,int clock,bool collision)
+        {
+            PracticeScenarioRoutePrephase.ValidatePlayerFollowActor(grid,fleets,backing,clock);
+            int goal=BitConverter.ToInt32(backing.CopyTaskRecord(grid.TaskSlot),200);
+            if(goal!=2&&goal!=4)throw new NotSupportedException("Compared scenario waypoint goals2/4 only.");
+            return EvaluateCore(grid,fleets,terrain,backing,clock,4000,2,true,goal,collision,PracticeNavigationProfile.Scenario205LateTask2,320,true);
+        }
         static PracticeGoalWaypointResult EvaluateCore(PracticeAiRouteGrid grid, byte[] fleets,
-            byte[] secondaryFleets, PracticeAiSharedBacking backing, int sourceClock, int delayWeight, int ownerPolicy, bool navigationArrival, int expectedGoal = 4, bool collisionReplan = false, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11, int maximumPolls = 320)
+            byte[] secondaryFleets, PracticeAiSharedBacking backing, int sourceClock, int delayWeight, int ownerPolicy, bool navigationArrival, int expectedGoal = 4, bool collisionReplan = false, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11, int maximumPolls = 320,bool playerFollow=false)
         {
             if (grid == null || backing == null) throw new ArgumentNullException("grid");
             if (fleets == null || fleets.Length != 123000 || secondaryFleets == null || secondaryFleets.Length != 246000)
@@ -156,7 +163,7 @@ namespace FleetLab
                 Word(after, at + 40, cachedX); Word(after, at + 50, cachedY);
                 return new PracticeGoalWaypointResult(after, backing, grid, PracticeGoalWaypointOutcome.CachedWaypoint, null, null);
             }
-            var route = profile==PracticeNavigationProfile.Scenario205LateTask2 ? PracticeGoalRoute.BuildForScenario205Late(grid,fleets,secondaryFleets,backing,sourceClock) : profile==PracticeNavigationProfile.Scenario205Task2 ? PracticeGoalRoute.BuildForScenario205(grid,fleets,secondaryFleets,backing,sourceClock) : profile!=PracticeNavigationProfile.LegacyTask11 ? PracticeGoalRoute.BuildForInitializedIntent(grid,fleets,secondaryFleets,backing,sourceClock,navigationArrival,maximumPolls,profile) : expectedGoal == 2
+            var route = playerFollow ? PracticeGoalRoute.BuildForPlayerFollow(grid,fleets,secondaryFleets,backing,sourceClock) : profile==PracticeNavigationProfile.Scenario205LateTask2 ? PracticeGoalRoute.BuildForScenario205Late(grid,fleets,secondaryFleets,backing,sourceClock) : profile==PracticeNavigationProfile.Scenario205Task2 ? PracticeGoalRoute.BuildForScenario205(grid,fleets,secondaryFleets,backing,sourceClock) : profile!=PracticeNavigationProfile.LegacyTask11 ? PracticeGoalRoute.BuildForInitializedIntent(grid,fleets,secondaryFleets,backing,sourceClock,navigationArrival,maximumPolls,profile) : expectedGoal == 2
                 ? PracticeGoalRoute.BuildForQueuedNavigation(grid, fleets, secondaryFleets, backing, sourceClock, delayWeight, ownerPolicy)
                 : PracticeGoalRoute.BuildForWaypoint(grid, fleets, secondaryFleets, backing, sourceClock, delayWeight, ownerPolicy, navigationArrival);
             task = route.Backing.CopyTaskRecord(slot);

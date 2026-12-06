@@ -132,6 +132,13 @@ namespace FleetLab
             if(goal!=2&&goal!=4)throw new NotSupportedException("Compared scenario route goals2/4 only.");
             return BuildCore(grid,fleets,terrain,backing,clock,4000,2,goal,true,PracticeNavigationProfile.Scenario205LateTask2);
         }
+        internal static PracticeGoalRouteResult BuildForPlayerFollow(PracticeAiRouteGrid grid,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,int clock)
+        {
+            PracticeScenarioRoutePrephase.ValidatePlayerFollowActor(grid,fleets,backing,clock);
+            int goal=BitConverter.ToInt32(backing.CopyTaskRecord(grid.TaskSlot),200);
+            if(goal!=2&&goal!=4)throw new NotSupportedException("Compared scenario route goals2/4 only.");
+            return BuildCore(grid,fleets,terrain,backing,clock,4000,2,goal,true,PracticeNavigationProfile.Scenario205LateTask2);
+        }
         static PracticeGoalRouteResult BuildCore(PracticeAiRouteGrid previous, byte[] fleets,
             byte[] secondaryFleets, PracticeAiSharedBacking backing, int sourceClock, int delayWeight, int ownerPolicy, int expectedGoal, bool navigationArrival, PracticeNavigationProfile profile = PracticeNavigationProfile.LegacyTask11)
         {

@@ -157,9 +157,19 @@ namespace FleetLab
                 throw new NotSupportedException("Compared player supplied513 player world flight/consumer only.");
             return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,null,null,false,false,false,false,true);
         }
+        internal static PracticeScenarioFlightFrame ApplyPlayerFollow(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase) {
+            if(old==null||old.Visit<513||old.Visit>=543||old.Phase!=0x13579be0u+(uint)old.Visit||old.Clock!=834346u+(uint)old.Visit*40||clock!=old.Clock+40||phase!=old.Phase+1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000)
+                throw new NotSupportedException("Compared player continuation supplied514..543 preimpact core only.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000);
+        }
         internal static PracticeScenarioFlightFrame ApplyAfterSeventeenthAI(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,uint random,byte[] orders)
         {
             if(old==null||old.Visit!=511||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||old.Phase!=0x13579ddf||old.Cursor!=64||old.Cycles!=16||clock!=old.Clock+40||phase!=0x13579de0||orders==null||orders.Length!=78000)throw new NotSupportedException("Only one separately compared startup1000 DE0 core.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,random,orders);
+        }
+        internal static PracticeScenarioFlightFrame ApplyAfterEighteenthAI(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,uint random,byte[] orders)
+        {
+            if(old==null||old.Visit!=543||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||old.Phase!=0x13579dff||old.Cursor!=68||old.Cycles!=17||clock!=old.Clock+40||phase!=0x13579e00||orders==null||orders.Length!=78000)throw new NotSupportedException("Only one separately compared startup1000 E00 core.");
             return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,random,orders);
         }
         static PracticeScenarioFlightFrame ApplyProfile(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,int timingScale)
