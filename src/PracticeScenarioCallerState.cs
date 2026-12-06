@@ -116,6 +116,18 @@ namespace FleetLab
             var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
             return new PracticeScenarioCallerState(world,records);
         }
+        internal PracticeScenarioCallerState PreparePlayerWorld(bool near) {
+            var world=WorldState.PreparePlayerWorld(near);var old=Current;var records=new List<PracticeScenarioCallerRecord>(history);
+            records[records.Count-1]=new PracticeScenarioCallerRecord(world.Current,old.Before,old.Body,old.Completed,old.Sample);
+            return new PracticeScenarioCallerState(world,records);
+        }
+        internal PracticeScenarioCallerState AdvancePlayerWorld() {
+            var before=Current.Completed;uint sample=unchecked(before.CurrentMilliseconds+40);var body=before.BeginFrame(sample,0);
+            if(body.DeltaMilliseconds!=40||body.GameMilliseconds!=Current.World.Clock+40||!body.WorldWaitSatisfied(sample))throw new NotSupportedException("Compared player supplied40ms caller only.");
+            var world=WorldState.AdvancePlayerWorld();if(world.Current.Clock!=body.GameMilliseconds)throw new InvalidOperationException("Player world/caller clock mismatch.");
+            var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
+            return new PracticeScenarioCallerState(world,records);
+        }
         internal bool CanAdvanceAfterImpact{get{return WorldState.CanAdvanceAfterImpact;}}
         internal PracticeScenarioCallerState AdvanceAfterImpact()
         {

@@ -85,10 +85,16 @@ namespace FleetLab {
             return Advance(ranges,visibility,rates,objects.CopyShipPool(),objects.CopyFleetPool(),orderPool,
                 gameMilliseconds,0,visibilityFlag,localOwner,weapons,units,objects);
         }
+        internal static PracticeFiringOrderUpdate AdvancePlayerWorld(PracticeFiringRangeTable ranges,
+                PracticeVisibility visibility,PracticeFiringRateTable rates,PracticeTimedWeaponCatalog weapons,
+                PracticeUnitCatalog units,PracticeTimedCreationState objects,byte[] orders,uint clock,byte flag,short owner,Action<int,int> onLaunch) {
+            if(clock!=854866||flag!=0||owner!=0||onLaunch==null||objects==null||weapons==null||units==null)throw new NotSupportedException("Compared player supplied513 consumer only.");
+            return Advance(ranges,visibility,rates,objects.CopyShipPool(),objects.CopyFleetPool(),orders,clock,1000,flag,owner,weapons,units,objects,true,onLaunch);
+        }
         static PracticeFiringOrderUpdate Advance(PracticeFiringRangeTable ranges,
                 PracticeVisibility visibility,PracticeFiringRateTable rates,byte[] shipPool,byte[] fleetPool,
                 byte[] orderPool,uint gameMilliseconds,int rateScale,byte visibilityFlag,short localOwner,
-                PracticeTimedWeaponCatalog weapons,PracticeUnitCatalog units,PracticeTimedCreationState objects) {
+                PracticeTimedWeaponCatalog weapons,PracticeUnitCatalog units,PracticeTimedCreationState objects,bool playerWorld=false,Action<int,int> onLaunch=null) {
             if(ranges==null||visibility==null||rates==null)throw new ArgumentNullException("tables");
             if(shipPool==null||shipPool.Length!=402000||fleetPool==null||fleetPool.Length!=123000||orderPool==null||orderPool.Length!=78000)
                 throw new InvalidDataException("Firing order update requires complete ship, fleet and order pools.");
@@ -118,12 +124,13 @@ namespace FleetLab {
                 }
                 if(!allowed){Clear(result,at);rejected++;continue;}
                 if(objects!=null) {
-                    if(BitConverter.ToInt16(shipPool,source*268+6)==localOwner)
+                    if(BitConverter.ToInt16(shipPool,source*268+6)==localOwner&&!(playerWorld&&source==175&&weapon==18&&target==80&&BitConverter.ToInt16(shipPool,source*268+232)==30&&BitConverter.ToInt16(result,at+8)==4&&BitConverter.ToInt16(result,at+28)==7))
                         throw new NotSupportedException("Local-owner movie callbacks are outside the firing data profile.");
                     var launch=PracticeTimedLaunch.ApplyAtScale(weapons,units,objects.CopyTimedPool(),shipPool,fleetPool,result,
                         weapon,source,target,BitConverter.ToInt16(result,at+8),BitConverter.ToInt16(result,at+28),gameMilliseconds,objects.LastTargetFleet,rateScale);
                     objects=launch.State;result=launch.CopyOrderPool();shipPool=objects.CopyShipPool();fleetPool=objects.CopyFleetPool();
                     created.AddRange(launch.CopyCreatedSlots());attempts+=launch.AttemptedObjects;lastRounds+=launch.LastRoundCallbacks;
+                    if(playerWorld&&BitConverter.ToInt16(shipPool,source*268+6)==localOwner&&launch.CreatedCount>0)onLaunch(source,weapon);
                 }
                 // Shift AFTER launch's possible last-round queue clear and
                 // equipment reevaluation. Preserve the stale last Y word.

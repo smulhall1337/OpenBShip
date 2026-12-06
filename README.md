@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.198**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.199**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -75,6 +75,24 @@ Direct original-capture SHA256 goldens cover 120 complete startup buffers, 480 c
 The joined original core comparison covers 136 complete core/following buffers across the same four histories. Its 352-byte source range retains 24 call sites and their gates, ending before the selection-cache update and remaining presentation work. The real 375 terrain objects, 64 secondary objects, full 65 SCN columns and observed AI backing are preserved. The original comparison uses an exact 40 ms tick endpoint and owned pixel buffers; this modern schematic study advances neither a wall-clock wait nor the original pixel-copy path. This remains a bounded first-core comparison, with natural frame pacing and full Practice still incomplete.
 
 The comparison supplies clock 12345 and initial phase `0x13579BDF`, retained through startup and arrivals. The recovered source prefix advances it to `0x13579BE0` for the first decision and `0x13579BE1` for the following unaligned return; no post-startup phase replacement is used. Direct original captures verify 64 complete first-decision buffers and 68 following-pass buffers across the same four histories. The comparison backing includes 16 supplied A7 guard bytes and 544 zero tail bytes; this is an observed fixture, not a recovered natural movement allocation. Neutral numbering word 0 and CD-filled diagnostic AI rows remain supplied inputs. Game state 5, view context 7 and local owner 0 are distinct inputs; difficulty is 3. File, clock, UI and allocation endpoints were explicit original-comparison adapters. The default raw owner-control value 1 admits neutral and CPU participant 1; human participant 0 and empty slots 2–3 skip. Natural application/frame timing, later aligned decisions, movement/combat integration, full campaign and playable Practice remain incomplete. Classic battles retain their accepted presentation and rules. `--render-scenario-startup` exports fifteen previews; the focused UI check covers six form groups, including simulated released/still-held Enter and Escape behavior on focus return. Physical keyboard/scaling acceptance remains a separate check.
+
+## Player command in the recovered world update
+
+The maintained world model now has a separate bounded continuation for two supplied player-command histories. It reproduces the original512 endpoint, queues Unit175's weapon18 request against Fleet80, and runs the next original-comparison caller/world update513. All18 pools and caller clocks are compared in each history.
+
+At the original fleet positions the request is rejected without spending ammunition. With only copied Fleet91's origin moved to370,380, it creates one projectile, changes stock30 to29 and selects movie3 using the actual retained parent random state. Existing timed objects update before the new projectile is created, following source order. UI/media requests are counted and suppressed; no clip is played by this diagnostic. It stops after513 and makes no new-projectile travel or hit/impact claim.
+
+After setup, this focused check writes a report without opening a game window:
+
+```powershell
+$report = Join-Path $PWD 'build\current\UserData\player-world-check.txt'
+Start-Process .\build\current\BattleshipLab.exe -ArgumentList @('--player-world-check', ('"{0}"' -f $report)) -Wait
+Get-Content $report
+```
+
+Use an absolute report path if launching from another directory. The three model groups compare36whole-pool outputs across two supplied histories. The command is also covered by the full self-check. The normal menus and the separate interactive shot-admission study below retain their existing behavior and explicit isolated random input.
+
+This does not establish natural mouse selection/targeting, live frame pacing, source rendering/media, impact, full Practice, AI policy beyond the compared boundaries, or campaign/save/network behavior. Earlier512 and general local-owner consumer limits remain in place; the new continuation has its own guarded entry and endpoint.
 
 ## Player command and shot admission
 

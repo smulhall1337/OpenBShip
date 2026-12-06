@@ -152,6 +152,11 @@ namespace FleetLab
             if(old==null||old.Visit<480||old.Visit>=511||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||phase!=old.Phase+1||phase<0x13579dc1||phase>0x13579ddf)throw new NotSupportedException("Only separately compared481..511 unaligned continuation.");
             return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,null,null,false,false,false,true);
         }
+        internal static PracticeScenarioFlightFrame ApplyPlayerWorld(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase) {
+            if(old==null||old.Visit!=512||old.Phase!=0x13579de0||old.Clock!=854826||old.Random!=1398644947u||old.Cursor!=72||old.Cycles!=16||clock!=854866||phase!=0x13579de1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000)
+                throw new NotSupportedException("Compared player supplied513 player world flight/consumer only.");
+            return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,1000,null,null,false,false,false,false,true);
+        }
         internal static PracticeScenarioFlightFrame ApplyAfterSeventeenthAI(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,uint random,byte[] orders)
         {
             if(old==null||old.Visit!=511||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||old.Phase!=0x13579ddf||old.Cursor!=64||old.Cycles!=16||clock!=old.Clock+40||phase!=0x13579de0||orders==null||orders.Length!=78000)throw new NotSupportedException("Only one separately compared startup1000 DE0 core.");
@@ -163,7 +168,7 @@ namespace FleetLab
                 throw new NotSupportedException("Only compared future cores65..95 with explicit40ms prior duration.");
             return new PracticeScenarioFlightFrame(programs,old,fleets,ships,clock,phase,timingScale);
         }
-        PracticeScenarioFlightFrame(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,int timingScale,uint? randomOverride=null,byte[] orderOverride=null,bool observedEquality=false,bool postExpiry=false,bool laterImpact=false,bool afterImpact=false)
+        PracticeScenarioFlightFrame(string programs,PracticeScenarioCycleRecord old,byte[] fleets,byte[] ships,uint clock,uint phase,int timingScale,uint? randomOverride=null,byte[] orderOverride=null,bool observedEquality=false,bool postExpiry=false,bool laterImpact=false,bool afterImpact=false,bool playerWorld=false)
         {
             TimingScale=timingScale;
             byte[] oldTimed=old.CopyRegion("Timed");
@@ -186,12 +191,19 @@ namespace FleetLab
             var objects=new PracticeTimedCreationState(weapons,impact.State.CopyTimedPool(),
                 impact.State.CopyShipPool(),impact.State.CopyFleetPool(),old.LastTargetFleet);
             var ranges=PracticeFiringRangeTable.Load(programs);var visibility=PracticeVisibility.Load(programs);var rates=PracticeFiringRateTable.Load(programs);
-            var consumer=timingScale==1000
+            var mediaRandom=new NativeRandom(impact.State.RandomState);int playerMovie=0,playerMedia=0;
+            Action<int,int> playerLaunch=delegate(int source,int weapon){
+                if(source!=175||weapon!=18||playerMedia!=0)throw new NotSupportedException("Compared player one compared local movie request only.");
+                playerMovie=ClassicWeapons.Movie(1,weapon,mediaRandom.Next());playerMedia++;
+            };
+            var consumer=playerWorld
+                ?PracticeFiringOrders.AdvancePlayerWorld(ranges,visibility,rates,weapons,units,objects,orderOverride??old.CopyRegion("PrimaryOrders"),clock,0,0,playerLaunch)
+                :timingScale==1000
                 ?PracticeFiringOrders.AdvanceWithLaunch(ranges,visibility,rates,weapons,units,objects,orderOverride??old.CopyRegion("PrimaryOrders"),clock,0,0)
                 :PracticeFiringOrders.AdvanceScenarioContinuation(ranges,visibility,rates,weapons,units,objects,orderOverride??old.CopyRegion("PrimaryOrders"),clock,0,0,phase);
             Created=consumer.CreatedObjects;Consumed=consumer.ConsumedOrders;Rejected=consumer.RejectedOrders;
             LastTarget=consumer.Objects.LastTargetFleet;
-            Random=phase==0x13579c80?PracticeScenarioRequestCore.SelectC80LaunchMedia(impact.State.RandomState,consumer,old.LaunchSignalWord,phase,out Movie,out LaunchSignal,out MediaRandomCalls):phase==0x13579ce5?PracticeScenarioRequestCore.SelectRepeated328Media(impact.State.RandomState,consumer,old.LaunchSignalWord,phase,out Movie,out LaunchSignal,out MediaRandomCalls):phase==0x13579d4a?PracticeScenarioRequestCore.SelectD4ARepeated328Media(impact.State.RandomState,consumer,old.LaunchSignalWord,phase,out Movie,out LaunchSignal,out MediaRandomCalls):phase==0x13579daf?PracticeScenarioRequestCore.SelectDAFRepeated328Media(impact.State.RandomState,consumer,old.LaunchSignalWord,phase,out Movie,out LaunchSignal,out MediaRandomCalls):PracticeScenarioRequestCore.SelectLaunchMedia(impact.State.RandomState,consumer,
+            if(playerWorld){Random=mediaRandom.State;Movie=playerMovie;LaunchSignal=playerMedia>0?1:old.LaunchSignalWord;MediaRandomCalls=playerMedia;}else Random=phase==0x13579c80?PracticeScenarioRequestCore.SelectC80LaunchMedia(impact.State.RandomState,consumer,old.LaunchSignalWord,phase,out Movie,out LaunchSignal,out MediaRandomCalls):phase==0x13579ce5?PracticeScenarioRequestCore.SelectRepeated328Media(impact.State.RandomState,consumer,old.LaunchSignalWord,phase,out Movie,out LaunchSignal,out MediaRandomCalls):phase==0x13579d4a?PracticeScenarioRequestCore.SelectD4ARepeated328Media(impact.State.RandomState,consumer,old.LaunchSignalWord,phase,out Movie,out LaunchSignal,out MediaRandomCalls):phase==0x13579daf?PracticeScenarioRequestCore.SelectDAFRepeated328Media(impact.State.RandomState,consumer,old.LaunchSignalWord,phase,out Movie,out LaunchSignal,out MediaRandomCalls):PracticeScenarioRequestCore.SelectLaunchMedia(impact.State.RandomState,consumer,
                 old.LaunchSignalWord,out Movie,out LaunchSignal,out MediaRandomCalls);
             var effects=new PracticeVisualPool(impact.State.CopyEffectPool(),visuals).Advance();Effects=effects.Count;
             byte[] timed=consumer.Objects.CopyTimedPool(),orders=consumer.CopyOrderPool();

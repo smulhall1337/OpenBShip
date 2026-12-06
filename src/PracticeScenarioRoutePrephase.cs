@@ -58,6 +58,11 @@ namespace FleetLab
             if(old==null||old.Visit<480||old.Visit>=511||old.SelectedFleet!=91||old.Waypoint!=-1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||terrain==null||terrain.Length!=246000)throw new NotSupportedException("Only separately compared481..511 beforealigned512 prephase.");
             return ApplyCore(old,fleets,terrain,backing,clock,true);
         }
+        internal static PracticeScenarioRoutePrephase ApplyPlayerWorld(PracticeScenarioCycleRecord old,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,uint clock)
+        {
+            if(old==null||old.Visit!=512||old.Phase!=0x13579de0||old.Clock!=854826||old.SelectedFleet!=91||old.Waypoint!=-1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||terrain==null||terrain.Length!=246000)throw new NotSupportedException("Compared player next513 player world prephase only.");
+            return ApplyCore(old,fleets,terrain,backing,clock,true);
+        }
         static PracticeScenarioRoutePrephase ApplyCore(PracticeScenarioCycleRecord old,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,uint clock,bool late=false)
         {
             var s=new PracticeScenarioRoutePrephase{Fleets=(byte[])fleets.Clone(),Rows=old.CopyRegion("Rows"),Backing=backing,Waypoint=old.Waypoint};
