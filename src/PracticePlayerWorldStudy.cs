@@ -9,10 +9,10 @@ namespace FleetLab {
     internal sealed class PracticePlayerWorldStudy : Form {
         readonly Label status=new Label();readonly TextBox details=new TextBox();readonly ComboBox view=new ComboBox();
         readonly FlowLayoutPanel actions=new FlowLayoutPanel();readonly WorldMap canvas=new WorldMap();readonly HashSet<Keys> held=new HashSet<Keys>();
-        bool closing,syncing;string error;internal PracticePlayerWorldHistory State {get;private set;}
+        bool closing,syncing;string error;internal PracticePlayerFlightHistory State {get;private set;}
         [DllImport("user32.dll")]static extern short GetAsyncKeyState(int key);
         internal PracticePlayerWorldStudy(PracticeScenarioCallerState parent,bool near) {
-            State=new PracticePlayerWorldHistory(parent,near);Name="playerWorldStudy";Text="Player command through AI update544 - original comparison";
+            State=new PracticePlayerFlightHistory(parent,near);Name="playerWorldStudy";Text="Player command, flight and expiry - original comparison";
             Font=SystemFonts.MessageBoxFont;AutoScaleMode=AutoScaleMode.Dpi;ClientSize=new Size(1120,780);MinimumSize=SizeFromClientSize(new Size(980,690));StartPosition=FormStartPosition.CenterParent;KeyPreview=true;
             BackColor=Color.FromArgb(10,24,34);ForeColor=Color.WhiteSmoke;
             status.Name="worldStatus";status.Dock=DockStyle.Top;status.Height=92;status.Padding=new Padding(12,8,8,4);
@@ -23,7 +23,7 @@ namespace FleetLab {
             var split=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(1120,640),FixedPanel=FixedPanel.Panel2,SplitterWidth=7,SplitterDistance=700,Panel1MinSize=460,Panel2MinSize=380};
             Controls.Add(split);Controls.Add(status);Controls.Add(footer);canvas.Name="worldCanvas";canvas.Dock=DockStyle.Fill;split.Panel1.Controls.Add(canvas);
             actions.Name="worldControls";actions.Dock=DockStyle.Fill;actions.FlowDirection=FlowDirection.TopDown;actions.WrapContents=false;actions.AutoScroll=true;actions.Padding=new Padding(8);split.Panel2.Controls.Add(actions);
-            Add(new Label{Text="One queued player command at512.\r\nEach update supplies40 ms; stop at544.",Height=38});
+            Add(new Label{Text="One queued player command at512.\r\nEach update supplies40 ms; stop at603.",Height=38});
             Add(Button("worldOriginal","Load original positions / queue"));Add(Button("worldNear","Load nearby copied positions / queue"));
             Add(Button("worldStep","Advance one update (+40 ms)"));Add(Button("worldLast","Advance through AI update544"));Add(Button("worldReset","Reset this comparison to512"));
             Add(new Label{Text="Inspect an applied update (view only)",Height=23});view.Name="worldView";view.DropDownStyle=ComboBoxStyle.DropDownList;view.Height=28;Add(view);
@@ -38,25 +38,28 @@ namespace FleetLab {
         void Add(Control c){c.Width=320;c.Margin=new Padding(0,0,0,6);actions.Controls.Add(c);}
         T C<T>(string name)where T:Control{return(T)Controls.Find(name,true)[0];}
         void Fit(){if(closing||IsDisposed)return;int width=Math.Max(300,actions.ClientSize.Width-30);foreach(Control c in actions.Controls)c.Width=width;}
-        void LoadCopy(bool near){if(closing)return;State=new PracticePlayerWorldHistory(State.Parent,near);error=null;Sync();}
-        void Apply(bool last){if(closing||error!=null||!State.CanAdvance)return;try{State=last?State.ToLast():State.Step();}catch(Exception e){error=e.ToString();}Sync();}
+        void LoadCopy(bool near){if(closing)return;State=new PracticePlayerFlightHistory(State.Parent,near);error=null;Sync();}
+        void Apply(bool last){if(closing||error!=null||!State.CanAdvance)return;try{State=last?State.ToNextCheckpoint():State.Step();}catch(Exception e){error=e.ToString();}Sync();}
         void Sync(){if(closing)return;syncing=true;view.Items.Clear();for(int n=512;n<=State.Visit;n++)view.Items.Add(n);view.SelectedIndex=view.Items.Count-1;syncing=false;
-            C<Button>("worldStep").Enabled=C<Button>("worldLast").Enabled=error==null&&State.CanAdvance;Inspect();}
+            C<Button>("worldStep").Enabled=C<Button>("worldLast").Enabled=error==null&&State.CanAdvance;
+            int next=State.NextCheckpoint;C<Button>("worldLast").Text=next==544?"Advance through AI update544":next==559?"Advance through AI expiry559":next==576?"Advance through AI update576":"Advance through player expiry603";Inspect();}
         void Inspect(){if(closing||view.SelectedIndex<0)return;int visit=(int)view.SelectedItem;var w=State.Snapshot(visit);byte[] s=w.CopyRegion("Ships"),f=w.CopyRegion("Fleets"),t=w.CopyRegion("Timed"),o=w.CopyRegion("PrimaryOrders");
             int active=0;for(int n=0;n<80;n++)if(BitConverter.ToInt32(t,n*268)!=0)active++;
             status.Text=(State.Near?"Nearby copied positions":"Original captured positions")+" | applied update "+State.Visit+" | viewing "+visit+" | stock "+BitConverter.ToInt16(s,175*268+232)+" | active projectiles "+active+
-                "\r\n"+State.ComparedStates+" compared world updates / "+(State.ComparedStates*18)+" whole-pool states in this history. "+(State.CanAdvance?"Enter: advance one update.":"Verified endpoint544 reached.")+
-                "\r\nSupplied40 ms clock. Modern inspection diagrams; no movie playback or new-projectile impact. Escape: close.";
+                "\r\n"+State.ComparedStates+" compared world updates / "+(State.ComparedStates*18)+" whole-pool states in this history. "+(State.CanAdvance?"Enter: advance one update.":"Verified endpoint603 reached.")+
+                "\r\nSupplied40 ms clock. Modern inspection diagrams; no movie playback. Escape: close.";
             var b=new StringBuilder();b.AppendLine(visit==State.Visit?"Viewing latest applied state.":"Viewing retained earlier snapshot; applied state stays at "+State.Visit+".");
             b.AppendLine("Update "+visit+" / clock "+w.Clock+" ms / phase0x"+w.Phase.ToString("X8")+".");b.AppendLine("World RNG "+w.Random+"; scheduler cursor "+w.Cursor+", completed cycles "+w.Cycles+".");
             b.AppendLine("Selected player0 / F91 / Unit175 / weapon18; target F80 cell4,7. F91 origin "+BitConverter.ToInt16(f,91*492+12)+","+BitConverter.ToInt16(f,91*492+14)+".");
             b.AppendLine("\r\n"+(visit==512?"Command queued; no new world update yet.":"All18 pools and caller header match the captured original for this update."));
             if(visit>512){var flight=w.FlightFrame;b.AppendLine("This update: created "+flight.Created+", consumed "+flight.Consumed+", rejected "+flight.Rejected+", expired "+flight.Expired+" (maintained counters).");if(visit==513)b.AppendLine(State.Near?"Player shot admitted; stock30 ->29; movie3 selected from actual parent RNG. No playback.":"Player shot rejected at original positions; stock30 retained; no movie request.");}
-            if(visit==544)b.AppendLine("\r\nAI owner/member pass resumed: route callbacks "+w.RouteCallbacks+", member visits "+w.MemberVisits+". Selected-weapon18 ammo test retained. "+(State.Near?"F80 contact task stack also changes in this nearby context.":"Original-position contact context retained."));
+            if((visit==544||visit==576))b.AppendLine("\r\nAI owner/member pass resumed: route callbacks "+w.RouteCallbacks+", member visits "+w.MemberVisits+". Selected-weapon18 ammo test retained. "+(State.Near?"F80 contact task stack also changes in this nearby context.":"Original-position contact context retained."));
+            if(visit==559)b.AppendLine("\r\nOlder AI projectile expires here: NonshipCell / one effect. "+(State.Near?"The newer near-player projectile remains active.":"This history has no player projectile."));
+            if(visit==603)b.AppendLine(State.Near?"\r\nPlayer expiry603: NonshipCell / one effect; no ship or fleet data changed in this update.":"\r\nNo player projectile exists in the original-position history; no player expiry603.");
             b.AppendLine("\r\nActive timed records (deadline is absolute game ms):");for(int n=0;n<80;n++){int at=n*268;if(BitConverter.ToInt32(t,at)==0)continue;b.AppendLine("Slot "+n+": type "+BitConverter.ToInt32(t,at)+", sourceU"+BitConverter.ToInt16(t,at+16)+", targetF"+BitConverter.ToInt16(t,at+12)+", deadline "+BitConverter.ToUInt32(t,at+24)+".");}
             b.AppendLine("\r\nUnit175 queue: kind "+BitConverter.ToInt32(o,175*52)+", timer "+BitConverter.ToInt32(o,175*52+4)+". Parent512 remains immutable.");
             b.AppendLine("\r\nNear fixture changes only copied F91 origin200,60 ->370,380 before the command. No movement is used to prepare it. Source updates can move other fleets; the diagram highlights only the compared source and target.");
-            b.AppendLine("\r\nSeparate from the isolated consumer study's BADC0FFE random input/movie123. This sequence retains world RNG and selects movie3 for the near shot. No natural mouse selection, live pacing, source presentation, new-shot impact, full Practice or campaign is established.");
+            b.AppendLine("\r\nSeparate from the isolated consumer study's BADC0FFE random input/movie123. This sequence retains world RNG and selects movie3 for the near shot. No natural mouse selection, live pacing, source presentation, unrestricted impacts, full Practice or campaign is established.");
             if(error!=null){status.Text="Comparison stopped; reset or reload to retry.\r\n"+status.Text;b.AppendLine("\r\nERROR: "+error);}details.Text=b.ToString();details.Select(0,0);canvas.Set(f,State.Near,visit,active);
         }
         internal bool StudyKey(Keys key,bool down){if(key!=Keys.Enter&&key!=Keys.Escape)return false;if(closing||IsDisposed||Disposing)return true;if(!down){held.Remove(key);return true;}if(!held.Add(key))return true;if(key==Keys.Escape)Close();else Apply(false);return true;}
@@ -75,8 +78,9 @@ namespace FleetLab {
                 using(var range=new Pen(Color.FromArgb(130,153,104),1)){range.DashStyle=System.Drawing.Drawing2D.DashStyle.Dash;g.DrawRectangle(range,sx-60*scale,sy-60*scale,120*scale,120*scale);}
                 using(var guide=new Pen(Color.SlateGray,1)){guide.DashStyle=System.Drawing.Drawing2D.DashStyle.Dot;g.DrawLine(guide,sx,sy,tx,ty);}
                 using(var gold=new Pen(Color.Gold,3))g.DrawRectangle(gold,sx-5,sy-5,10,10);g.FillEllipse(Brushes.Cyan,tx-5,ty-5,10,10);
+                if(near&&visit==603)using(var effect=new Pen(Color.Magenta,2))g.DrawEllipse(effect,tx+4*scale-8,ty+7*scale-8,16,16);
                 g.DrawString("F91",Font,Brushes.Gold,sx-20,sy-25);g.DrawString("F80",Font,Brushes.Cyan,tx+10,ty+7);
-                g.DrawString("Gold: source F91. Cyan: target F80.\r\nDashed square: range60 using maximum axis distance.\r\nDotted line: position guide, not projectile travel.\r\n\r\nViewed update "+visit+" / "+active+" active timed records.\r\n"+(near?"Nearby copied source origin.":"Original source origin.")+" No impact at the544 endpoint.",Font,Brushes.WhiteSmoke,20,top+size+20);
+                g.DrawString("Gold: source F91. Cyan: target F80.\r\nDashed square: range60 using maximum axis distance.\r\nDotted line: position guide, not projectile travel.\r\n\r\nViewed update "+visit+" / "+active+" active timed records.\r\n"+(near?"Nearby copied source origin.":"Original source origin.")+" "+(near&&visit==603?"Player nonship-cell effect at603.":"Player expiry is compared at603."),Font,Brushes.WhiteSmoke,20,top+size+20);
             }
         }
     }

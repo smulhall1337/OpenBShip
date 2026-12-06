@@ -86,6 +86,19 @@ internal sealed class FleetMemberCellRequests
         var state=new FleetMemberCellRequests{ships=ships,fleets=fleets,orders=orders,sourceUnit=source,targetFleet=target,weapon=weapon,random=seed,originalEquipment=true};
         int visibility=fleets[target*492+467];Need(visibility>=0&&visibility<=3,"D60visibility");if(visibility!=0)state.RunNonCompound(visibility);randomAfter=state.random;return state.orders;
     }
+    internal static byte[] ApplyScenario205E20(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,uint phase,out uint randomAfter) {
+        Need(phase==0x13579e20&&ships!=null&&ships.Length==402000&&fleets!=null&&fleets.Length==123000&&orders!=null&&orders.Length==78000&&source>=0&&source<1500&&target>=0&&target<250&&W(ships,source*268+4)==source&&W(fleets,target*492+4)==target,"Compared next AI E20 complete pools/identity/phase");
+        int kind=I(fleets,target*492),weapon=I(ships,source*268+84);
+        if(weapon==27){
+            Need(ships.Length==402000&&fleets.Length==123000&&orders.Length==78000&&source>=0&&source<1500&&target>=0&&target<250&&W(ships,source*268+4)==source&&W(fleets,target*492+4)==target,"E20 helicopter request pools/identities");
+            int parent=W(ships,source*268+12);
+            Need(I(ships,source*268)==10&&(parent==145||parent==149||parent==153)&&I(fleets,parent*492)==3&&I(fleets,parent*492+472)==9&&I(fleets,parent*492+476)==2&&(kind==1||kind==11),"E20 helicopter request context");
+            var state=new FleetMemberCellRequests{ships=ships,fleets=fleets,orders=orders,sourceUnit=source,targetFleet=target,weapon=weapon,random=seed,originalEquipment=true};
+            int visibility=fleets[target*492+467];Need(visibility>=0&&visibility<=3,"E20 helicopter visibility");if(visibility!=0)state.RunNonCompound(visibility);randomAfter=state.random;return state.orders;
+        }
+        Need((kind==1||kind==11)&&(weapon==15||weapon==17||weapon==18||weapon==25||weapon==26),"E20 unsupportedrequest source="+source+" target="+target+" kind="+kind+" weapon="+weapon+" parent="+W(ships,source*268+12));
+        return ApplyScenario205(ships,fleets,orders,source,target,seed,out randomAfter);
+    }
     internal static byte[] ApplyScenario205E00(byte[] ships,byte[] fleets,byte[] orders,int source,int target,uint seed,uint phase,out uint randomAfter)
     {
         Need(phase==0x13579e00,"Compared aligned player E00 request phase");

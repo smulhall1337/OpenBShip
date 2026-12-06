@@ -135,6 +135,20 @@ namespace FleetLab
             var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
             return new PracticeScenarioCallerState(world,records);
         }
+        internal PracticeScenarioCallerState AdvancePlayerTail() {
+            var before=Current.Completed;uint sample=unchecked(before.CurrentMilliseconds+40);var body=before.BeginFrame(sample,0);
+            if(body.DeltaMilliseconds!=40||body.GameMilliseconds!=Current.World.Clock+40||!body.WorldWaitSatisfied(sample))throw new NotSupportedException("Compared player continuation supplied40ms caller only.");
+            var world=WorldState.AdvancePlayerTail();if(world.Current.Clock!=body.GameMilliseconds)throw new InvalidOperationException("Player tail caller/world clock mismatch.");
+            var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
+            return new PracticeScenarioCallerState(world,records);
+        }
+        internal PracticeScenarioCallerState AdvancePlayerImpact() {
+            var before=Current.Completed;uint sample=unchecked(before.CurrentMilliseconds+40);var body=before.BeginFrame(sample,0);
+            if(body.DeltaMilliseconds!=40||body.GameMilliseconds!=Current.World.Clock+40||!body.WorldWaitSatisfied(sample))throw new NotSupportedException("Compared player continuation supplied40ms caller only.");
+            var world=WorldState.AdvancePlayerImpact();if(world.Current.Clock!=body.GameMilliseconds)throw new InvalidOperationException("Player tail caller/world clock mismatch.");
+            var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
+            return new PracticeScenarioCallerState(world,records);
+        }
         internal bool CanAdvanceAfterImpact{get{return WorldState.CanAdvanceAfterImpact;}}
         internal PracticeScenarioCallerState AdvanceAfterImpact()
         {
@@ -162,6 +176,16 @@ namespace FleetLab
             var before=Current.Completed;uint sample=unchecked(before.CurrentMilliseconds+40);var body=before.BeginFrame(sample,0);
             if(body.DeltaMilliseconds!=40||body.GameMilliseconds!=Current.World.Clock+40||!body.WorldWaitSatisfied(sample))throw new NotSupportedException("Compared40ms caller only.");
             var world=WorldState.CompleteEighteenthDecision();if(world.Current.Clock!=body.GameMilliseconds)throw new InvalidOperationException("Eighteenth caller/world clock mismatch.");
+            var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
+            return new PracticeScenarioCallerState(world,records);
+        }
+        internal bool CanCompleteNineteenthDecision{get{return WorldState.CanCompleteNineteenthDecision;}}
+        internal PracticeScenarioCallerState CompleteNineteenthDecision()
+        {
+            if(!CanCompleteNineteenthDecision)throw new InvalidOperationException("Only one compared nineteenth AI core after startup1000 core575.");
+            var before=Current.Completed;uint sample=unchecked(before.CurrentMilliseconds+40);var body=before.BeginFrame(sample,0);
+            if(body.DeltaMilliseconds!=40||body.GameMilliseconds!=Current.World.Clock+40||!body.WorldWaitSatisfied(sample))throw new NotSupportedException("Compared40ms caller only.");
+            var world=WorldState.CompleteNineteenthDecision();if(world.Current.Clock!=body.GameMilliseconds)throw new InvalidOperationException("Nineteenth caller/world clock mismatch.");
             var records=new List<PracticeScenarioCallerRecord>(history);records.Add(new PracticeScenarioCallerRecord(world.Current,before,body,body.CompleteFrame(),sample));
             return new PracticeScenarioCallerState(world,records);
         }

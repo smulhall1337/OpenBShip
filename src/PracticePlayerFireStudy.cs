@@ -27,7 +27,7 @@ namespace FleetLab {
             actions.Name="playerControls";actions.Dock=DockStyle.Fill;actions.FlowDirection=FlowDirection.TopDown;actions.WrapContents=false;actions.AutoScroll=true;actions.Padding=new Padding(8);split.Panel2.Controls.Add(actions);
             Add(new Label { Text="One copied command, then one consumer update.\r\nChoose a position comparison to begin.",Height=38 });
             Add(Button("playerOriginal","Load original fleet positions"));Add(Button("playerNear","Load nearby copied fleet positions"));
-            Add(Button("playerQueue","1. Queue command"));Add(Button("playerConsume","2. Run consumer (+40 ms)"));Add(Button("playerReset","Reset applied position comparison"));Add(Button("playerWorld","Follow command in world (512-544)..."));
+            Add(Button("playerQueue","1. Queue command"));Add(Button("playerConsume","2. Run consumer (+40 ms)"));Add(Button("playerReset","Reset applied position comparison"));Add(Button("playerWorld","Follow command through expiry (512-603)..."));
             input.Name="playerInputView";input.Text="Inspect loaded input (view only)";input.Height=28;Add(input);
             details.Name="playerDetails";details.Multiline=true;details.ReadOnly=true;details.ScrollBars=ScrollBars.Vertical;details.Height=300;details.BackColor=Color.FromArgb(12,30,42);details.ForeColor=ForeColor;Add(details);Add(new Panel { Height=22,TabStop=false });
             C<Button>("playerOriginal").Click+=delegate{LoadCopy(false);};C<Button>("playerNear").Click+=delegate{LoadCopy(true);};

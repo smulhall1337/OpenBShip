@@ -68,6 +68,16 @@ namespace FleetLab
             if(old==null||old.Visit<513||old.Visit>=543||old.Phase!=0x13579be0u+(uint)old.Visit||old.Clock!=834346u+(uint)old.Visit*40||old.SelectedFleet!=91||old.Waypoint!=-1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||terrain==null||terrain.Length!=246000)throw new NotSupportedException("Compared player continuation supplied514..543 prephase only.");
             return ApplyCore(old,fleets,terrain,backing,clock,true,true);
         }
+        internal static PracticeScenarioRoutePrephase ApplyPlayerTail(PracticeScenarioCycleRecord old,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,uint clock)
+        {
+            if(old==null||old.Visit<544||old.Visit>=559||old.Phase!=0x13579be0u+(uint)old.Visit||old.Clock!=834346u+(uint)old.Visit*40||old.SelectedFleet!=91||old.Waypoint!=-1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||terrain==null||terrain.Length!=246000)throw new NotSupportedException("Compared player continuation supplied545..559 prephase only.");
+            return ApplyCore(old,fleets,terrain,backing,clock,true,true);
+        }
+        internal static PracticeScenarioRoutePrephase ApplyPlayerImpact(PracticeScenarioCycleRecord old,byte[] fleets,byte[] terrain,PracticeAiSharedBacking backing,uint clock)
+        {
+            if(old==null||old.Visit<559||old.Visit>=603||old.Visit==575||old.Phase!=0x13579be0u+(uint)old.Visit||old.Clock!=834346u+(uint)old.Visit*40||old.SelectedFleet!=91||old.Waypoint!=-1||old.FlightFrame==null||old.FlightFrame.TimingScale!=1000||clock!=old.Clock+40||terrain==null||terrain.Length!=246000)throw new NotSupportedException("Compared player continuation supplied560..603except576 prephase only.");
+            return ApplyCore(old,fleets,terrain,backing,clock,true,true);
+        }
         // Compared player route: same native task/grid shape; only new actor164 in supplied513..543 history.
         internal static void ValidatePlayerFollowActor(PracticeAiRouteGrid grid,byte[] fleets,PracticeAiSharedBacking backing,int clock) {
             if(grid==null||grid.TaskSlot!=164){ValidateLateActor(grid,fleets,backing);return;}
