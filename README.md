@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.197**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.198**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -75,6 +75,16 @@ Direct original-capture SHA256 goldens cover 120 complete startup buffers, 480 c
 The joined original core comparison covers 136 complete core/following buffers across the same four histories. Its 352-byte source range retains 24 call sites and their gates, ending before the selection-cache update and remaining presentation work. The real 375 terrain objects, 64 secondary objects, full 65 SCN columns and observed AI backing are preserved. The original comparison uses an exact 40 ms tick endpoint and owned pixel buffers; this modern schematic study advances neither a wall-clock wait nor the original pixel-copy path. This remains a bounded first-core comparison, with natural frame pacing and full Practice still incomplete.
 
 The comparison supplies clock 12345 and initial phase `0x13579BDF`, retained through startup and arrivals. The recovered source prefix advances it to `0x13579BE0` for the first decision and `0x13579BE1` for the following unaligned return; no post-startup phase replacement is used. Direct original captures verify 64 complete first-decision buffers and 68 following-pass buffers across the same four histories. The comparison backing includes 16 supplied A7 guard bytes and 544 zero tail bytes; this is an observed fixture, not a recovered natural movement allocation. Neutral numbering word 0 and CD-filled diagnostic AI rows remain supplied inputs. Game state 5, view context 7 and local owner 0 are distinct inputs; difficulty is 3. File, clock, UI and allocation endpoints were explicit original-comparison adapters. The default raw owner-control value 1 admits neutral and CPU participant 1; human participant 0 and empty slots 2–3 skip. Natural application/frame timing, later aligned decisions, movement/combat integration, full campaign and playable Practice remain incomplete. Classic battles retain their accepted presentation and rules. `--render-scenario-startup` exports fifteen previews; the focused UI check covers six form groups, including simulated released/still-held Enter and Escape behavior on focus return. Physical keyboard/scaling acceptance remains a separate check.
+
+## Player command and shot admission
+
+Open **Recovered maps -> Player command and shot admission (study)...**. This separate copied seed0/core512 study has two explicit position comparisons. **Load original fleet positions -> Queue command -> Run consumer (+40 ms)** shows a successfully queued request being rejected by the later firing consumer, without spending ammunition or creating a projectile. The source fleet remains at200,60 and the target at390,380.
+
+**Load nearby copied fleet positions** changes only copied Fleet91's origin to370,380; it does not run movement. Queue and consume again to create one numeric projectile in timed slot1, spend one round (30 ->29), clear the queued cell and update its firing timer. The details show the chosen movie and shared random value. Media/UI requests are counted and suppressed; no clip is played. The schematic range square, gold source/cursor, cyan queue ring and magenta created-object marker are modern inspection aids. Local rows are X and columns are Y.
+
+Both comparisons stop after one supplied consumer update. **Reset applied position comparison** preserves the loaded positions. **Inspect loaded input** changes only the view. Enter advances one stage per fresh press; Escape closes. Actions/details footer buttons reach the scrolling controls at the minimum window size.
+
+Whole original ship, fleet, order and timed buffers support these two bounded command/consumer profiles. Original admission is a boolean observation; any named rejection reason is the maintained evaluator's classification. The parent18-region world, history, clock, phase and random state remain at the original512 endpoint; the consumer uses a separate supplied+40ms time and explicit random input. This does not establish natural mouse admission, projectile travel/impact, a whole513frame, full playable Practice or campaign. Existing world-consumer admission limits and earlier studies remain intact.
 
 ## Cached player firing command
 
