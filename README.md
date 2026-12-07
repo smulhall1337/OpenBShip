@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.202**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.203**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -55,6 +55,16 @@ Use **Auto-place -> Start battle**, or **Original menu -> Solo -> Classic -> Sta
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options -> Debug -> Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Source input sequence study
+
+Open **Recovered maps → Source input sequence (study)…**. This separate copied BSSB205 / seed 0 comparison starts at core 512 with player Unit 175 in Fleet 91. **Next source poll** applies move, left down, held move and left up in that order. The first down queues weapon 18 at Fleet 80's local cell 4,7. Holding adds no second request; release preserves the queue. No world time, projectile, sound or movie advances here. The canvas is view-only; the gold pointer is a modern inspection cue.
+
+Choose original or nearby copied fleet positions, one of three source pick scales, the original or middle target pixel, a popup state, and either a stationary pointer or a held move onto the command row. Use **Load selected sequence** to apply those selectors. Moving onto that row while held changes hover drawing without selecting another weapon in this compared context. **Complete remaining input polls** stops at the fourth poll. **Reset loaded sequence** retains the loaded choices; the history selector inspects earlier snapshots without rewinding the applied state. Enter advances once per fresh press; Escape closes. Held Enter and Escape are suppressed after focus return. Fixed footer buttons reach actions, scrolling details and Close at the minimum size.
+
+After all four polls, **Open matched world continuation…** checks all four complete shared pools, then opens the existing separate world study at its queued 512 endpoint. That copy retains the actual parent random state and its supplied 40 ms updates through 603. The input snapshots and parent stay unchanged. This is a verified join between two bounded comparisons, rather than a recovered whole application frame.
+
+Evidence includes actual original mouse-message handling, picking, press/held/release dispatch, the queue-clear UI callback, and software redraw. Direct original hashes cover **48 supplied pointer routes, 192 input visits, 960 complete pool states and 576 indexed drawing stages**. The queue-clear callback refreshes UI flags before the new coordinate commits; the study preserves that order instead of inventing a post-enqueue refresh or blink cadence. These counts describe controlled numeric comparisons. The clock, camera, selection, empty hover list and diagnostic leaf random value are supplied inputs. Only the command's sound request is counted and suppressed. Original world rendering, natural OS delivery and frame pacing, other command dispatch and full Practice remain incomplete. Run `--source-input-check` for focused model checks, `--source-input-ui-check` for focused form checks, or `--render-source-input` with a fresh directory for eight previews. The existing command-controls view below remains an inspector.
 
 ## Recovered command controls study
 
@@ -1062,7 +1072,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.202, verification includes **957 model groups**, targeted runs of **84 cycle-form and six startup-form groups**, and **18 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **832 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.203, verification includes **967 model groups**, targeted runs of **89 cycle-form and six startup-form groups**, and **16 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **842 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 
@@ -1073,7 +1083,7 @@ Start-Process -FilePath $exe -ArgumentList @('--self-check', ('"{0}"' -f $report
 Get-Content $report
 ```
 
-Use `--command-controls-check` for the 12 focused command model groups. Use `--scenario-cycle-ui-check` and `--scenario-startup-ui-check` for the targeted form runs, or `--ui-check` for the broader legacy form suite (including its optional private palette comparison), with different report paths. Those checks simulate events and use offscreen windows; they do not confirm physical input, audible playback or desktop focus behavior.
+Use `--source-input-check` for the ten focused input model groups and `--source-input-ui-check` for its five form groups. Use `--command-controls-check` for the 12 focused command model groups. Use `--scenario-cycle-ui-check` and `--scenario-startup-ui-check` for the targeted form runs, or `--ui-check` for the broader legacy form suite (including its optional private palette comparison), with different report paths. Those checks simulate events and use offscreen windows; they do not confirm physical input, audible playback or desktop focus behavior.
 
 Recent private comparisons include 432 request-phase histories with 57,528 complete ten-pool observations, 126 broader airfield histories with 48,960 observations, and shorter manual/AA return fixtures. UI checks cover manual and generated requests, pause, reset, counter wrap, return, docking, resource expiry, pending settings and clean owner shutdown. Numeric sweeps and recorded observations are not counts of distinct gameplay scenarios.
 

@@ -6,6 +6,9 @@ namespace FleetLab {
         [STAThread] public static int Main(string[] args) {
             string root=AppDomain.CurrentDomain.BaseDirectory,assets=Path.Combine(root,"Assets");
             try {
+                if(args.Length==2&&args[0]=="--source-input-check")return PracticeInputStudyChecks.WriteReport(assets,Path.GetFullPath(args[1]));
+                if(args.Length==2&&args[0]=="--source-input-ui-check")return PracticeInputFormChecks.WriteReport(assets,Path.GetFullPath(args[1]));
+                if(args.Length==2&&args[0]=="--render-source-input")return PracticeInputFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--command-controls-check")return PracticeCommandChecks.WriteReport(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-command-controls")return PracticeCommandFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--player-flight-check")return PracticePlayerFlightChecks.WriteReport(assets,Path.GetFullPath(args[1]));
