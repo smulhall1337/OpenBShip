@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.201**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.202**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -19,7 +19,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Setup.ps1 -OriginalRoo
 .\Launch.cmd
 ```
 
-Replace `C:\Games\Battleship` with your extracted game folder. Setup copies and verifies 1,610 assets, including the 121 supplied SCN maps and WORLDDOM.FLT, extracts 47 runtime resources, and builds `build\current\BattleshipLab.exe`. It preserves the supplied files. The rebuild does not require an ISO mount, original installer, registry changes or administrator setup.
+Replace `C:\Games\Battleship` with your extracted game folder. Setup copies and verifies 1,613 assets, including the 121 supplied SCN maps and WORLDDOM.FLT, extracts 50 runtime resources, and builds `build\current\BattleshipLab.exe`. It preserves the supplied files. The rebuild does not require an ISO mount, original installer, registry changes or administrator setup.
 
 The supported RIP executable is **397,824 bytes**, SHA-256:
 
@@ -35,7 +35,7 @@ After setup, double-click **Launch.cmd**. To rebuild edited source:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1
 ```
 
-Close that build before rebuilding it; Build does not terminate games. After updating from v0.180 or earlier, rerun Setup to extract the additional scenario policy table. After updating from v0.144 or earlier, rerun Setup to copy the newly used WORLDDOM.FLT asset. Updates from v0.138 or earlier also need all 47 runtime resources, including the additional reinforcement units and bank-five templates. Build only compiles source. It generates `build/current/compile.rsp` so long checkout paths do not overflow the Windows compiler command line.
+After updating from v0.201 or earlier, rerun Setup to copy BIGICONS.SPH, NEWRAD.SPH and MENUBOX.SPH and extract the three additional command UI tables. Close that build before rebuilding it; Build does not terminate games. After updating from v0.180 or earlier, rerun Setup to extract the additional scenario policy table. After updating from v0.144 or earlier, rerun Setup to copy the newly used WORLDDOM.FLT asset. Updates from v0.138 or earlier also need all 50 runtime resources, including the additional reinforcement units and bank-five templates. Build only compiles source. It generates `build/current/compile.rsp` so long checkout paths do not overflow the Windows compiler command line.
 
 Settings and saved battles live in **`build\current\UserData`**. Preserve that folder when cleaning or moving the workspace. Only `build/current` is required to play. Temporary builds, private research and older comparison packages are optional. Startup errors are displayed and recorded in `build\current\UserData\last-error.txt`; Launch keeps its console open when setup or required files are missing.
 
@@ -55,6 +55,18 @@ Use **Auto-place -> Start battle**, or **Original menu -> Solo -> Classic -> Sta
 Restart restores the starting fleets, rule preset, opponent setting and random streams, including manual placements and shuffles. Display and audio preferences retain their current values. The restart snapshot lasts while that battle is open.
 
 **Options -> Debug -> Skip turn cinematics (debug)** resolves shots without loading turn videos while preserving damage, turn order and random choices. The setting persists and defaults off. Intro/result sequences and the clip library remain available. Normal turn movies appear behind the boards; board surfaces use the accepted 30% transparency during playback while grid lines, ships, markers and controls stay opaque.
+
+## Recovered command controls study
+
+Open **Recovered maps → Recovered command controls (study)…**. This separate inspection view reconstructs the original command popup for the compared active unit 175 / fleet 91 after core update 512. Hover over the weapon rows, or click them to inspect the recovered hit code and world coordinates. **Inspect corrected close corner** probes the close rectangle established during drawing. Clicks in this study report targets; they do not issue battle orders or close the popup. Use **Close study** or a fresh Escape press to leave.
+
+Compare **Original: weapon 18, stock 30**, **Empty weapon 18 stock**, and **Select weapon 15**. Empty stock changes the source disabled styling and prevents that weapon row from being picked. **Show source popup** controls the supplied popup byte. **Temporary paint gate** is a separate diagnostic: the original painter hides drawing temporarily and restores the popup byte, so the subsequent picker can still report a hidden command. This is a controlled source comparison, not a normal menu transition.
+
+**Enlarge command panel** improves readability while keeping source coordinates for picking. The blank background, scaling and scrolling controls are modern inspection aids. The optional patterned background reproduces the supplied software-capture input. Raw source bounds are diagnostics, independent of window size; the narrow case retains the original in-buffer line wrapping. **Reset inspection** restores the baseline. Actions and drawing/hit details remain reachable through the fixed footer.
+
+Evidence covers original resource/font registration, mode-6 flags, layout, command paint, sprite/text software flushes, and picking after drawing. The maintained painter matches **288 controlled cases** in its complete queues and three indexed pixel stages (**75,340,800 pixels per stage**). Post-render picking matches **34,992 boundary samples and 32 complete 640 × 480 grids**, across 96 supplied contexts and three scale pairs. These are numeric comparisons, not that many gameplay scenarios. Source row edges overlap; the first eligible record wins. Ammunition digits occupy fixed columns, and painting updates the close rectangle.
+
+No original executable runs in the rebuild. The copied parent world, clock and random state stay at 512. Original world rendering, natural frame/input dispatch, command execution from this panel, physical display/palette behavior and a full Practice game remain incomplete. The view uses the existing patched ISLAND palette with documented modern Windows reserved endpoints. Export ten form previews with `--render-command-controls` and a fresh directory; run its focused model checks with `--command-controls-check` and an output text path.
 
 ## Scenario startup and first AI decision
 
@@ -1050,7 +1062,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.194, checks cover **917 model groups** and **490 form groups**. A fresh public checkout runs **792 model groups**, with **125 explicit skips** for optional private evidence; its form run can separately skip the optional private startup-palette comparison. The position vectors and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.202, verification includes **957 model groups**, targeted runs of **84 cycle-form and six startup-form groups**, and **18 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **832 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 
@@ -1061,7 +1073,7 @@ Start-Process -FilePath $exe -ArgumentList @('--self-check', ('"{0}"' -f $report
 Get-Content $report
 ```
 
-Use `--ui-check` with a different report path for real form/button checks. Those checks simulate events and use offscreen windows; they do not confirm physical input, audible playback or desktop focus behavior.
+Use `--command-controls-check` for the 12 focused command model groups. Use `--scenario-cycle-ui-check` and `--scenario-startup-ui-check` for the targeted form runs, or `--ui-check` for the broader legacy form suite (including its optional private palette comparison), with different report paths. Those checks simulate events and use offscreen windows; they do not confirm physical input, audible playback or desktop focus behavior.
 
 Recent private comparisons include 432 request-phase histories with 57,528 complete ten-pool observations, 126 broader airfield histories with 48,960 observations, and shorter manual/AA return fixtures. UI checks cover manual and generated requests, pause, reset, counter wrap, return, docking, resource expiry, pending settings and clean owner shutdown. Numeric sweeps and recorded observations are not counts of distinct gameplay scenarios.
 
