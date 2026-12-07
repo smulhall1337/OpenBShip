@@ -52,6 +52,7 @@ namespace FleetLab
             view.Name="inputView";view.DropDownStyle=ComboBoxStyle.DropDownList;Add(new Label{Text="Inspect retained state (view only)",Height=22});Add(view);
             var zoom=new CheckBox{Name="inputZoom",Text="Enlarge recovered command panel",Height=27};zoom.CheckedChanged+=delegate{if(!closing)Inspect();};Add(zoom);
             var world=Button("inputWorld","Open matched world continuation…");world.Click+=delegate{if(closing||State.CanAdvance)return;try{var matched=model.MatchedWorld(State);if(OpenWorld!=null)OpenWorld(matched);else using(var f=new PracticePlayerWorldStudy(model.Parent,State.Near))f.ShowDialog(this);}catch(Exception e){error=e.ToString();Sync();}};Add(world);
+            var queued=Button("inputQueuedPresentation","Queued rows / counter (separate copy)\u2026");queued.Click+=delegate{if(closing)return;try{using(var f=new PracticeQueuedStudy(model.CreateQueuedStudy()))f.ShowDialog(this);}catch(Exception e){error=e.ToString();Sync();}};Add(queued);
             details.Name="inputDetails";details.Multiline=true;details.ReadOnly=true;details.ScrollBars=ScrollBars.Vertical;details.Height=350;details.BackColor=Color.FromArgb(12,30,42);details.ForeColor=ForeColor;Add(details);Add(new Panel{Height=22,TabStop=false});
             view.SelectedIndexChanged+=delegate{if(!syncing&&!closing)Inspect();};split.Panel2.Resize+=delegate{Fit();};FormClosing+=delegate{closing=true;held.Clear();};Deactivate+=delegate{held.Clear();};
             Fit();ResetStudy();

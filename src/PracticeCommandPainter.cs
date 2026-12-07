@@ -126,6 +126,35 @@ namespace FleetLab
         internal PracticeCommandPaint Paint(PracticeCommandLayout layout,string[] commands,
             string[] unitNames,byte fleetNumber,byte[] unit,byte[] stockCache,
             PracticeCommandBounds bounds,bool popupVisible,bool gate,int hover,byte[] background)
+        { return PaintCore(layout,commands,unitNames,fleetNumber,unit,stockCache,bounds,popupVisible,gate,hover,background,false,0); }
+
+        internal PracticeCommandPaint PaintQueued(PracticeCommandLayout layout,string[] commands,
+            string[] unitNames,byte fleetNumber,byte[] unit,byte[] stockCache,
+            PracticeCommandBounds bounds,bool popupVisible,bool gate,int hover,byte[] background,uint presentationCounter)
+        {
+            if(layout==null||unit==null||unit.Length!=268)
+                throw new ArgumentException("Compared queued layout/unit required.");
+            if(gate||bounds==null||bounds.Width!=640||bounds.Height!=480||
+                layout.X!=420||layout.Y!=333||BitConverter.ToInt32(unit,84)!=18||
+                BitConverter.ToInt16(unit,232)!=30)
+                throw new NotSupportedException("Only compared queued mode6 baseline bounds and selection.");
+            int blinking=0;
+            for(int i=0;i<96;i++)if((layout.Primary[i*16+4]&4)!=0)
+            {
+                int flags=layout.Primary[i*16+4];
+                if(!(i==39&&flags==0xc5||i==42&&flags==0x87))
+                    throw new NotSupportedException("Uncompared blinking command flags.");
+                blinking++;
+            }
+            if(blinking!=1)throw new NotSupportedException("One compared pending row required.");
+            // Source40B6F6 tests bit2 of4B4220. This method reads the
+            // supplied counter; it neither increments it nor supplies timing.
+            return PaintCore(layout,commands,unitNames,fleetNumber,unit,stockCache,bounds,popupVisible,gate,hover,background,true,presentationCounter);
+        }
+
+        PracticeCommandPaint PaintCore(PracticeCommandLayout layout,string[] commands,
+            string[] unitNames,byte fleetNumber,byte[] unit,byte[] stockCache,
+            PracticeCommandBounds bounds,bool popupVisible,bool gate,int hover,byte[] background,bool queuedBlink,uint presentationCounter)
         {
             if(layout==null || commands==null || commands.Length!=96 || unitNames==null ||
                 unitNames.Length!=13 || unit==null || unit.Length!=268 || stockCache==null ||
@@ -172,8 +201,13 @@ namespace FleetLab
                 }
                 int flags=p[i*16+4];
                 if((flags&1)==0 || (!visible && (flags&8)==0) || i==82 || i==83) continue;
-                if((flags&(4|32))!=0)
-                    throw new NotSupportedException("Blink and percent drawing not compared.");
+                if((flags&32)!=0)
+                    throw new NotSupportedException("Percent drawing not compared.");
+                if((flags&4)!=0)
+                {
+                    if(!queuedBlink)throw new NotSupportedException("Blink drawing requires the compared queued entry.");
+                    if((presentationCounter&4)==0)continue;
+                }
                 int cx=Word(p,i*16+6),cy=Word(p,i*16+8),cw=Word(p,i*16+10);
                 if(i>=73 && i<=84) AddSprite(sprites,cx,cy,Word(p,i*16+14),23);
                 else

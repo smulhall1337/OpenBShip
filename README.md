@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.203**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.204**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -65,6 +65,16 @@ Choose original or nearby copied fleet positions, one of three source pick scale
 After all four polls, **Open matched world continuation…** checks all four complete shared pools, then opens the existing separate world study at its queued 512 endpoint. That copy retains the actual parent random state and its supplied 40 ms updates through 603. The input snapshots and parent stay unchanged. This is a verified join between two bounded comparisons, rather than a recovered whole application frame.
 
 Evidence includes actual original mouse-message handling, picking, press/held/release dispatch, the queue-clear UI callback, and software redraw. Direct original hashes cover **48 supplied pointer routes, 192 input visits, 960 complete pool states and 576 indexed drawing stages**. The queue-clear callback refreshes UI flags before the new coordinate commits; the study preserves that order instead of inventing a post-enqueue refresh or blink cadence. These counts describe controlled numeric comparisons. The clock, camera, selection, empty hover list and diagnostic leaf random value are supplied inputs. Only the command's sound request is counted and suppressed. Original world rendering, natural OS delivery and frame pacing, other command dispatch and full Practice remain incomplete. Run `--source-input-check` for focused model checks, `--source-input-ui-check` for focused form checks, or `--render-source-input` with a fresh directory for eight previews. The existing command-controls view below remains an inspector.
+
+## Queued command presentation study
+
+In **Source input sequence**, open **Queued rows / counter (separate copy)…**. This child uses its own compared original-position / 9/6-scale baseline: four input polls create a request, then an explicit source UI refresh marks the pending row. It preserves the parent input history and its loaded choices. The selected weapon stays 18 with stock 30. **Pending kind 15** changes only a copied queue DWORD; it is an inspection comparison, not a captured weapon-selection action.
+
+**Supply counter 0** hides the pending row's text and sprites; **Supply counter 4** shows them. With the popup and pending-row probe enabled, the hidden row remains pickable and its cyan hover bar can remain visible without text. The gold probe, enlargement and blank background are modern inspection aids. The optional pattern reproduces the supplied capture background. These controls apply to this separate presentation copy.
+
+**Advance source presentation prefix** applies the recovered five-instruction prefix: reset the sprite count, then increment the raw DWORD only if the supplied pause WORD is zero. Nonzero pause values hold the counter, and 4294967295 wraps to zero when unpaused. The details distinguish the count reset from the subsequent redraw's newly queued sprites; the source prefix leaves descriptor backing bytes intact. The counter is not milliseconds. Enter applies one prefix per fresh press; held Enter and Escape are suppressed after focus return. Escape closes. Reset restores counter 4, pending kind 18, popup/probe on and the enlarged view. Fixed footer buttons reach actions and scrolling details at the minimum size.
+
+Direct original comparisons cover **32 queued-row counter/popup/probe cases** with complete metadata, queues and three indexed drawing stages, plus **48 counter-prefix observations** including pause and wrap boundaries. The ordinary command painter and the four-poll input study keep their earlier comparison limits. The native counter proof stops at an explicit exit fence before network calls, clock waiting, world/input phases and drawing. The maintained build executes C# only. This establishes the bounded counter and row behavior; natural blink cadence, the complete original application frame, world rendering, other commands and full Practice remain incomplete. Use `--queued-presentation-check` for five focused model groups, `--queued-presentation-ui-check` for three form groups, or `--render-queued-presentation` with a fresh directory for eight previews.
 
 ## Recovered command controls study
 
@@ -1072,7 +1082,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.203, verification includes **967 model groups**, targeted runs of **89 cycle-form and six startup-form groups**, and **16 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **842 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.204, verification includes **972 model groups**, targeted runs of **92 cycle-form and six startup-form groups**, and **16 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **847 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 
@@ -1083,7 +1093,7 @@ Start-Process -FilePath $exe -ArgumentList @('--self-check', ('"{0}"' -f $report
 Get-Content $report
 ```
 
-Use `--source-input-check` for the ten focused input model groups and `--source-input-ui-check` for its five form groups. Use `--command-controls-check` for the 12 focused command model groups. Use `--scenario-cycle-ui-check` and `--scenario-startup-ui-check` for the targeted form runs, or `--ui-check` for the broader legacy form suite (including its optional private palette comparison), with different report paths. Those checks simulate events and use offscreen windows; they do not confirm physical input, audible playback or desktop focus behavior.
+Use `--queued-presentation-check` for five focused queued model groups and `--queued-presentation-ui-check` for its three form groups. Use `--source-input-check` for the ten focused input model groups and `--source-input-ui-check` for its five form groups. Use `--command-controls-check` for the 12 focused command model groups. Use `--scenario-cycle-ui-check` and `--scenario-startup-ui-check` for the targeted form runs, or `--ui-check` for the broader legacy form suite (including its optional private palette comparison), with different report paths. Those checks simulate events and use offscreen windows; they do not confirm physical input, audible playback or desktop focus behavior.
 
 Recent private comparisons include 432 request-phase histories with 57,528 complete ten-pool observations, 126 broader airfield histories with 48,960 observations, and shorter manual/AA return fixtures. UI checks cover manual and generated requests, pause, reset, counter wrap, return, docking, resource expiry, pending settings and clean owner shutdown. Numeric sweeps and recorded observations are not counts of distinct gameplay scenarios.
 

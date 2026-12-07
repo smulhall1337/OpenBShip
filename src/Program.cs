@@ -6,6 +6,9 @@ namespace FleetLab {
         [STAThread] public static int Main(string[] args) {
             string root=AppDomain.CurrentDomain.BaseDirectory,assets=Path.Combine(root,"Assets");
             try {
+                if(args.Length==2&&args[0]=="--queued-presentation-check")return PracticeQueuedStudyChecks.WriteReport(assets,Path.GetFullPath(args[1]));
+                if(args.Length==2&&args[0]=="--queued-presentation-ui-check")return PracticeQueuedFormChecks.WriteReport(assets,Path.GetFullPath(args[1]));
+                if(args.Length==2&&args[0]=="--render-queued-presentation")return PracticeQueuedFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--source-input-check")return PracticeInputStudyChecks.WriteReport(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--source-input-ui-check")return PracticeInputFormChecks.WriteReport(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-source-input")return PracticeInputFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
