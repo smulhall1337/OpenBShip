@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.205**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.206**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -19,7 +19,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Setup.ps1 -OriginalRoo
 .\Launch.cmd
 ```
 
-Replace `C:\Games\Battleship` with your extracted game folder. Setup copies and verifies 1,613 assets, including the 121 supplied SCN maps and WORLDDOM.FLT, extracts 50 runtime resources, and builds `build\current\BattleshipLab.exe`. It preserves the supplied files. The rebuild does not require an ISO mount, original installer, registry changes or administrator setup.
+Replace `C:\Games\Battleship` with your extracted game folder. Setup copies and verifies 1,614 assets, including the 121 supplied SCN maps and WORLDDOM.FLT, extracts 50 runtime resources, and builds `build\current\BattleshipLab.exe`. It preserves the supplied files. The rebuild does not require an ISO mount, original installer, registry changes or administrator setup.
 
 The supported RIP executable is **397,824 bytes**, SHA-256:
 
@@ -35,7 +35,7 @@ After setup, double-click **Launch.cmd**. To rebuild edited source:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1
 ```
 
-After updating from v0.201 or earlier, rerun Setup to copy BIGICONS.SPH, NEWRAD.SPH and MENUBOX.SPH and extract the three additional command UI tables. Close that build before rebuilding it; Build does not terminate games. After updating from v0.180 or earlier, rerun Setup to extract the additional scenario policy table. After updating from v0.144 or earlier, rerun Setup to copy the newly used WORLDDOM.FLT asset. Updates from v0.138 or earlier also need all 50 runtime resources, including the additional reinforcement units and bank-five templates. Build only compiles source. It generates `build/current/compile.rsp` so long checkout paths do not overflow the Windows compiler command line.
+After updating from v0.205 or earlier, rerun Setup to copy ICONS01.SPH for the new roster study. After updating from v0.201 or earlier, rerun Setup to copy BIGICONS.SPH, NEWRAD.SPH and MENUBOX.SPH and extract the three additional command UI tables. Close that build before rebuilding it; Build does not terminate games. After updating from v0.180 or earlier, rerun Setup to extract the additional scenario policy table. After updating from v0.144 or earlier, rerun Setup to copy the newly used WORLDDOM.FLT asset. Updates from v0.138 or earlier also need all 50 runtime resources, including the additional reinforcement units and bank-five templates. Build only compiles source. It generates `build/current/compile.rsp` so long checkout paths do not overflow the Windows compiler command line.
 
 Settings and saved battles live in **`build\current\UserData`**. Preserve that folder when cleaning or moving the workspace. Only `build/current` is required to play. Temporary builds, private research and older comparison packages are optional. Startup errors are displayed and recorded in `build\current\UserData\last-error.txt`; Launch keeps its console open when setup or required files are missing.
 
@@ -75,6 +75,20 @@ In **Source input sequence**, open **Queued rows / counter (separate copy)…**.
 **Advance source presentation prefix** applies the recovered five-instruction prefix: reset the sprite count, then increment the raw DWORD only if the supplied pause WORD is zero. Nonzero pause values hold the counter, and 4294967295 wraps to zero when unpaused. The details distinguish the count reset from the subsequent redraw's newly queued sprites; the source prefix leaves descriptor backing bytes intact. The counter is not milliseconds. Enter applies one prefix per fresh press; held Enter and Escape are suppressed after focus return. Escape closes. Reset restores counter 4, pending kind 18, popup/probe on and the enlarged view. Fixed footer buttons reach actions and scrolling details at the minimum size.
 
 Direct original comparisons cover **32 queued-row counter/popup/probe cases** with complete metadata, queues and three indexed drawing stages, plus **48 counter-prefix observations** including pause and wrap boundaries. The ordinary command painter and the four-poll input study keep their earlier comparison limits. The native counter proof stops at an explicit exit fence before network calls, clock waiting, world/input phases and drawing. The maintained build executes C# only. This establishes the bounded counter and row behavior; natural blink cadence, the complete original application frame, world rendering, other commands and full Practice remain incomplete. Use `--queued-presentation-check` for five focused model groups, `--queued-presentation-ui-check` for three form groups, or `--render-queued-presentation` with a fresh directory for eight previews.
+
+## Fleet roster study
+
+Open **Recovered maps -> Fleet roster (study)...** directly, or use **Source input sequence -> Fleet roster (separate copy)...**. This independent copy prepares the compared weapon-15 transition, builds the original count-2 roster and draws its owner-0 entries. It keeps the parent input history and world unchanged. It is a bounded Practice comparison, rather than a live Practice battle.
+
+Click an icon or its border to inspect the recovered hit result. **Probe Fleet 91 centre** supplies a precise example. A roster hit reports code -4 and a fleet index; other results retain the previous roster index as the original does. Right/bottom rectangle edges are exclusive. The probe reports a hit and does not dispatch a fleet-selection order.
+
+**Next compared counter (0..15)** supplies the next diagnostic counter value. It cycles 15 back to 0 as a modern inspection control; this does not establish original frame pacing or unsigned counter wrap. Selected Fleet91's normal icon can blink off while its active hit flag stays1. Probe it at counters0 and4 to compare. **Copied Fleet92 status** changes an order-record coordinate field or a fleet status byte on copied data; it does not issue an order. Width420 is a supplied source comparison, independent of resizing the window. Selectors apply with **Load selected copy**; **Reset loaded copy** restores the loaded width/counter/status and clears the probe.
+
+The blank background, source crop, magnifier and gold probe/outline are modern inspection aids. **Show full source surface** changes only the display. Source hover remains on prepared Fleet60; probing does not update that source hover field. Enter supplies one counter per fresh press; Escape closes. Held Enter/Escape are suppressed after focus return, and fixed footer buttons reach actions, drawing/hit details and Close at the minimum size.
+
+Direct original comparisons cover **192 roster draws**, including complete flags, latches, queues and all three indexed drawing stages. **24 producer-to-picker contexts /20,472 numeric boundary queries** match projected coordinates, hits, retained indices and every changed image byte. Separate copied negative fixtures establish flag0/255 rejection, overlap priority, mode3 skipping and command-control precedence. These counts are controlled comparisons, not completed battles. Fresh sealed source/data replays reproduce the independent and C# outputs without running the original executable.
+
+The compared camera205,65, current scales147/98, desired zoom27, owner0 and zero-height gate stay fixed. The source media-disabled path is retained; no audio is played by this study. Roster labels, service/extra-target overlays, fleet-selection click dispatch, natural frame scheduling, original world rendering and full Practice remain incomplete. Use `--roster-study-check`, `--roster-study-ui-check`, or `--render-roster-study` with a fresh preview directory.
 
 ## Weapon selection study
 
@@ -1092,7 +1106,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.205, verification includes **977 model groups**, targeted runs of **95 cycle-form and six startup-form groups**, and **16 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **852 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.206, verification includes **982 model groups**, targeted runs of **98 cycle-form and six startup-form groups**, and **15 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **857 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 

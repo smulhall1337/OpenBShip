@@ -9,6 +9,7 @@ namespace FleetLab
     internal sealed class PracticeInputStudyModel
     {
         readonly byte[] ships,fleets,orders,timed,primary,secondary,text,names,font,icons,radar,box;
+        readonly string rosterGraphics;
         internal readonly PracticeScenarioCallerState Parent;
         internal readonly Color[] Palette;
         static byte[] Read(string directory,string name,int length,string hash)
@@ -25,6 +26,7 @@ namespace FleetLab
             if(original==null)throw new ArgumentNullException("original");Parent=original.Parent;
             ships=original.Copy("Ships",true);fleets=original.Copy("Fleets",true);orders=original.Copy("PrimaryOrders",true);timed=original.Copy("Timed",true);
             string programs=Path.Combine(Path.GetDirectoryName(assets),"Programs"),graphics=Path.Combine(assets,"Graphics");
+            rosterGraphics=graphics;
             primary=Read(programs,"CommandControls.seqbin",1536,"AEED58C58BC5B1150E3B6C702CA805E212B6C584EB6F25BCD17331AF04B24516");
             secondary=Read(programs,"CommandCaptions.seqbin",880,"1DA9F4F0A5C3A60BF9A761FE62329DA140DD9BF553C47D679C856E9DADABB497");
             text=Read(programs,"CommandText.seqbin",4608,"64A785C57800A007752DF53758F86BEC562CFF01B585B8A568CAC986E23FFD15");
@@ -44,6 +46,8 @@ namespace FleetLab
             bool gui=moveOntoGui&&state.NextStep>=2;
             return state.AdvanceAt(gui?488:xs[state.Scale,variant],gui?404:ys[state.Scale,variant]);
         }
+        internal PracticeRosterStudyModel CreateRosterStudy()
+        { return new PracticeRosterStudyModel(CreateWeaponStudy(),Read(rosterGraphics,"ICONS01.SPH",53972,"664CB47602ABA32690799ED67405636100284D952D07FDCA5D372D93CFECABF1")); }
         internal PracticeWeaponStudyModel CreateWeaponStudy()
         { return new PracticeWeaponStudyModel(this,orders,font,radar,box,text,names); }
         internal PracticeQueuedStudyModel CreateQueuedStudy()
