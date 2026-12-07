@@ -6,6 +6,9 @@ namespace FleetLab {
         [STAThread] public static int Main(string[] args) {
             string root=AppDomain.CurrentDomain.BaseDirectory,assets=Path.Combine(root,"Assets");
             try {
+                if(args.Length==2&&args[0]=="--weapon-selection-check")return PracticeWeaponStudyChecks.WriteReport(assets,Path.GetFullPath(args[1]));
+                if(args.Length==2&&args[0]=="--weapon-selection-ui-check")return PracticeWeaponFormChecks.WriteReport(assets,Path.GetFullPath(args[1]));
+                if(args.Length==2&&args[0]=="--render-weapon-selection")return PracticeWeaponFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--queued-presentation-check")return PracticeQueuedStudyChecks.WriteReport(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--queued-presentation-ui-check")return PracticeQueuedFormChecks.WriteReport(assets,Path.GetFullPath(args[1]));
                 if(args.Length==2&&args[0]=="--render-queued-presentation")return PracticeQueuedFormChecks.SavePreviews(assets,Path.GetFullPath(args[1]));

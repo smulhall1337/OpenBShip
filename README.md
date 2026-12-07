@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.204**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.205**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -75,6 +75,16 @@ In **Source input sequence**, open **Queued rows / counter (separate copy)…**.
 **Advance source presentation prefix** applies the recovered five-instruction prefix: reset the sprite count, then increment the raw DWORD only if the supplied pause WORD is zero. Nonzero pause values hold the counter, and 4294967295 wraps to zero when unpaused. The details distinguish the count reset from the subsequent redraw's newly queued sprites; the source prefix leaves descriptor backing bytes intact. The counter is not milliseconds. Enter applies one prefix per fresh press; held Enter and Escape are suppressed after focus return. Escape closes. Reset restores counter 4, pending kind 18, popup/probe on and the enlarged view. Fixed footer buttons reach actions and scrolling details at the minimum size.
 
 Direct original comparisons cover **32 queued-row counter/popup/probe cases** with complete metadata, queues and three indexed drawing stages, plus **48 counter-prefix observations** including pause and wrap boundaries. The ordinary command painter and the four-poll input study keep their earlier comparison limits. The native counter proof stops at an explicit exit fence before network calls, clock waiting, world/input phases and drawing. The maintained build executes C# only. This establishes the bounded counter and row behavior; natural blink cadence, the complete original application frame, world rendering, other commands and full Practice remain incomplete. Use `--queued-presentation-check` for five focused model groups, `--queued-presentation-ui-check` for three form groups, or `--render-queued-presentation` with a fresh directory for eight previews.
+
+## Weapon selection study
+
+In **Source input sequence**, open **Weapon selection (separate copy)…**. This independent comparison prepares four source input polls, then an explicit menu refresh. Choose weapon 15, 16, 18 or 22 and click **Apply one source weapon press**, or press Enter once. The default copy retains a pending weapon-18 order. An admitted press changes the selected weapon, closes the popup, centers the camera on selected Fleet 91 and sets the desired zoom. The current projection scales remain 147 / 98 during this operation. Selecting another weapon leaves the pending order unchanged.
+
+Selectors apply with **Load selected copy**. Normal-stock comparisons allow original or nearby fleet positions, an empty or retained queue, and raw UI WORD 0 or 1. The two rejection profiles constrain those selectors to their compared context: an empty clicked-weapon stock or hidden popup closes the popup without changing weapon, mode or camera. **Reset loaded copy** restores the loaded selectors and removes the applied result. Enter applies once per fresh press; Escape closes. Held Enter and Escape are suppressed after focus return. The footer reaches actions, scrolling state details and Close at the minimum size.
+
+The canvas retains the **before-click recovered menu** on a blank inspection background. The blank background, gold click probe and camera diagram are modern inspection aids. After-click drawing is not reconstructed in this study. Original mode 6 → 1 → 9 dispatch refreshes menu records twice **before** storing the new weapon, so retained selected/pending flags can still refer to weapon 18. The study preserves that order and the inactive geometry left by the intermediate menu.
+
+Direct original comparisons cover **40 supplied cases: 32 admitted and eight rejected**. Complete prepared and final pools, menu records, camera/zoom state and every changed dispatch-image byte agree with independent readers and the maintained model. Fresh sealed source/data replay reproduces 183 output files without running the original executable or reusing a compiled helper. The cursor resource/OS operation is counted and suppressed; no audio request occurs in the measured dispatch. Release, the next frame, natural cursor/timing, other command contexts, original world rendering and full Practice remain incomplete. Use `--weapon-selection-check`, `--weapon-selection-ui-check`, or `--render-weapon-selection` with a fresh preview directory.
 
 ## Recovered command controls study
 
@@ -1082,7 +1092,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.204, verification includes **972 model groups**, targeted runs of **92 cycle-form and six startup-form groups**, and **16 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **847 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.205, verification includes **977 model groups**, targeted runs of **95 cycle-form and six startup-form groups**, and **16 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **852 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 

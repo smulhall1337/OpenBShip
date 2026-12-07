@@ -40,6 +40,14 @@ namespace FleetLab
         internal static PracticeCommandLayout Build(byte[] primary,byte[] secondary,
             string[] commands,string[] unitNames,byte fleetNumber,PracticeUiFont font,
             PracticeCommandBounds bounds)
+        { return BuildCore(primary,secondary,commands,unitNames,fleetNumber,font,bounds,false); }
+
+        internal static PracticeCommandLayout BuildWeaponTransition(byte[] primary,byte[] secondary,
+            string[] commands,string[] unitNames,byte fleetNumber,PracticeUiFont font,PracticeCommandBounds bounds)
+        { return BuildCore(primary,secondary,commands,unitNames,fleetNumber,font,bounds,true); }
+
+        static PracticeCommandLayout BuildCore(byte[] primary,byte[] secondary,
+            string[] commands,string[] unitNames,byte fleetNumber,PracticeUiFont font,PracticeCommandBounds bounds,bool weaponTransition)
         {
             if(primary==null || primary.Length!=1536 || secondary==null || secondary.Length!=880 ||
                 commands==null || commands.Length!=96 || unitNames==null || unitNames.Length!=13 ||
@@ -52,7 +60,9 @@ namespace FleetLab
                 string template=PracticeCommandResources.ReadText(s,j*40+10,30);
                 if(j==5 && template=="FLEET %d, %s")
                     captions.Add(j,"FLEET "+fleetNumber+", "+unitNames[1]);
-                else if((j==10 || j==18) && template.IndexOf('%')<0)
+                else if(weaponTransition && j==0 && template=="FLEET %d:")
+                    captions.Add(j,"FLEET "+fleetNumber+":");
+                else if((j==10 || j==18 || weaponTransition&&(j==7||j==16||j==17||j==20)) && template.IndexOf('%')<0)
                     captions.Add(j,template);
                 else throw new NotSupportedException("Active caption outside compared mode6 branch.");
             }

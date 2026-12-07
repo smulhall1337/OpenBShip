@@ -44,6 +44,8 @@ namespace FleetLab
             bool gui=moveOntoGui&&state.NextStep>=2;
             return state.AdvanceAt(gui?488:xs[state.Scale,variant],gui?404:ys[state.Scale,variant]);
         }
+        internal PracticeWeaponStudyModel CreateWeaponStudy()
+        { return new PracticeWeaponStudyModel(this,orders,font,radar,box,text,names); }
         internal PracticeQueuedStudyModel CreateQueuedStudy()
         { return new PracticeQueuedStudyModel(this,font,radar,box,text,names); }
         internal PracticePlayerFlightHistory MatchedWorld(PracticeInputUiState state)
