@@ -18,14 +18,26 @@ namespace FleetLab
 
         internal static PracticeCommandFlags Build(byte[] primary, byte[] secondary,
             byte[] unit, byte[] order, int rawOptions)
+        { return BuildCore(primary,secondary,unit,order,rawOptions,false); }
+
+        // Source415020 also compared on U179/F92,kind4,length2. Legacy Build
+        // retains its original U175 guard; only roster selection uses this entry.
+        internal static PracticeCommandFlags BuildRosterUnit(byte[] primary,byte[] secondary,
+            byte[] unit,byte[] order)
+        { return BuildCore(primary,secondary,unit,order,0,true); }
+
+        static PracticeCommandFlags BuildCore(byte[] primary,byte[] secondary,
+            byte[] unit,byte[] order,int rawOptions,bool rosterUnit)
         {
             if (primary == null || primary.Length != 96 * 16 ||
                 secondary == null || secondary.Length != 22 * 40 ||
                 unit == null || unit.Length != 268 || order == null || order.Length != 52)
                 throw new ArgumentException("Exact record boundaries required.");
-            if (!BitConverter.IsLittleEndian || BitConverter.ToInt32(unit,0) != 1 ||
-                BitConverter.ToInt16(unit,4) != 175 || BitConverter.ToInt16(unit,12) != 91 ||
-                BitConverter.ToInt16(unit,14) != 5 || BitConverter.ToInt16(order,8) != -1 ||
+            bool first=BitConverter.ToInt32(unit,0)==1 && BitConverter.ToInt16(unit,4)==175 &&
+                BitConverter.ToInt16(unit,12)==91 && BitConverter.ToInt16(unit,14)==5;
+            bool second=rosterUnit && BitConverter.ToInt32(unit,0)==4 && BitConverter.ToInt16(unit,4)==179 &&
+                BitConverter.ToInt16(unit,12)==92 && BitConverter.ToInt16(unit,14)==2;
+            if (!BitConverter.IsLittleEndian || !(first||second) || BitConverter.ToInt16(order,8) != -1 ||
                 (rawOptions != 0 && rawOptions != 1))
                 throw new NotSupportedException("Only compared active U175/F91,empty order and raw option0/1.");
 
@@ -56,7 +68,7 @@ namespace FleetLab
             // weapon+84 supplies the selected bit;per-weapon stock+196 is
             // signed WORD. Empty stock sets bit4 and clears bit6.
             bool hasWeapon=false;
-            for(int row=0;row<5;row++) for(int column=0;column<4;column++)
+            for(int row=0;row<BitConverter.ToInt16(unit,14);row++) for(int column=0;column<4;column++)
             {
                 int weapon=BitConverter.ToInt32(unit,100+row*16+column*4);
                 if(weapon<14||weapon>=35) continue;

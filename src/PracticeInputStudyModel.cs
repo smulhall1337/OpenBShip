@@ -46,6 +46,11 @@ namespace FleetLab
             bool gui=moveOntoGui&&state.NextStep>=2;
             return state.AdvanceAt(gui?488:xs[state.Scale,variant],gui?404:ys[state.Scale,variant]);
         }
+        internal PracticeFleetSelectionStudyModel CreateFleetSelectionStudy()
+        {
+            byte[] icons=Read(rosterGraphics,"ICONS01.SPH",53972,"664CB47602ABA32690799ED67405636100284D952D07FDCA5D372D93CFECABF1");
+            return new PracticeFleetSelectionStudyModel(new PracticeRosterStudyModel(CreateWeaponStudy(),icons),icons,font,radar,box,text,names);
+        }
         internal PracticeRosterStudyModel CreateRosterStudy()
         { return new PracticeRosterStudyModel(CreateWeaponStudy(),Read(rosterGraphics,"ICONS01.SPH",53972,"664CB47602ABA32690799ED67405636100284D952D07FDCA5D372D93CFECABF1")); }
         internal PracticeWeaponStudyModel CreateWeaponStudy()

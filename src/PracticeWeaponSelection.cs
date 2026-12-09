@@ -89,11 +89,22 @@ namespace FleetLab
         internal static PracticeCommandLayout Refresh(byte[] primary,byte[] secondary,byte[] unit,byte[] fleet,
             byte[] ships,byte[] order,int mode,short opaque,PracticeUiFont font,string[] commands,string[] names)
         {
+            return RefreshCore(primary,secondary,unit,fleet,ships,order,mode,opaque,font,commands,names,640,false);
+        }
+        internal static PracticeCommandLayout RefreshRoster(byte[] primary,byte[] secondary,byte[] unit,byte[] fleet,
+            byte[] ships,byte[] order,int mode,PracticeUiFont font,string[] commands,string[] names,int width)
+        {
+            if(width!=420&&width!=640)throw new NotSupportedException("Compared roster widths420/640 only.");
+            return RefreshCore(primary,secondary,unit,fleet,ships,order,mode,0,font,commands,names,width,true);
+        }
+        static PracticeCommandLayout RefreshCore(byte[] primary,byte[] secondary,byte[] unit,byte[] fleet,
+            byte[] ships,byte[] order,int mode,short opaque,PracticeUiFont font,string[] commands,string[] names,int width,bool rosterUnit)
+        {
             if((mode!=1&&mode!=9)||(opaque!=0&&opaque!=1)||fleet==null||fleet.Length!=492||
                 BitConverter.ToInt32(fleet,0)!=1||unchecked((sbyte)fleet[482])!=-1)
                 throw new NotSupportedException("Only compared mode1/9,kind1/contact-1 refresh.");
             byte[] empty=(byte[])order.Clone();BitConverter.GetBytes((short)-1).CopyTo(empty,8);
-            var baseline=PracticeCommandFlags.Build(primary,secondary,unit,empty,0);
+            var baseline=rosterUnit?PracticeCommandFlags.BuildRosterUnit(primary,secondary,unit,empty):PracticeCommandFlags.Build(primary,secondary,unit,empty,0);
             byte[] p=(byte[])baseline.Primary.Clone(),s=(byte[])baseline.Secondary.Clone();
             if(mode==1&&opaque==0)
             {
@@ -135,7 +146,7 @@ namespace FleetLab
                 }
                 if(mode==9){s[5*40]=0;s[18*40]=0;}
             }
-            return PracticeCommandLayout.BuildWeaponTransition(p,s,commands,names,fleet[484],font,PracticeCommandBounds.Profile(0));
+            return PracticeCommandLayout.BuildWeaponTransition(p,s,commands,names,fleet[484],font,PracticeCommandBounds.Profile(width==640?0:1));
         }
     }
 }

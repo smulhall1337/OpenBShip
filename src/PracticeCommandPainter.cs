@@ -126,7 +126,7 @@ namespace FleetLab
         internal PracticeCommandPaint Paint(PracticeCommandLayout layout,string[] commands,
             string[] unitNames,byte fleetNumber,byte[] unit,byte[] stockCache,
             PracticeCommandBounds bounds,bool popupVisible,bool gate,int hover,byte[] background)
-        { return PaintCore(layout,commands,unitNames,fleetNumber,unit,stockCache,bounds,popupVisible,gate,hover,background,false,0); }
+        { return PaintCore(layout,commands,unitNames,fleetNumber,unit,stockCache,bounds,popupVisible,gate,hover,background,false,0,false); }
 
         internal PracticeCommandPaint PaintQueued(PracticeCommandLayout layout,string[] commands,
             string[] unitNames,byte fleetNumber,byte[] unit,byte[] stockCache,
@@ -149,19 +149,34 @@ namespace FleetLab
             if(blinking!=1)throw new NotSupportedException("One compared pending row required.");
             // Source40B6F6 tests bit2 of4B4220. This method reads the
             // supplied counter; it neither increments it nor supplies timing.
-            return PaintCore(layout,commands,unitNames,fleetNumber,unit,stockCache,bounds,popupVisible,gate,hover,background,true,presentationCounter);
+            return PaintCore(layout,commands,unitNames,fleetNumber,unit,stockCache,bounds,popupVisible,gate,hover,background,true,presentationCounter,false);
         }
+
+        // Captures3018/3025: placed weapon or fleet-order panel after a
+        // roster press. This entry does not widen ordinary/queued domains.
+        internal PracticeCommandPaint PaintRosterPanel(PracticeCommandLayout layout,string[] commands,
+            string[] names,byte fleetNumber,byte[] unit,byte[] stock,PracticeCommandBounds bounds,byte[] background)
+        { return PaintCore(layout,commands,names,fleetNumber,unit,stock,bounds,true,false,-4,background,false,0,true); }
 
         PracticeCommandPaint PaintCore(PracticeCommandLayout layout,string[] commands,
             string[] unitNames,byte fleetNumber,byte[] unit,byte[] stockCache,
-            PracticeCommandBounds bounds,bool popupVisible,bool gate,int hover,byte[] background,bool queuedBlink,uint presentationCounter)
+            PracticeCommandBounds bounds,bool popupVisible,bool gate,int hover,byte[] background,bool queuedBlink,uint presentationCounter,bool rosterPanel)
         {
             if(layout==null || commands==null || commands.Length!=96 || unitNames==null ||
                 unitNames.Length!=13 || unit==null || unit.Length!=268 || stockCache==null ||
                 stockCache.Length!=42 || bounds==null || background==null ||
-                background.Length!=bounds.Width*bounds.Height || hover< -1 || hover>=96)
+                background.Length!=bounds.Width*bounds.Height || hover< (rosterPanel?-4:-1) || hover>=96)
                 throw new ArgumentException("Exact compared command paint inputs required.");
-            if(layout.Width!=136 || layout.Height!=136 || Word(unit,4)!=175 || Word(unit,12)!=91)
+            if(rosterPanel)
+            {
+                bool first=Word(unit,4)==175&&Word(unit,12)==91&&
+                    (layout.Width==136&&layout.Height==82||layout.Width==145&&layout.Height==212);
+                bool second=Word(unit,4)==179&&Word(unit,12)==92&&
+                    (layout.Width==123&&layout.Height==60||layout.Width==145&&layout.Height==212);
+                if(!(first||second)||bounds.Height!=480||(bounds.Width!=420&&bounds.Width!=640))
+                    throw new NotSupportedException("Only compared roster-selected weapon/fleet panels.");
+            }
+            else if(layout.Width!=136 || layout.Height!=136 || Word(unit,4)!=175 || Word(unit,12)!=91)
                 throw new NotSupportedException("Only compared U175/F91 command panel.");
             int width=bounds.Width,height=bounds.Height,x=layout.X,y=layout.Y;
             byte[] p=(byte[])layout.Primary.Clone(),stock=(byte[])stockCache.Clone();
@@ -192,7 +207,9 @@ namespace FleetLab
                         cursorY=Word(layout.Secondary,label*40+4);
                         if(label==5 && template=="FLEET %d, %s")
                         { value="FLEET "+fleetNumber+", "+unitNames[1]; style=5; }
-                        else if((label==10 || label==18) && template.IndexOf('%')<0)
+                        else if(rosterPanel && label==0 && template=="FLEET %d:")
+                        { value="FLEET "+fleetNumber+":";style=5; }
+                        else if((label==10 || label==18 || rosterPanel&&(label==7||label==16||label==17||label==20)) && template.IndexOf('%')<0)
                         { value=template; style=0; cursorY+=5; }
                         else throw new NotSupportedException("Uncompared active caption branch.");
                         AddText(texts,cursorX,cursorY,style,value);

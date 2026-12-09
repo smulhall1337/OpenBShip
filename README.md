@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.206**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.207**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -89,6 +89,20 @@ The blank background, source crop, magnifier and gold probe/outline are modern i
 Direct original comparisons cover **192 roster draws**, including complete flags, latches, queues and all three indexed drawing stages. **24 producer-to-picker contexts /20,472 numeric boundary queries** match projected coordinates, hits, retained indices and every changed image byte. Separate copied negative fixtures establish flag0/255 rejection, overlap priority, mode3 skipping and command-control precedence. These counts are controlled comparisons, not completed battles. Fresh sealed source/data replays reproduce the independent and C# outputs without running the original executable.
 
 The compared camera205,65, current scales147/98, desired zoom27, owner0 and zero-height gate stay fixed. The source media-disabled path is retained; no audio is played by this study. Roster labels, service/extra-target overlays, fleet-selection click dispatch, natural frame scheduling, original world rendering and full Practice remain incomplete. Use `--roster-study-check`, `--roster-study-ui-check`, or `--render-roster-study` with a fresh preview directory.
+
+## Fleet selection study
+
+Open **Recovered maps -> Fleet selection (study)...**, or **Source input sequence -> Fleet selection (separate copy)...**. This independent copy starts with selected Fleet91 / Unit175. Choose compared target Fleet91 or92, source width640 or420 and supplied counter0 or4, then **Load selected copy**. The map dropdown does not configure this study.
+
+**Apply first compared press + release** selects the fleet's stored active member, centres the camera at its origin +5 and opens the weapon popup in mode9. Fleet92 selects Unit179, whose two segments produce a different weapon list from Unit175's five. **Apply same-fleet press + release** keeps the popup open, enters mode1 and shows fleet orders; desired zoom changes from27 to147. Current projection scales stay147/98. The copied world, clock, equipment and orders do not advance.
+
+The canvas is view-only. These controls apply two bounded compared endpoints rather than arbitrary roster or menu clicks. Before the first press it shows the prepared roster only. Afterward, recovered roster drawing precedes the command panel on the same surface. At counter4, the newly selected fleet's icon blinks off while its active flag stays1. Counter values are supplied diagnostics, not elapsed time or recovered live cadence.
+
+**Inspection view** switches between the combined crop, an enlarged command panel and the full source surface. The blank background, cropping and scaling are modern inspection aids; the optional pattern reproduces the numeric comparison background. Display calls keep their close-rectangle metadata separate from the next press's input records. This is an endpoint inspection sequence, not a complete original frame. Source hover remains Fleet60 with its latch retained; no new audio request occurs.
+
+Selectors apply with **Load**, which restarts this copy. **Reset loaded copy** restores its loaded choices. Enter applies once per fresh press; Escape closes. Held confirmation keys are suppressed after focus return. Fixed footer buttons reach actions, scrolling source details and Close at the minimum size. Parent input history and world remain unchanged.
+
+Original comparisons establish eight first-press and eight second-press contexts, sixteen after-selection roster/panel cases and sixteen shared-surface drawing subsets. Independent and maintained C# checks match complete world/UI regions, selected ammunition, captions, queues, cursor and indexed pixels; fresh sealed source/data replays require no original executable. These counts describe controlled comparisons, not completed battles. World rendering, effects, zoom UI, call420170, device calls, natural input/frame timing and full Practice remain incomplete. Use `--fleet-selection-check`, `--fleet-selection-ui-check`, or `--render-fleet-selection` with a fresh directory.
 
 ## Weapon selection study
 
@@ -1106,7 +1120,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.206, verification includes **982 model groups**, targeted runs of **98 cycle-form and six startup-form groups**, and **15 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **857 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.207, verification includes **987 model groups**, targeted runs of **101 cycle-form and six startup-form groups**, and **15 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **862 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 

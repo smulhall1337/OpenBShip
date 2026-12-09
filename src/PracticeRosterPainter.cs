@@ -36,7 +36,12 @@ namespace FleetLab
             commands.Add(new PracticeRosterCommand(fleet,layer,x,y,frame));if(commands.Count>270)throw new InvalidDataException("Source sprite queue capacity.");
         }
         internal PracticeRosterPaint Paint(byte[] roster,byte[] latches,byte[] ships,byte[] fleets,byte[] orders,int width,int counter,byte[] background)
+        { return PaintSelected(roster,latches,ships,fleets,orders,width,counter,91,background); }
+
+        // Captures3012: selected91/92 at the two compared selection endpoints.
+        internal PracticeRosterPaint PaintSelected(byte[] roster,byte[] latches,byte[] ships,byte[] fleets,byte[] orders,int width,int counter,int selectedFleet,byte[] background)
         {
+            if(selectedFleet!=91&&selectedFleet!=92)throw new NotSupportedException("Only compared selected fleets91/92.");
             Extent(roster,4000,"250x16 roster");Extent(latches,250,"hover latches");Extent(ships,402000,"unit pool");Extent(fleets,123000,"fleet pool");Extent(orders,78000,"order pool");
             if((width!=420&&width!=640)||counter<0||counter>15)throw new NotSupportedException("Only compared width420/640 andcounter0..15.");Extent(background,width*480,"indexed background");
             byte[] p=(byte[])roster.Clone(),l=(byte[])latches.Clone(),pixels=(byte[])background.Clone();var commands=new List<PracticeRosterCommand>();int requests=0;
@@ -56,7 +61,7 @@ namespace FleetLab
                 }
                 if(fleets[at+483]!=0)status+=2;int phase=status==0?0:status==1?First[(counter&6)>>1]*9:status==2?Second[(counter&6)>>1]*9:Both[(counter&14)>>1]*9;
                 int x=W(p,ra+6),y=W(p,ra+8),frame=W(p,ra+14);
-                if(W(fleets,at+4)!=91||(counter&4)==0)Add(commands,f,"normal",x,y,frame+phase+8);
+                if(W(fleets,at+4)!=selectedFleet||(counter&4)==0)Add(commands,f,"normal",x,y,frame+phase+8);
                 if(fleets[at+480]!=0){if(l[f]==0)requests++;l[f]=1;Add(commands,f,"hover",x,y,frame+((counter%12)>>2)*9+53);}else l[f]=0;
                 p[ra+4]=1; // Active remains1 even when selected blink omitted normal sprite.
             }
