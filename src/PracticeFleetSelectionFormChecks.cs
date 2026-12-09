@@ -11,6 +11,7 @@ namespace FleetLab
             PracticeFleetSelectionStudyModel model=null;Func<PracticeFleetSelectionStudyModel> load=delegate{if(model==null)model=PracticeInputStudyModel.Load(assets).CreateFleetSelectionStudy();return model;};
             StockedChoiceChecks(check,assets,owner);
             ScaleStudyChecks(check,assets,owner);
+            PracticeFleetPanFormChecks.Run(check,assets,owner);
             check("Fleet selection form applies two compared presses andreset restoresloaded ratherthan pending choices",delegate
             {
                 using(var f=new PracticeFleetSelectionStudy(load()))
@@ -137,7 +138,10 @@ namespace FleetLab
                 C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex=0;Click(f,"fleetSelectionLoad");for(int n=0;n<3;n++)f.Advance();C<ComboBox>(f,"fleetSelectionWeapon").SelectedIndex=2;Click(f,"fleetSelectionChooseWeapon");Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"16-battleship-ultra-large-selected.png"));
                 f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"17-minimum-stocked-choice.png"));
                 Click(f,"fleetSelectionScaleJump");Click(f,"fleetSelectionScaleOnce");Save(f,Path.Combine(output,"18-minimum-one-source-zoom.png"));Click(f,"fleetSelectionScaleReach");Save(f,Path.Combine(output,"19-minimum-target-stable.png"));
-                Click(f,"fleetSelectionProbeJump");f.ProbeAt(300,480);Save(f,Path.Combine(output,"20-scaled-world-query.png"));f.ClientSize=new Size(1180,800);C<ComboBox>(f,"fleetSelectionScaleOption").SelectedIndex=0;Click(f,"fleetSelectionScaleJump");Click(f,"fleetSelectionScaleOnce");Save(f,Path.Combine(output,"21-option-zero-converged.png"));f.Close();owner.Close();
+                Click(f,"fleetSelectionProbeJump");f.ProbeAt(300,480);Save(f,Path.Combine(output,"20-scaled-world-query.png"));f.ClientSize=new Size(1180,800);C<ComboBox>(f,"fleetSelectionScaleOption").SelectedIndex=0;Click(f,"fleetSelectionScaleJump");Click(f,"fleetSelectionScaleOnce");Save(f,Path.Combine(output,"21-option-zero-converged.png"));
+                using(var pan=new PracticeFleetPanStudy(model.CreatePanStudy(f.State)))
+                {pan.Show(f);Application.DoEvents();Save(pan,Path.Combine(output,"22-pan-waiting.png"));pan.Apply();Save(pan,Path.Combine(output,"23-pan-applied.png"));C<ComboBox>(pan,"fleetPanGoal").SelectedIndex=1;C<ComboBox>(pan,"fleetPanPixel").SelectedIndex=11;Click(pan,"fleetPanLoad");pan.Apply();Save(pan,Path.Combine(output,"24-pan-left-top-clamp.png"));pan.ClientSize=new Size(1000,700);Click(pan,"fleetPanDetailsJump");Save(pan,Path.Combine(output,"25-pan-minimum-details.png"));pan.Close();}
+                f.Close();owner.Close();
             }
             return 0;
         }

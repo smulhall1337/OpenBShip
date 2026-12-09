@@ -40,6 +40,7 @@ namespace FleetLab
             Func<PracticeFleetSelectionStudyModel> load=delegate{if(model==null)model=PracticeInputStudyModel.Load(assets).CreateFleetSelectionStudy();return model;};
             PracticeFleetChoiceChecks.Run(check,assets);
             PracticeFleetScaleChecks.Run(check,assets);
+            PracticeFleetPanChecks.Run(check,assets);
             check("Fleet FireWeapons matches eight original third endpoints and complete source ordered drawing fixtures",delegate
             {
                 int count=0;

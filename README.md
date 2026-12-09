@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.210**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.211**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -128,7 +128,23 @@ A further **24 stocked ship weapon choices** compare actual press, held and rele
 
 The following comparison joins **24 actual painted weapon choices** to **48 supplied zoom-option variants**, **596 original scale calls** and **6,556 original move/pick queries**. Independent readers predict every changed image byte in these scale and query calls, all three projected planes and retained indices, plus complete parent/world/UI joins. The native experiment guards the owned screen buffer after each call/query; independent before/after buffers match the closed drawing. The maintained chain also matches the earlier selection/menu/closed drawing and every subsequent scale/pick record. A sealed fresh source/data replay reproduces its outputs without an original executable, native helper or previous model binary.
 
-These counts describe controlled numeric comparisons, rather than completed battles. Arbitrary order dispatch, world rendering, effects, zoom UI, call420170, device calls, natural input/frame timing and full Practice remain incomplete. Use `--fleet-selection-check` for seventeen model groups, `--fleet-selection-ui-check` for six form groups, or `--render-fleet-selection` with a fresh directory for twenty-two previews.
+These counts describe controlled numeric comparisons, rather than completed battles. Arbitrary order dispatch, world rendering, effects, zoom UI, call420170, device calls, natural input/frame timing and full Practice remain incomplete. Use `--fleet-selection-check` for twenty model groups, `--fleet-selection-ui-check` for nine form groups, or `--render-fleet-selection` with a fresh directory for twenty-six previews.
+
+### Edge-pan and camera copy
+
+After selecting a stocked weapon and reaching its zoom target, **Edge pan / camera (separate copy)â€¦** opens an independent comparison. The button remains unavailable until those prerequisites are met. Closing it returns to the exact parent selection/zoom state; world, ammunition and input history remain held at 512.
+
+Choose one of five supplied goals, fourteen source pointer presets and four raw button masks. **Load selected case** applies those selectors. **Apply supplied pan + camera** runs one bounded tail/camera/pick comparison and then disables itself. **Reset loaded case** restores the loaded choices; pending selectors do not change an already loaded case. Enter applies once per fresh press; Escape closes. Actions and Source details in the fixed footer remain available at the minimum size.
+
+The source edge rules use a step of 2 when desired zoom is at least 27 and 10 below 27. Right X > 630 adds both goal coordinates; left X < 10 subtracts both; top Y < 10 with X < 466 adds X and subtracts Y; bottom Y > 470 subtracts X and adds Y. **Each admitted edge clamps both goals to 0..640 before the next edge is considered.** With Destroyer's Medium Missile, goal 0,0 and pointer 9,9 produce 10,0; goal 640,640 and pointer 631,471 produce 630,640. These results depend on the original branch order.
+
+Mask bit 2 blocks the edge rules. The explicit camera call still copies the supplied goal, which can differ from the starting camera. To compare simple suppression, keep **Selected fleet centre**, pointer 631,240, and compare mask 0 with mask 2: the former changes 185,495 to 195,505 for Destroyer's Medium Missile; the latter holds 185,495. Supplying the left bit does not execute a left-button command in this study.
+
+The diagram and its colours are **modern inspection aids in world-coordinate space**. They show selected centre, supplied goal, resulting camera and the middle-plane source pick when within the plot. They do not reproduce the original world scene. Numeric details include all three source projection planes and retained roster index. A world pick result does not fire a weapon.
+
+The original order after the pan tail is cached keyboard dispatch 4224F0, camera 408C30 and rendering 408D50. This comparison measures the tail and then calls the camera producer explicitly. **Keyboard dispatch, button commands, rendering and a natural complete frame are outside its entry/exit boundary.** The original picker at 410EA5 precedes input. The additional picker call here is a diagnostic query of the resulting camera, not the recovered complete-frame order. This does not establish physical mouse panning or a rate per second.
+
+Original comparisons cover **24 actual stocked-selection/settled-scale parents and 6,720 supplied goal/pointer/mask cases**. Independent readers match 33,600 scalar snapshots, every changed image byte and all source pick planes/hits/indices. Complete world/UI/font regions and the owned screen buffer remain unchanged. The maintained third/fourth/closed-drawing/pan/camera/pick chain matches the complete joins, scalar records and malformed/unsupported guards. A fresh sealed source/data replay reproduces its outputs without the original executable, native helper or an older compiled model. These are controlled numeric cases, not completed battles.
 
 ## Weapon selection study
 
@@ -1146,7 +1162,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.210, verification includes **999 model groups**, targeted runs of **104 cycle-form and six startup-form groups**, and **29 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **874 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.211, verification includes **1,002 model groups**, targeted runs of **107 cycle-form and six startup-form groups**, and **10 owned Windows captures** of the new pan/camera flow reviewed at normal and minimum sizes. The preceding v0.210 selection/zoom validation with 29 packaged captures remains a comparison baseline. A fresh public checkout passes **877 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 

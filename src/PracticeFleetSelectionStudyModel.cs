@@ -108,6 +108,8 @@ namespace FleetLab
             var scale=PracticeFleetScaleCall.Apply(state.ScaleX,state.ScaleY,state.DesiredZoom,option);
             return Make(state.Width,state.Counter,state.Target,4,state.Prepared,state.Selection,state.CopyPools(),true,state.Menu,state.Choice,state.InheritedPaint,scale,checked(state.ScaleCalls+1));
         }
+        internal PracticeFleetPanStudyModel CreatePanStudy(PracticeFleetSelectionSnapshot state)
+        {return new PracticeFleetPanStudyModel(this,state);}
         internal PracticeFleetSelectionSnapshot ResetScale(PracticeFleetSelectionSnapshot state)
         {
             if(state==null)throw new ArgumentNullException("state");
