@@ -32,6 +32,7 @@ namespace FleetLab
             var probeJump=Button("fleetSelectionProbeJump","Pick query");probeJump.Width=110;
             probeJump.Click+=delegate{if(closing)return;actions.ScrollControlIntoView(C<Control>("fleetSelectionProbeBox"));};footer.Controls.Add(probeJump);
             var zoomJump=Button("fleetSelectionScaleJump","Zoom study");zoomJump.Width=110;zoomJump.Click+=delegate{if(closing)return;actions.ScrollControlIntoView(C<Control>("fleetSelectionScaleBox"));};footer.Controls.Add(zoomJump);
+            var keyJump=Button("fleetSelectionKeyJump","Key histories");keyJump.Width=120;keyJump.Click+=delegate{if(closing)return;actions.ScrollControlIntoView(C<Control>("fleetSelectionKeyOpen"));};footer.Controls.Add(keyJump);
             var split=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(1180,648),FixedPanel=FixedPanel.Panel2,SplitterWidth=7,SplitterDistance=785,Panel1MinSize=480,Panel2MinSize=365};
             Controls.Add(split);Controls.Add(status);Controls.Add(footer);canvas.Name="fleetSelectionCanvas";canvas.Dock=DockStyle.Fill;split.Panel1.Controls.Add(canvas);canvas.PickPixel=ProbeAt;
             actions.Name="fleetSelectionControls";actions.Dock=DockStyle.Fill;actions.FlowDirection=FlowDirection.TopDown;actions.WrapContents=false;actions.AutoScroll=true;actions.Padding=new Padding(8);split.Panel2.Controls.Add(actions);
@@ -54,6 +55,7 @@ namespace FleetLab
             zoom.Controls.Add(new Label{Name="fleetSelectionScaleInfo",Text="After stocked selection. Changing option restarts only the copied scale comparison. Calls have no established time unit.",Left=10,Top=139,Width=290,Height=61,Anchor=one.Anchor});Add(zoom);
             option.SelectedIndexChanged+=delegate{if(closing||State==null||State.Stage!=4)return;State=model.ResetScale(State);Sync();};
             var pan=Button("fleetSelectionPanOpen","Edge pan / camera (separate copy)...");pan.Height=42;pan.Click+=delegate{if(closing||State==null||State.Stage!=4||State.ScaleX!=State.DesiredZoom)return;using(var child=new PracticeFleetPanStudy(model.CreatePanStudy(State)))child.ShowDialog(this);};Add(pan);
+            var keys=Button("fleetSelectionKeyOpen","Keyboard histories (separate copy)...");keys.Height=42;keys.Click+=delegate{if(closing||State==null||State.Stage!=4||State.ScaleX!=State.DesiredZoom)return;using(var child=new PracticeKeyHistoryStudy(model.CreateKeyHistoryStudy(State)))child.ShowDialog(this);};Add(keys);
             var probes=new GroupBox{Name="fleetSelectionProbeBox",Text="Source pick query (no order)",Height=258,Width=325,ForeColor=ForeColor};
             probes.Controls.Add(new Label{Text="Source pixel X / Y",Left=10,Top=22,Width=285,Height=20});
             probes.Controls.Add(new NumericUpDown{Name="fleetSelectionProbeX",Left=10,Top=45,Width=140,Minimum=-2,Maximum=641,Value=300});
@@ -139,6 +141,7 @@ namespace FleetLab
             C<Button>("fleetSelectionProbeMenu").Enabled=s.Stage>0&&s.Stage<4;C<Label>("fleetSelectionProbeResult").Text=s.Stage==0?"Apply the first compared press to enable picking.":"No query in this endpoint. Gold cross = modern inspection cue. A miss retains the last roster index.";
             foreach(string name in new[]{"fleetSelectionScaleOption","fleetSelectionScaleOnce","fleetSelectionScaleReach"})C<Control>(name).Enabled=s.Stage==4;
             C<Button>("fleetSelectionPanOpen").Enabled=s.Stage==4&&s.ScaleX==s.DesiredZoom;
+            C<Button>("fleetSelectionKeyOpen").Enabled=s.Stage==4&&s.ScaleX==s.DesiredZoom;
             var next=C<Button>("fleetSelectionNext");next.Enabled=s.CanAdvance;
             next.Text=s.Stage==0?"Apply first compared press + release":s.Stage==1?"Apply same-fleet press + release":s.Stage==2?"Open ship weapon controls (compared press)":"Three compared presses complete";
             status.Text="Separate fleet copy | target "+s.Target+" | "+(s.Stage==0?"waiting for first press":s.Stage==1?"first press: weapon menu":s.Stage==2?"second press: fleet orders":s.Stage==3?"Fire Weapons: ship controls":"stocked weapon selected; popup closed")+

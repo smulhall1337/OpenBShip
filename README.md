@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.211**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.212**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -128,11 +128,11 @@ A further **24 stocked ship weapon choices** compare actual press, held and rele
 
 The following comparison joins **24 actual painted weapon choices** to **48 supplied zoom-option variants**, **596 original scale calls** and **6,556 original move/pick queries**. Independent readers predict every changed image byte in these scale and query calls, all three projected planes and retained indices, plus complete parent/world/UI joins. The native experiment guards the owned screen buffer after each call/query; independent before/after buffers match the closed drawing. The maintained chain also matches the earlier selection/menu/closed drawing and every subsequent scale/pick record. A sealed fresh source/data replay reproduces its outputs without an original executable, native helper or previous model binary.
 
-These counts describe controlled numeric comparisons, rather than completed battles. Arbitrary order dispatch, world rendering, effects, zoom UI, call420170, device calls, natural input/frame timing and full Practice remain incomplete. Use `--fleet-selection-check` for twenty model groups, `--fleet-selection-ui-check` for nine form groups, or `--render-fleet-selection` with a fresh directory for twenty-six previews.
+These counts describe controlled numeric comparisons, rather than completed battles. Arbitrary order dispatch, world rendering, effects, live zoom presentation, call420170, device calls, natural input/frame timing and full Practice remain incomplete. Use `--fleet-selection-check` for twenty-four model groups, `--fleet-selection-ui-check` for twelve form groups, or `--render-fleet-selection` with a fresh directory for thirty-five previews.
 
 ### Edge-pan and camera copy
 
-After selecting a stocked weapon and reaching its zoom target, **Edge pan / camera (separate copy)â€¦** opens an independent comparison. The button remains unavailable until those prerequisites are met. Closing it returns to the exact parent selection/zoom state; world, ammunition and input history remain held at 512.
+After selecting a stocked weapon and reaching its zoom target, **Edge pan / camera (separate copy)…** opens an independent comparison. The button remains unavailable until those prerequisites are met. Closing it returns to the exact parent selection/zoom state; world, ammunition and input history remain held at 512.
 
 Choose one of five supplied goals, fourteen source pointer presets and four raw button masks. **Load selected case** applies those selectors. **Apply supplied pan + camera** runs one bounded tail/camera/pick comparison and then disables itself. **Reset loaded case** restores the loaded choices; pending selectors do not change an already loaded case. Enter applies once per fresh press; Escape closes. Actions and Source details in the fixed footer remain available at the minimum size.
 
@@ -145,6 +145,24 @@ The diagram and its colours are **modern inspection aids in world-coordinate spa
 The original order after the pan tail is cached keyboard dispatch 4224F0, camera 408C30 and rendering 408D50. This comparison measures the tail and then calls the camera producer explicitly. **Keyboard dispatch, button commands, rendering and a natural complete frame are outside its entry/exit boundary.** The original picker at 410EA5 precedes input. The additional picker call here is a diagnostic query of the resulting camera, not the recovered complete-frame order. This does not establish physical mouse panning or a rate per second.
 
 Original comparisons cover **24 actual stocked-selection/settled-scale parents and 6,720 supplied goal/pointer/mask cases**. Independent readers match 33,600 scalar snapshots, every changed image byte and all source pick planes/hits/indices. Complete world/UI/font regions and the owned screen buffer remain unchanged. The maintained third/fourth/closed-drawing/pan/camera/pick chain matches the complete joins, scalar records and malformed/unsupported guards. A fresh sealed source/data replay reproduces its outputs without the original executable, native helper or an older compiled model. These are controlled numeric cases, not completed battles.
+
+### Keyboard event histories
+
+After stocked selection and source zoom convergence, **Keyboard histories (separate copy)...** opens a finite comparison. **Key histories** in the parent footer reaches this entry, including at the minimum window size. The child copies the settled endpoint and returns to the exact parent selection, zoom and input history. It does not send keyboard input to Windows or issue battle orders.
+
+Choose one of nine supplied histories, then **Load selected history**. Pending selectors leave the current history alone. **One supplied visit** applies that visit's messages, aging, keyboard dispatch, camera producer and diagnostic query. **Complete remaining visits** stops at the declared endpoint. **Reset loaded history** restores the loaded choice. Enter advances once per fresh press; Escape closes. The Actions and Source details footer buttons reach the scrolling controls at the minimum size.
+
+The **Cache** and **Held** columns are separate source data. Keydown writes cache 2. A fresh press sets held 1; a repeat leaves held unchanged. Keyup clears held without clearing a pending event. Each supplied aging visit decrements signed-positive cached bytes, so 2 becomes 1, then 0 without another keydown. Thus a recent event can act after release, and held state can persist after cached movement stops. These controlled visits do not establish a physical repeat rate or OS scheduling.
+
+The default **Fresh hold without repeats** history for Destroyer's Medium Missile starts at goal/camera 185,495. Its first visit reaches 195,505 with cache 1 and held 1; the second holds that position with cache 0 and held 1. **Release before keyboard visit** starts at 0,0 and reaches 10,10 with held 0. **Repeat without a fresh keydown** moves with held 0. **Raw game state 20 suppression** retains its initial goal despite the supplied cached direction events. Keyboard step is 5 when desired zoom is at least 27 and 10 below it; mouse-edge panning uses 2 and 10.
+
+The last-visit phase selector is read-only. Inspect **Message0** to see cache 2 before aging, then **Age**, **Keyboard**, **Camera** or **Pick** without advancing. The coordinate diagram, colours and completed-visit list are modern inspection aids. Magenta shows the last completed query when inside the plot; that result stays retained in earlier phases until another query runs. The diagram does not reproduce the original world scene.
+
+Evidence includes the entire original 1,699-byte cached-keyboard function, original keydown/up producers and a verified 28-byte cache-aging loop delimited by one return instruction in the owned experiment. Seventeen other tested cached-key bytes remain zero. **216 supplied histories across 24 actual stocked-selection/settled-scale parents cover 984 visits and 5,472 scalar snapshots**, with independent predictions for every changed image byte and full cache/held blocks. A separate signed-aging vector covers all 256 byte values. The maintained model and fresh sealed source/data replay match. These are controlled comparisons, not completed battles.
+
+The public gateway matches all dynamic phase, query and final key-block digests from that evidence. It deliberately excludes the native experiment's two held clock/RNG sentinel columns from its gateway digest; those values are not transplanted into the parent simulation. The existing parent world, pools and history are checked separately and remain held.
+
+Original whole-frame picking at 410EA5 precedes input. The post-camera picker here is diagnostic. Arbitrary keyboard command branches, physical repeat/focus behavior, OS scheduling, original world rendering and a natural complete frame remain outside the study. Study Enter/Escape controls are separate from the supplied raw source messages. No movie or sound is played.
 
 ## Weapon selection study
 
@@ -1162,7 +1180,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.211, verification includes **1,002 model groups**, targeted runs of **107 cycle-form and six startup-form groups**, and **10 owned Windows captures** of the new pan/camera flow reviewed at normal and minimum sizes. The preceding v0.210 selection/zoom validation with 29 packaged captures remains a comparison baseline. A fresh public checkout passes **877 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.212, verification includes **1,006 model groups**, targeted runs of **110 cycle-form and six startup-form groups**, and **14 owned Windows captures** of the new keyboard-history flow reviewed at normal and minimum sizes. All 35 fleet/choice/zoom/pan/key previews match a fresh build byte-for-byte. A fresh public checkout passes **881 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 

@@ -41,6 +41,7 @@ namespace FleetLab
             PracticeFleetChoiceChecks.Run(check,assets);
             PracticeFleetScaleChecks.Run(check,assets);
             PracticeFleetPanChecks.Run(check,assets);
+            PracticeKeyHistoryChecks.Run(check,assets);
             check("Fleet FireWeapons matches eight original third endpoints and complete source ordered drawing fixtures",delegate
             {
                 int count=0;

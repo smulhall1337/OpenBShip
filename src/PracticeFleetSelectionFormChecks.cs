@@ -12,6 +12,7 @@ namespace FleetLab
             StockedChoiceChecks(check,assets,owner);
             ScaleStudyChecks(check,assets,owner);
             PracticeFleetPanFormChecks.Run(check,assets,owner);
+            PracticeKeyHistoryFormChecks.Run(check,assets,owner);
             check("Fleet selection form applies two compared presses andreset restoresloaded ratherthan pending choices",delegate
             {
                 using(var f=new PracticeFleetSelectionStudy(load()))
@@ -141,6 +142,13 @@ namespace FleetLab
                 Click(f,"fleetSelectionProbeJump");f.ProbeAt(300,480);Save(f,Path.Combine(output,"20-scaled-world-query.png"));f.ClientSize=new Size(1180,800);C<ComboBox>(f,"fleetSelectionScaleOption").SelectedIndex=0;Click(f,"fleetSelectionScaleJump");Click(f,"fleetSelectionScaleOnce");Save(f,Path.Combine(output,"21-option-zero-converged.png"));
                 using(var pan=new PracticeFleetPanStudy(model.CreatePanStudy(f.State)))
                 {pan.Show(f);Application.DoEvents();Save(pan,Path.Combine(output,"22-pan-waiting.png"));pan.Apply();Save(pan,Path.Combine(output,"23-pan-applied.png"));C<ComboBox>(pan,"fleetPanGoal").SelectedIndex=1;C<ComboBox>(pan,"fleetPanPixel").SelectedIndex=11;Click(pan,"fleetPanLoad");pan.Apply();Save(pan,Path.Combine(output,"24-pan-left-top-clamp.png"));pan.ClientSize=new Size(1000,700);Click(pan,"fleetPanDetailsJump");Save(pan,Path.Combine(output,"25-pan-minimum-details.png"));pan.Close();}
+                using(var keys=new PracticeKeyHistoryStudy(model.CreateKeyHistoryStudy(f.State)))
+                {
+                    keys.Show(f);Application.DoEvents();Save(keys,Path.Combine(output,"26-key-history-waiting.png"));keys.Advance();Save(keys,Path.Combine(output,"27-key-history-first.png"));C<ComboBox>(keys,"keyHistoryPhase").SelectedIndex=1;Save(keys,Path.Combine(output,"28-key-message-phase.png"));keys.Advance();Save(keys,Path.Combine(output,"29-key-cache-expired-held.png"));
+                    C<ComboBox>(keys,"keyHistoryScenario").SelectedIndex=3;keys.LoadSelected();keys.Advance();Save(keys,Path.Combine(output,"30-key-release-before-visit.png"));C<ComboBox>(keys,"keyHistoryScenario").SelectedIndex=8;keys.LoadSelected();keys.Advance();Save(keys,Path.Combine(output,"31-key-repeat-only.png"));
+                    keys.ClientSize=new Size(1000,700);Click(keys,"keyHistoryActionsJump");Save(keys,Path.Combine(output,"32-key-minimum-actions.png"));Click(keys,"keyHistoryDetailsJump");Save(keys,Path.Combine(output,"33-key-minimum-details.png"));
+                    C<ComboBox>(keys,"keyHistoryScenario").SelectedIndex=6;keys.LoadSelected();keys.Complete();Save(keys,Path.Combine(output,"34-key-state20-finite.png"));keys.Close();
+                }
                 f.Close();owner.Close();
             }
             return 0;
