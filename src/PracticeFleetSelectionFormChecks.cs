@@ -9,6 +9,7 @@ namespace FleetLab
         internal static void Run(Action<string,Action> check,string assets,Form owner)
         {
             PracticeFleetSelectionStudyModel model=null;Func<PracticeFleetSelectionStudyModel> load=delegate{if(model==null)model=PracticeInputStudyModel.Load(assets).CreateFleetSelectionStudy();return model;};
+            StockedChoiceChecks(check,assets,owner);
             check("Fleet selection form applies two compared presses andreset restoresloaded ratherthan pending choices",delegate
             {
                 using(var f=new PracticeFleetSelectionStudy(load()))
@@ -54,7 +55,7 @@ namespace FleetLab
             {
                 using(var f=new PracticeFleetSelectionStudy(load()))
                 {
-                    f.Show(owner);Application.DoEvents();Need(!C<Control>(f,"fleetSelectionProbeBox").Enabled&&f.LastProbe==null,"Waiting probes disabled");
+                    f.Show(owner);Application.DoEvents();Need(!C<Control>(f,"fleetSelectionProbe").Enabled&&f.LastProbe==null,"Waiting probes disabled");
                     Click(f,"fleetSelectionNext");var first=f.State;Click(f,"fleetSelectionProbeJump");Click(f,"fleetSelectionProbe");
                     Need(Object.ReferenceEquals(first,f.State)&&f.LastProbe.Code==-2&&f.ProbeX==300&&f.ProbeY==480,"Query leaves selected endpoint unchanged");
                     f.ProbeAt(42,431);Need(f.LastProbe.Code==-4&&f.LastProbe.Index==91,"Original roster centre");f.ProbeAt(300,480);Need(f.LastProbe.Index==91,"Miss retains index");
@@ -64,8 +65,33 @@ namespace FleetLab
                     C<ComboBox>(f,"fleetSelectionView").SelectedIndex=1;f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionProbeJump");
                     var pane=C<FlowLayoutPanel>(f,"fleetSelectionControls");var box=C<Control>(f,"fleetSelectionProbeBox");Need(pane.ClientRectangle.Contains(new Rectangle(pane.PointToClient(box.PointToScreen(Point.Empty)),box.Size)),"Whole query group reachable at minimum size");
                     foreach(string name in new[]{"fleetSelectionProbeX","fleetSelectionProbeY","fleetSelectionProbe","fleetSelectionProbeMenu","fleetSelectionProbeResult"})Need(box.ClientRectangle.Contains(new Rectangle(box.PointToClient(C<Control>(f,name).PointToScreen(Point.Empty)),C<Control>(f,name).Size)),"Query control fits "+name);
-                    Click(f,"fleetSelectionReset");Need(f.State.Stage==0&&f.LastProbe==null&&!box.Enabled,"Reset clears query andthird endpoint");f.Close();f.ProbeAt(300,480);
+                    Click(f,"fleetSelectionReset");Need(f.State.Stage==0&&f.LastProbe==null&&!C<Control>(f,"fleetSelectionProbe").Enabled,"Reset clears query andthird endpoint");f.Close();f.ProbeAt(300,480);
                 }
+            });
+        }
+        static void StockedChoiceChecks(Action<string,Action> check,string assets,Form owner)
+        {
+            check("Fleet stocked weapon form keeps pending choices separate and closes popup without spending stock",delegate
+            {
+                var model=PracticeInputStudyModel.Load(assets).CreateFleetSelectionStudy();int history=model.Parent.History.Count;
+                using(var f=new PracticeFleetSelectionStudy(model))
+                {
+                    f.Show(owner);Application.DoEvents();Need(!C<Button>(f,"fleetSelectionChooseWeapon").Enabled,"No choice before controls");
+                    for(int n=0;n<3;n++)f.Advance();var before=f.State;
+                    C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex=0;
+                    Need(C<ComboBox>(f,"fleetSelectionWeapon").Items.Count==2&&C<Button>(f,"fleetSelectionChooseWeapon").Enabled,"Choices follow loaded Destroyer, not pending target");
+                    C<ComboBox>(f,"fleetSelectionWeapon").SelectedIndex=1;Click(f,"fleetSelectionChooseWeapon");
+                    Need(f.State.Stage==4&&f.State.Weapon==23&&f.State.Mode==9&&f.State.Popup==0&&f.State.DesiredZoom==9&&!C<Button>(f,"fleetSelectionChooseWeapon").Enabled,"Fourth endpoint");
+                    Need(!C<Button>(f,"fleetSelectionProbeMenu").Enabled&&C<Button>(f,"fleetSelectionProbe").Enabled,"Closed popup keeps pixel query, not menu-row shortcut");
+                    f.ProbeAt(300,480);Need(f.LastProbe.Code==-2,"General world result after popup closes");
+                    f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionActionsJump");var pane=C<FlowLayoutPanel>(f,"fleetSelectionControls");var choice=C<Button>(f,"fleetSelectionChooseWeapon");Need(pane.ClientRectangle.Contains(new Rectangle(pane.PointToClient(choice.PointToScreen(Point.Empty)),choice.Size)),"Weapon action reachable at minimum size");
+                    var last=f.State;f.ChooseStockedWeapon();Need(Object.ReferenceEquals(last,f.State),"No repeated fourth action");
+                    Click(f,"fleetSelectionReset");Need(f.State.Stage==0&&f.State.Target==92&&!C<Button>(f,"fleetSelectionChooseWeapon").Enabled&&f.LastProbe==null,"Reset restores loaded context");
+                    C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex=0;Click(f,"fleetSelectionLoad");for(int n=0;n<3;n++)f.Advance();Need(C<ComboBox>(f,"fleetSelectionWeapon").Items.Count==4,"Battleship choices");
+                    C<ComboBox>(f,"fleetSelectionWeapon").SelectedIndex=2;Click(f,"fleetSelectionChooseWeapon");Need(f.State.Weapon==18&&f.State.Popup==0,"Battleship Ultra Large Guns");
+                    Need(PracticeInputUiState.Hash(before.Copy("Ships"))!=PracticeInputUiState.Hash(f.State.Copy("Ships")),"Different loaded ship endpoint");f.Close();f.ChooseStockedWeapon();
+                }
+                Need(model.Parent.History.Count==history&&model.Parent.Current.World.Visit==512,"Parent held at512");
             });
         }
         internal static int WriteReport(string assets,string report)
@@ -85,7 +111,11 @@ namespace FleetLab
                 C<CheckBox>(f,"fleetSelectionPattern").Checked=false;f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"08-minimum-actions.png"));Click(f,"fleetSelectionDetailsJump");Save(f,Path.Combine(output,"09-minimum-details.png"));
                 f.ClientSize=new Size(1180,800);C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex=1;C<ComboBox>(f,"fleetSelectionWidth").SelectedIndex=0;C<ComboBox>(f,"fleetSelectionCounter").SelectedIndex=0;Click(f,"fleetSelectionLoad");Click(f,"fleetSelectionNext");Click(f,"fleetSelectionNext");Click(f,"fleetSelectionProbeJump");f.ProbeAt(300,480);Save(f,Path.Combine(output,"10-orders-world-rejection.png"));
                 Click(f,"fleetSelectionNext");Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"11-destroyer-weapon-controls.png"));C<ComboBox>(f,"fleetSelectionView").SelectedIndex=1;Save(f,Path.Combine(output,"12-enlarged-ship-controls.png"));
-                f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionProbeJump");Click(f,"fleetSelectionProbeMenu");Save(f,Path.Combine(output,"13-minimum-pick-query.png"));f.Close();owner.Close();
+                f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionProbeJump");Click(f,"fleetSelectionProbeMenu");Save(f,Path.Combine(output,"13-minimum-pick-query.png"));
+                f.ClientSize=new Size(1180,800);C<ComboBox>(f,"fleetSelectionWeapon").SelectedIndex=1;Click(f,"fleetSelectionChooseWeapon");Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"14-destroyer-medium-missile-selected.png"));
+                f.ProbeAt(f.State.Layout.X+f.State.Layout.Width+5,f.State.Layout.Y+5);Click(f,"fleetSelectionProbeJump");Save(f,Path.Combine(output,"15-hidden-close-query.png"));
+                C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex=0;Click(f,"fleetSelectionLoad");for(int n=0;n<3;n++)f.Advance();C<ComboBox>(f,"fleetSelectionWeapon").SelectedIndex=2;Click(f,"fleetSelectionChooseWeapon");Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"16-battleship-ultra-large-selected.png"));
+                f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"17-minimum-stocked-choice.png"));f.Close();owner.Close();
             }
             return 0;
         }

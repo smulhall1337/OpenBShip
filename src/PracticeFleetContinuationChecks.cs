@@ -12,7 +12,7 @@ namespace FleetLab
         static bool Reject(Action action)
         {try{action();return false;}catch(ArgumentException){return true;}catch(NotSupportedException){return true;}catch(InvalidOperationException){return true;}}
 
-        static SortedSet<long> Points(byte[] primary,byte[] roster,int fleet)
+        internal static SortedSet<long> Points(byte[] primary,byte[] roster,int fleet)
         {
             var points=new SortedSet<long>();
             Action<int,int> add=delegate(int x,int y){if(x>=-2&&x<=641&&y>=-2&&y<=481)points.Add(((long)(x+32768)<<16)+(y+32768));};
@@ -38,6 +38,7 @@ namespace FleetLab
         {
             PracticeFleetSelectionStudyModel model=null;
             Func<PracticeFleetSelectionStudyModel> load=delegate{if(model==null)model=PracticeInputStudyModel.Load(assets).CreateFleetSelectionStudy();return model;};
+            PracticeFleetChoiceChecks.Run(check,assets);
             check("Fleet FireWeapons matches eight original third endpoints and complete source ordered drawing fixtures",delegate
             {
                 int count=0;

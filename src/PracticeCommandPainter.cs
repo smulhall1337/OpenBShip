@@ -126,7 +126,7 @@ namespace FleetLab
         internal PracticeCommandPaint Paint(PracticeCommandLayout layout,string[] commands,
             string[] unitNames,byte fleetNumber,byte[] unit,byte[] stockCache,
             PracticeCommandBounds bounds,bool popupVisible,bool gate,int hover,byte[] background)
-        { return PaintCore(layout,commands,unitNames,fleetNumber,unit,stockCache,bounds,popupVisible,gate,hover,background,false,0,false,false); }
+        { return PaintCore(layout,commands,unitNames,fleetNumber,unit,stockCache,bounds,popupVisible,gate,hover,background,false,0,false,false,0,0); }
 
         internal PracticeCommandPaint PaintQueued(PracticeCommandLayout layout,string[] commands,
             string[] unitNames,byte fleetNumber,byte[] unit,byte[] stockCache,
@@ -149,21 +149,27 @@ namespace FleetLab
             if(blinking!=1)throw new NotSupportedException("One compared pending row required.");
             // Source40B6F6 tests bit2 of4B4220. This method reads the
             // supplied counter; it neither increments it nor supplies timing.
-            return PaintCore(layout,commands,unitNames,fleetNumber,unit,stockCache,bounds,popupVisible,gate,hover,background,true,presentationCounter,false,false);
+            return PaintCore(layout,commands,unitNames,fleetNumber,unit,stockCache,bounds,popupVisible,gate,hover,background,true,presentationCounter,false,false,0,0);
         }
 
         // Captures3018/3025: placed weapon or fleet-order panel after a
         // roster press. This entry does not widen ordinary/queued domains.
         internal PracticeCommandPaint PaintRosterPanel(PracticeCommandLayout layout,string[] commands,
             string[] names,byte fleetNumber,byte[] unit,byte[] stock,PracticeCommandBounds bounds,byte[] background)
-        { return PaintCore(layout,commands,names,fleetNumber,unit,stock,bounds,true,false,-4,background,false,0,true,false); }
+        { return PaintCore(layout,commands,names,fleetNumber,unit,stock,bounds,true,false,-4,background,false,0,true,false,0,0); }
 
         internal PracticeCommandPaint PaintFleetUnitControls(PracticeCommandLayout layout,string[] commands,string[] names,byte number,byte[] unit,byte[] stock,PracticeCommandBounds bounds,int hover,byte[] background)
-        {return PaintCore(layout,commands,names,number,unit,stock,bounds,true,false,hover,background,false,0,true,true);}
+        {return PaintCore(layout,commands,names,number,unit,stock,bounds,true,false,hover,background,false,0,true,true,0,0);}
+
+        internal PracticeCommandPaint PaintClosedFleet(PracticeCommandLayout layout,string[] commands,string[] names,byte number,byte[] unit,byte[] stock,PracticeCommandBounds bounds,int hover,byte[] background,int cursorX,int cursorY)
+        {
+            if(cursorX<0||cursorX>640||cursorY<0||cursorY>480)throw new NotSupportedException("Only inherited compared on-surface fontcursor.");
+            return PaintCore(layout,commands,names,number,unit,stock,bounds,false,false,hover,background,false,0,true,false,cursorX,cursorY);
+        }
 
         PracticeCommandPaint PaintCore(PracticeCommandLayout layout,string[] commands,
             string[] unitNames,byte fleetNumber,byte[] unit,byte[] stockCache,
-            PracticeCommandBounds bounds,bool popupVisible,bool gate,int hover,byte[] background,bool queuedBlink,uint presentationCounter,bool rosterPanel,bool unitControls)
+            PracticeCommandBounds bounds,bool popupVisible,bool gate,int hover,byte[] background,bool queuedBlink,uint presentationCounter,bool rosterPanel,bool unitControls,int initialCursorX,int initialCursorY)
         {
             if(layout==null || commands==null || commands.Length!=96 || unitNames==null ||
                 unitNames.Length!=13 || unit==null || unit.Length!=268 || stockCache==null ||
@@ -204,7 +210,7 @@ namespace FleetLab
                 AddSprite(sprites,x+layout.Width,y+layout.Height,3,36);
                 Panel(pixels,width,height,x,y,layout.Width,layout.Height);
             }
-            int label=0,cursorX=0,cursorY=0;
+            int label=0,cursorX=initialCursorX,cursorY=initialCursorY;
             for(int i=0;i<96;i++)
             {
                 if(visible) while(label<22 && Word(layout.Secondary,label*40+8)==i)

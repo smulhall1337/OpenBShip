@@ -36,6 +36,8 @@ namespace FleetLab
             actions.Name="fleetSelectionControls";actions.Dock=DockStyle.Fill;actions.FlowDirection=FlowDirection.TopDown;actions.WrapContents=false;actions.AutoScroll=true;actions.Padding=new Padding(8);split.Panel2.Controls.Add(actions);
             Add(new Label{Text="Separate copied sequence. The canvas inspects picks; use the compared actions below.",Height=40});
             var next=Button("fleetSelectionNext","Apply first compared press + release");next.Height=42;next.Click+=delegate{Advance();};Add(next);
+            Choice("fleetSelectionWeapon","Stocked weapon (after ship controls)",new[]{"15: Medium Guns","23: Medium Missile"},0);
+            var choose=Button("fleetSelectionChooseWeapon","Select stocked weapon (compared press)");choose.Height=42;choose.Click+=delegate{ChooseStockedWeapon();};Add(choose);
             var reset=Button("fleetSelectionReset","Reset loaded copy");reset.Click+=delegate{ResetStudy();};Add(reset);
             Choice("fleetSelectionTarget","Compared target fleet",new[]{"Fleet 91 / Unit 175 (5 segments)","Fleet 92 / Unit 179 (2 segments)"},1);
             Choice("fleetSelectionWidth","Supplied source width",new[]{"640 pixels","420 pixels"},0);
@@ -77,6 +79,14 @@ namespace FleetLab
         }
         internal void Advance()
         {if(closing||IsDisposed||Disposing||State==null||!State.CanAdvance)return;State=model.Advance(State);Sync();}
+        internal void ChooseStockedWeapon()
+        {
+            if(closing||IsDisposed||Disposing||State==null||State.Stage!=3)return;
+            int[] weapons=State.Fleet==91?new[]{15,16,18,22}:new[]{15,23};
+            int index=C<ComboBox>("fleetSelectionWeapon").SelectedIndex;
+            if(index<0||index>=weapons.Length)return;
+            State=model.ChooseWeapon(State,weapons[index]);Sync();
+        }
         internal void ResetStudy()
         {
             if(closing||IsDisposed||Disposing||State==null)return;
@@ -101,23 +111,31 @@ namespace FleetLab
         }
         void Sync()
         {
-            if(closing||IsDisposed||Disposing||State==null)return;var s=State;LastProbe=null;retainedIndex=(short)s.Fleet;C<Control>("fleetSelectionProbeBox").Enabled=s.Stage>0;C<Label>("fleetSelectionProbeResult").Text=s.Stage==0?"Apply the first compared press to enable popup1 picking.":"No query in this endpoint. Gold cross = modern inspection cue. A miss retains the last roster index.";
+            if(closing||IsDisposed||Disposing||State==null)return;var s=State;LastProbe=null;retainedIndex=s.ReleaseIndex;
+            var weaponBox=C<ComboBox>("fleetSelectionWeapon");int target=s.Stage==0?s.Target:s.Fleet;
+            string[] options=target==91?new[]{"15: Medium Guns","16: Large Guns","18: Ultra Large Guns","22: Cruise Missile"}:new[]{"15: Medium Guns","23: Medium Missile"};
+            if(weaponBox.Items.Count!=options.Length){weaponBox.Items.Clear();weaponBox.Items.AddRange(options);weaponBox.SelectedIndex=0;}
+            weaponBox.Enabled=s.Stage==3;C<Button>("fleetSelectionChooseWeapon").Enabled=s.Stage==3;
+            foreach(string name in new[]{"fleetSelectionProbeX","fleetSelectionProbeY","fleetSelectionProbe","fleetSelectionProbeMenu"})C<Control>(name).Enabled=s.Stage>0;
+            C<Control>("fleetSelectionProbeBox").Enabled=true;
+            C<Button>("fleetSelectionProbeMenu").Enabled=s.Stage>0&&s.Stage<4;C<Label>("fleetSelectionProbeResult").Text=s.Stage==0?"Apply the first compared press to enable picking.":"No query in this endpoint. Gold cross = modern inspection cue. A miss retains the last roster index.";
             var next=C<Button>("fleetSelectionNext");next.Enabled=s.CanAdvance;
             next.Text=s.Stage==0?"Apply first compared press + release":s.Stage==1?"Apply same-fleet press + release":s.Stage==2?"Open ship weapon controls (compared press)":"Three compared presses complete";
-            status.Text="Separate fleet copy | target "+s.Target+" | "+(s.Stage==0?"waiting for first press":s.Stage==1?"first press: weapon menu":s.Stage==2?"second press: fleet orders":"Fire Weapons: ship controls")+
-                "\r\nSelected Fleet "+s.Fleet+" / Unit "+s.Unit+" | mode "+s.Mode+" | control WORD "+s.Opaque+" | popup "+s.Popup+" | camera "+s.CameraX+","+s.CameraY+
+            status.Text="Separate fleet copy | target "+s.Target+" | "+(s.Stage==0?"waiting for first press":s.Stage==1?"first press: weapon menu":s.Stage==2?"second press: fleet orders":s.Stage==3?"Fire Weapons: ship controls":"stocked weapon selected; popup closed")+
+                "\r\nSelected Fleet "+s.Fleet+" / Unit "+s.Unit+" | mode "+s.Mode+" | weapon "+s.Weapon+" | control WORD "+s.Opaque+" | popup "+s.Popup+" | camera "+s.CameraX+","+s.CameraY+
                 "\r\nDesired zoom "+s.DesiredZoom+" | current scales 147 / 98 | supplied counter "+s.Counter+" | width "+s.Width+
                 "\r\nEnter: next compared action. Escape: close. World clock stays fixed; no movie or sound.";
             var b=new StringBuilder();b.AppendLine("Loaded: target Fleet "+loadedTarget+", width "+loadedWidth+", counter "+loadedCounter+". Selectors remain pending until Load.");
-            if(s.Selection!=null)b.AppendLine("\r\nStored active member slot "+s.Selection.MemberSlot+" -> Unit "+s.Unit+", kind "+s.Selection.UnitKind+", "+s.Selection.Segments+" segments. Weapon remains15.");
+            if(s.Selection!=null)b.AppendLine("\r\nStored active member slot "+s.Selection.MemberSlot+" -> Unit "+s.Unit+", kind "+s.Selection.UnitKind+", "+s.Selection.Segments+" segments. Selected weapon "+s.Weapon+".");
             b.AppendLine("\r\nFirst press selects the stored active member, centres camera/goal at fleet origin +5 and opens popup1 in mode9. The same-fleet second press keeps popup1 open, changes mode/shadow to1 and desired zoom to147.");
             b.AppendLine("\r\nThe third action presses Fire Weapons in the painted fleet-orders menu. It opens this ship's weapon controls in mode1 with control WORD1; popup, selection, camera, ammunition and desired147 stay held. This opens a menu; it does not launch a shot.\r\n\r\nThese actions compare press/held/release endpoints. Canvas clicks query source pixels; they do not dispatch arbitrary roster or menu orders. Only targets91/92 and the shown copied contexts are established.");
+            b.AppendLine("\r\nAfter ship controls, Select stocked weapon applies the actual compared row centre for this ship. The source refresh occurs once in mode9 before the selected-weapon DWORD changes. Popup closes, control WORD stays1, and desired zoom becomes27/15/9 depending on weapon. Current scales stay147/98. Stock is not spent; no projectile launches. The closed subset retains font cursor/cache and draws only the eligible radar sprite after the roster.");
             b.AppendLine("\r\nDrawing: recovered roster, then command panel. The blank background, crop and enlargement are modern inspection aids. Pattern view reproduces the supplied numeric comparison background. Before the first press this view shows the roster only.");
             b.AppendLine("Source hover remains Fleet60. Its latch is already set, so these draws request no new playback. At counter4, the newly selected fleet's normal icon blinks off while its active flag stays1.");
             b.AppendLine("\r\nDisplay draws preserve the compared press records. Picking uses the painted close rectangle. Its changes do not feed the first/second press comparison. The third action consumes the painted second endpoint. This is an endpoint inspection sequence, not a complete live source frame.");
             b.AppendLine("\r\nOriginal comparisons:8 first-press and8 same-fleet second-press contexts,16 after-selection roster/panel cases and16 shared-surface drawing subsets. Fresh sealed source/data replays reproduce independent/C# outputs. Eight Fire Weapons transitions and24 after-selection/drawing/picker contexts add59,066 numeric queries. Counts describe controlled comparisons, not completed battles.");
             b.AppendLine("\r\nParent world/history stay at512. Source clock854826 and diagnostic RNG0xBADC0FFE remain supplied. Current scales do not ease here. World rendering, effects, zoom UI, call420170, device calls, natural input/frame cadence and full Practice remain incomplete.");
-            b.AppendLine("\r\nPick query compares source menu/close/roster priority and all three height planes after selection. Hit -4 identifies a roster entry, -2 an admitted world cell and -1 a rejection. Other hits are command indices. A miss retains the last roster index. Gold cross and source-pixel controls are modern inspection aids; probing changes no source pools, selection, clock, hover or orders.");
+            b.AppendLine("\r\nAfter choosing, hidden close control83 can remain pickable although no panel is drawn. Popup0 uses bit8 command eligibility. The menu-row probe is unavailable at this closed endpoint.\r\nPick query compares source menu/close/roster priority and all three height planes after selection. Hit -4 identifies a roster entry, -2 an admitted world cell and -1 a rejection. Other hits are command indices. A miss retains the last roster index. Gold cross and source-pixel controls are modern inspection aids; probing changes no source pools, selection, clock, hover or orders.");
             b.AppendLine("At source pixel300,480, compare mode9/desired27 with mode1/desired147. The latter rejects cells outside the selected fleet's local10x10 area. The projection still uses current147/98 and a320,240 centre even at source width420.");
             details.Text=b.ToString();details.Select(0,0);SyncCanvas();
         }
@@ -145,7 +163,7 @@ namespace FleetLab
             {
                 base.OnPaint(e);if(image==null||state==null)return;var g=e.Graphics;Rectangle source;
                 string title;
-                if(view==1&&state.Panel!=null)
+                if(view==1&&state.Panel!=null&&state.Popup!=0)
                 {
                     var layout=state.Layout;source=Rectangle.Intersect(new Rectangle(layout.X-8,layout.Y-4,layout.Width+27,layout.Height+18),new Rectangle(0,0,state.Width,480));title="Enlarged recovered command panel (pick query)";
                 }

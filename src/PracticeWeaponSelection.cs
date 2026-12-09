@@ -102,6 +102,11 @@ namespace FleetLab
             if(width!=420&&width!=640)throw new NotSupportedException("Compared widths420/640 only.");
             return RefreshCore(p,s,unit,fleet,ships,order,1,1,font,commands,names,width,true);
         }
+        internal static PracticeCommandLayout RefreshFleetWeaponChoice(byte[] p,byte[] s,byte[] unit,byte[] fleet,byte[] ships,byte[] order,PracticeUiFont font,string[] commands,string[] names,int width)
+        {
+            if(width!=420&&width!=640)throw new NotSupportedException("Compared widths420/640 only.");
+            return RefreshCore(p,s,unit,fleet,ships,order,9,1,font,commands,names,width,true);
+        }
         static PracticeCommandLayout RefreshCore(byte[] primary,byte[] secondary,byte[] unit,byte[] fleet,
             byte[] ships,byte[] order,int mode,short opaque,PracticeUiFont font,string[] commands,string[] names,int width,bool rosterUnit)
         {
