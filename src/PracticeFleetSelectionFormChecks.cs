@@ -10,6 +10,7 @@ namespace FleetLab
         {
             PracticeFleetSelectionStudyModel model=null;Func<PracticeFleetSelectionStudyModel> load=delegate{if(model==null)model=PracticeInputStudyModel.Load(assets).CreateFleetSelectionStudy();return model;};
             StockedChoiceChecks(check,assets,owner);
+            ScaleStudyChecks(check,assets,owner);
             check("Fleet selection form applies two compared presses andreset restoresloaded ratherthan pending choices",delegate
             {
                 using(var f=new PracticeFleetSelectionStudy(load()))
@@ -94,6 +95,25 @@ namespace FleetLab
                 Need(model.Parent.History.Count==history&&model.Parent.Current.World.Visit==512,"Parent held at512");
             });
         }
+        static void ScaleStudyChecks(Action<string,Action> check,string assets,Form owner)
+        {
+            check("Fleet zoom form applies supplied options and bounded convergence without advancing world or late callbacks",delegate
+            {
+                var model=PracticeInputStudyModel.Load(assets).CreateFleetSelectionStudy();int history=model.Parent.History.Count;
+                using(var f=new PracticeFleetSelectionStudy(model))
+                {
+                    f.Show(owner);Application.DoEvents();Need(!C<Button>(f,"fleetSelectionScaleOnce").Enabled,"Zoom unavailable before selection");for(int n=0;n<3;n++)f.Advance();f.ChooseStockedWeapon();
+                    // Default Medium Guns desired27; supply the compared Medium Missile copy.
+                    f.ResetStudy();for(int n=0;n<3;n++)f.Advance();C<ComboBox>(f,"fleetSelectionWeapon").SelectedIndex=1;f.ChooseStockedWeapon();Need(f.State.Weapon==23,"Medium Missile selected");
+                    f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionScaleJump");var pane=C<FlowLayoutPanel>(f,"fleetSelectionControls");var box=C<Control>(f,"fleetSelectionScaleBox");Need(pane.ClientRectangle.Contains(new Rectangle(pane.PointToClient(box.PointToScreen(Point.Empty)),box.Size)),"Complete zoom group reachable at minimum");
+                    string before=PracticeInputUiState.Hash(f.State.Copy("Ships"));f.ProbeAt(42,431);Click(f,"fleetSelectionScaleOnce");Need(f.State.ScaleX==141&&f.State.ScaleY==94&&f.State.ScaleCalls==1&&f.LastProbe==null,"One explicit source call clears query");Click(f,"fleetSelectionScaleReach");Need(f.State.ScaleX==9&&f.State.ScaleY==6&&f.State.ScaleCalls==24,"Reach andone stable call");
+                    f.ProbeAt(300,480);Need(f.LastProbe.WorldX==58&&f.LastProbe.WorldY==608,"Scaled original projection");C<ComboBox>(f,"fleetSelectionScaleOption").SelectedIndex=0;Need(f.State.ScaleX==147&&f.State.ScaleCalls==0&&f.LastProbe==null,"Changing supplied option resets only scale variant");
+                    Click(f,"fleetSelectionScaleOnce");Need(f.State.ScaleX==9&&f.State.ScaleY==6&&f.State.ScaleCalls==1,"Option0 within-call convergence");Need(PracticeInputUiState.Hash(f.State.Copy("Ships"))==before&&f.State.Weapon==23,"No equipment/world mutation");
+                    Click(f,"fleetSelectionReset");Need(f.State.Stage==0&&f.State.ScaleCalls==0&&!C<Button>(f,"fleetSelectionScaleOnce").Enabled,"Whole copy reset clears scale study");f.Close();f.ApplyScaleCall();f.ReachScaleTarget();
+                }
+                Need(model.Parent.History.Count==history&&model.Parent.Current.World.Visit==512,"Parent512 held");
+            });
+        }
         internal static int WriteReport(string assets,string report)
         {
             int passed=0,failed=0;var text=new System.Text.StringBuilder();Application.EnableVisualStyles();using(var owner=new Form{ShowInTaskbar=false}){owner.Show();Run(delegate(string name,Action test){try{test();passed++;text.AppendLine("PASS "+name);}catch(Exception e){failed++;text.AppendLine("FAIL "+name+": "+e);}},assets,owner);owner.Close();}text.AppendLine("passed="+passed+" failed="+failed);File.WriteAllText(report,text.ToString());return failed==0?0:1;
@@ -115,7 +135,9 @@ namespace FleetLab
                 f.ClientSize=new Size(1180,800);C<ComboBox>(f,"fleetSelectionWeapon").SelectedIndex=1;Click(f,"fleetSelectionChooseWeapon");Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"14-destroyer-medium-missile-selected.png"));
                 f.ProbeAt(f.State.Layout.X+f.State.Layout.Width+5,f.State.Layout.Y+5);Click(f,"fleetSelectionProbeJump");Save(f,Path.Combine(output,"15-hidden-close-query.png"));
                 C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex=0;Click(f,"fleetSelectionLoad");for(int n=0;n<3;n++)f.Advance();C<ComboBox>(f,"fleetSelectionWeapon").SelectedIndex=2;Click(f,"fleetSelectionChooseWeapon");Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"16-battleship-ultra-large-selected.png"));
-                f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"17-minimum-stocked-choice.png"));f.Close();owner.Close();
+                f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"17-minimum-stocked-choice.png"));
+                Click(f,"fleetSelectionScaleJump");Click(f,"fleetSelectionScaleOnce");Save(f,Path.Combine(output,"18-minimum-one-source-zoom.png"));Click(f,"fleetSelectionScaleReach");Save(f,Path.Combine(output,"19-minimum-target-stable.png"));
+                Click(f,"fleetSelectionProbeJump");f.ProbeAt(300,480);Save(f,Path.Combine(output,"20-scaled-world-query.png"));f.ClientSize=new Size(1180,800);C<ComboBox>(f,"fleetSelectionScaleOption").SelectedIndex=0;Click(f,"fleetSelectionScaleJump");Click(f,"fleetSelectionScaleOnce");Save(f,Path.Combine(output,"21-option-zero-converged.png"));f.Close();owner.Close();
             }
             return 0;
         }

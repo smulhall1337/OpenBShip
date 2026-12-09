@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.209**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.210**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -104,11 +104,17 @@ After ship controls open, choose a **Stocked weapon**, then click **Select stock
 
 The fourth action refreshes controls once in mode9 before writing the chosen weapon. It closes the popup, retains control WORD1 and changes desired zoom to27,15 or9. **It selects a weapon without firing**: ammunition, order records and the world clock stay held. The closed drawing subset retains the inherited font cursor and stock cache, draws the roster followed by one eligible radar sprite, and adds no panel text.
 
-Current projection scales stay147/98 throughout; this view does not run scale easing. After choosing, reset or load another compared copy to repeat. Enter advances the first three compared actions once per fresh press; use the separate button to choose the stocked weapon. Escape closes. Held confirmation keys are suppressed after focus return.
+Projection starts at147/98. After choosing a stocked weapon, **Zoom study** in the footer reaches **Source zoom calls (copied option)**. **One source zoom call** applies the recovered scale routine once; **Reach target + stable call** continues to the desired scale and applies one further call to check that it holds.
+
+Supplied **option0** converges within one call. **Option1** changes the paired scales by6/4 per call. Changing this selector restarts only the copied scale variant at147/98, clears its call count and query, and preserves the chosen weapon and world. These are controlled source function visits with no established time unit. The original startup option and natural frame cadence are not established by these supplied variants.
+
+Picking uses the current scales after each explicit call. With Destroyer's Medium Missile, option1 changes147/98 to141/94 on the first call; convergence plus the stable call takes24 calls in total and ends at9/6. Option0 reaches9/6 in one call. At source pixel300,480, the settled projection gives world58,608. Roster and command controls remain positioned in screen space; the study does not draw a world scene that visibly zooms.
+
+After choosing, reset or load another compared copy to repeat the weapon transition. Enter advances the first three compared actions once per fresh press; weapon and zoom actions use their separate buttons. Escape closes. Held confirmation keys are suppressed after focus return. A zoom call clears the drawn query and preserves its retained roster index.
 
 **Pick query** in the fixed footer reaches source-pixel controls and the result. **Inspect entered pixel**, **Probe first available menu row**, or a click inside the drawn surface inspects picking without issuing an order. Hit -4 identifies a roster entry, -2 an admitted world result and -1 a rejection; other hits are command indices. A miss retains the last roster index. The gold cross and source-pixel controls are modern inspection aids. Probing changes no source selection, hover, clock or orders.
 
-At source pixel300,480, compare the first and second endpoints. Mode9 / desired27 retains the general world result. Mode1 / desired147 rejects cells outside the selected fleet's local10x10 area. Menu and roster hits take priority. Picking uses the painted close rectangle and reports all three projected height planes; source width420 still uses the supplied320,240 projection centre. Queries are enabled after the first press. After choosing a weapon, the closed popup uses the original bit8 eligibility rule: invisible close control83 can still be picked. The menu-row shortcut is disabled at this endpoint; source-pixel queries remain available. At300,480 the general world result is admitted again with the new desired zoom. Near/far projected planes change while current scales remain held.
+At source pixel300,480, compare the first and second endpoints. Mode9 / desired27 retains the general world result. Mode1 / desired147 rejects cells outside the selected fleet's local10x10 area. Menu and roster hits take priority. Picking uses the painted close rectangle and reports all three projected height planes; source width420 still uses the supplied320,240 projection centre. Queries are enabled after the first press. After choosing a weapon, the closed popup uses the original bit8 eligibility rule: invisible close control83 can still be picked. The menu-row shortcut is disabled at this endpoint; source-pixel queries remain available. At300,480 the general world result is admitted again with the new desired zoom. Near/far projected planes change at the selection endpoint while current scales remain held; subsequent explicit zoom calls update projection from the new current scales.
 
 **Inspection view** switches between the combined crop, an enlarged command panel and the full source surface. Recovered roster drawing precedes the command panel. At counter4, the newly selected fleet's normal icon blinks off while its active flag stays1. Counter values are supplied diagnostics, rather than elapsed time or recovered live cadence. The blank background, cropping, scaling and optional comparison pattern are modern inspection aids.
 
@@ -120,7 +126,9 @@ Original comparisons cover eight first-press, eight same-fleet second-press and 
 
 A further **24 stocked ship weapon choices** compare actual press, held and release calls from that painted third endpoint, then closed drawing and picking. Independent readers match every changed image byte in these action, roster, panel and query calls, plus complete world/UI boundaries, retained cache/cursor, queues and indexed pixels. The maintained implementation joins those complete states and reproduces all **59,052 closed-popup boundary queries** and twelve malformed/unsupported-input guards. A fresh sealed source/data replay reproduces every output without running the original executable or an older compiled helper. The source mode1 path makes one mode9 refresh and no cursor request; older mode6 assumptions do not establish this branch.
 
-These counts describe controlled numeric comparisons, rather than completed battles. Arbitrary order dispatch, world rendering, effects, zoom UI, call420170, device calls, natural input/frame timing and full Practice remain incomplete. Use `--fleet-selection-check` for thirteen model groups, `--fleet-selection-ui-check` for five form groups, or `--render-fleet-selection` with a fresh directory for eighteen previews.
+The following comparison joins **24 actual painted weapon choices** to **48 supplied zoom-option variants**, **596 original scale calls** and **6,556 original move/pick queries**. Independent readers predict every changed image byte in these scale and query calls, all three projected planes and retained indices, plus complete parent/world/UI joins. The native experiment guards the owned screen buffer after each call/query; independent before/after buffers match the closed drawing. The maintained chain also matches the earlier selection/menu/closed drawing and every subsequent scale/pick record. A sealed fresh source/data replay reproduces its outputs without an original executable, native helper or previous model binary.
+
+These counts describe controlled numeric comparisons, rather than completed battles. Arbitrary order dispatch, world rendering, effects, zoom UI, call420170, device calls, natural input/frame timing and full Practice remain incomplete. Use `--fleet-selection-check` for seventeen model groups, `--fleet-selection-ui-check` for six form groups, or `--render-fleet-selection` with a fresh directory for twenty-two previews.
 
 ## Weapon selection study
 
@@ -1138,7 +1146,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.209, verification includes **995 model groups**, targeted runs of **103 cycle-form and six startup-form groups**, and **25 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **870 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.210, verification includes **999 model groups**, targeted runs of **104 cycle-form and six startup-form groups**, and **29 owned Windows captures** reviewed at normal and minimum sizes. A fresh public checkout passes **874 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 

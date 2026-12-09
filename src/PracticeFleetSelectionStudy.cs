@@ -31,6 +31,7 @@ namespace FleetLab
             var top=Button("fleetSelectionActionsJump","Actions");top.Width=110;top.Click+=delegate{if(closing)return;actions.AutoScrollPosition=Point.Empty;C<Button>("fleetSelectionReset").Focus();};footer.Controls.Add(top);
             var probeJump=Button("fleetSelectionProbeJump","Pick query");probeJump.Width=110;
             probeJump.Click+=delegate{if(closing)return;actions.ScrollControlIntoView(C<Control>("fleetSelectionProbeBox"));};footer.Controls.Add(probeJump);
+            var zoomJump=Button("fleetSelectionScaleJump","Zoom study");zoomJump.Width=110;zoomJump.Click+=delegate{if(closing)return;actions.ScrollControlIntoView(C<Control>("fleetSelectionScaleBox"));};footer.Controls.Add(zoomJump);
             var split=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(1180,648),FixedPanel=FixedPanel.Panel2,SplitterWidth=7,SplitterDistance=785,Panel1MinSize=480,Panel2MinSize=365};
             Controls.Add(split);Controls.Add(status);Controls.Add(footer);canvas.Name="fleetSelectionCanvas";canvas.Dock=DockStyle.Fill;split.Panel1.Controls.Add(canvas);canvas.PickPixel=ProbeAt;
             actions.Name="fleetSelectionControls";actions.Dock=DockStyle.Fill;actions.FlowDirection=FlowDirection.TopDown;actions.WrapContents=false;actions.AutoScroll=true;actions.Padding=new Padding(8);split.Panel2.Controls.Add(actions);
@@ -46,6 +47,12 @@ namespace FleetLab
             Add(new Label{Text="Choices apply with Load, which restarts this copy. Reset restores the loaded choices.",Height=40});
             Choice("fleetSelectionView","Inspection view",new[]{"Roster and menu crop","Enlarged command panel","Full source surface"},0);
             var pattern=new CheckBox{Name="fleetSelectionPattern",Text="Show compared pattern background",Height=28};Add(pattern);
+            var zoom=new GroupBox{Name="fleetSelectionScaleBox",Text="Source zoom calls (copied option)",Height=209,Width=325,ForeColor=ForeColor};
+            var option=new ComboBox{Name="fleetSelectionScaleOption",DropDownStyle=ComboBoxStyle.DropDownList,Left=10,Top=25,Width=290};option.Items.AddRange(new[]{"0: converge within one call","1: one 6 / 4 step per call"});option.SelectedIndex=1;zoom.Controls.Add(option);
+            var one=Button("fleetSelectionScaleOnce","One source zoom call");one.SetBounds(10,60,290,31);one.Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top;one.Click+=delegate{ApplyScaleCall();};zoom.Controls.Add(one);
+            var reach=Button("fleetSelectionScaleReach","Reach target + stable call");reach.SetBounds(10,98,290,31);reach.Anchor=one.Anchor;reach.Click+=delegate{ReachScaleTarget();};zoom.Controls.Add(reach);
+            zoom.Controls.Add(new Label{Name="fleetSelectionScaleInfo",Text="After stocked selection. Changing option restarts only the copied scale comparison. Calls have no established time unit.",Left=10,Top=139,Width=290,Height=61,Anchor=one.Anchor});Add(zoom);
+            option.SelectedIndexChanged+=delegate{if(closing||State==null||State.Stage!=4)return;State=model.ResetScale(State);Sync();};
             var probes=new GroupBox{Name="fleetSelectionProbeBox",Text="Source pick query (no order)",Height=258,Width=325,ForeColor=ForeColor};
             probes.Controls.Add(new Label{Text="Source pixel X / Y",Left=10,Top=22,Width=285,Height=20});
             probes.Controls.Add(new NumericUpDown{Name="fleetSelectionProbeX",Left=10,Top=45,Width=140,Minimum=-2,Maximum=641,Value=300});
@@ -87,6 +94,16 @@ namespace FleetLab
             if(index<0||index>=weapons.Length)return;
             State=model.ChooseWeapon(State,weapons[index]);Sync();
         }
+        internal void ApplyScaleCall()
+        {
+            if(closing||IsDisposed||Disposing||State==null||State.Stage!=4)return;
+            short retained=retainedIndex;State=model.ApplyScaleCall(State,C<ComboBox>("fleetSelectionScaleOption").SelectedIndex);Sync();retainedIndex=retained;
+        }
+        internal void ReachScaleTarget()
+        {
+            if(closing||IsDisposed||Disposing||State==null||State.Stage!=4)return;
+            int count=0;while(State.ScaleX!=State.DesiredZoom&&count<24){ApplyScaleCall();count++;}ApplyScaleCall();
+        }
         internal void ResetStudy()
         {
             if(closing||IsDisposed||Disposing||State==null)return;
@@ -119,22 +136,24 @@ namespace FleetLab
             foreach(string name in new[]{"fleetSelectionProbeX","fleetSelectionProbeY","fleetSelectionProbe","fleetSelectionProbeMenu"})C<Control>(name).Enabled=s.Stage>0;
             C<Control>("fleetSelectionProbeBox").Enabled=true;
             C<Button>("fleetSelectionProbeMenu").Enabled=s.Stage>0&&s.Stage<4;C<Label>("fleetSelectionProbeResult").Text=s.Stage==0?"Apply the first compared press to enable picking.":"No query in this endpoint. Gold cross = modern inspection cue. A miss retains the last roster index.";
+            foreach(string name in new[]{"fleetSelectionScaleOption","fleetSelectionScaleOnce","fleetSelectionScaleReach"})C<Control>(name).Enabled=s.Stage==4;
             var next=C<Button>("fleetSelectionNext");next.Enabled=s.CanAdvance;
             next.Text=s.Stage==0?"Apply first compared press + release":s.Stage==1?"Apply same-fleet press + release":s.Stage==2?"Open ship weapon controls (compared press)":"Three compared presses complete";
             status.Text="Separate fleet copy | target "+s.Target+" | "+(s.Stage==0?"waiting for first press":s.Stage==1?"first press: weapon menu":s.Stage==2?"second press: fleet orders":s.Stage==3?"Fire Weapons: ship controls":"stocked weapon selected; popup closed")+
                 "\r\nSelected Fleet "+s.Fleet+" / Unit "+s.Unit+" | mode "+s.Mode+" | weapon "+s.Weapon+" | control WORD "+s.Opaque+" | popup "+s.Popup+" | camera "+s.CameraX+","+s.CameraY+
-                "\r\nDesired zoom "+s.DesiredZoom+" | current scales 147 / 98 | supplied counter "+s.Counter+" | width "+s.Width+
-                "\r\nEnter: next compared action. Escape: close. World clock stays fixed; no movie or sound.";
+                "\r\nDesired zoom "+s.DesiredZoom+" | current scales "+s.ScaleX+" / "+s.ScaleY+" | source calls "+s.ScaleCalls+" | supplied counter "+s.Counter+" | width "+s.Width+
+                "\r\nEnter: first three actions. Weapon / zoom use their buttons. Escape: close. World clock stays fixed.";
             var b=new StringBuilder();b.AppendLine("Loaded: target Fleet "+loadedTarget+", width "+loadedWidth+", counter "+loadedCounter+". Selectors remain pending until Load.");
             if(s.Selection!=null)b.AppendLine("\r\nStored active member slot "+s.Selection.MemberSlot+" -> Unit "+s.Unit+", kind "+s.Selection.UnitKind+", "+s.Selection.Segments+" segments. Selected weapon "+s.Weapon+".");
             b.AppendLine("\r\nFirst press selects the stored active member, centres camera/goal at fleet origin +5 and opens popup1 in mode9. The same-fleet second press keeps popup1 open, changes mode/shadow to1 and desired zoom to147.");
             b.AppendLine("\r\nThe third action presses Fire Weapons in the painted fleet-orders menu. It opens this ship's weapon controls in mode1 with control WORD1; popup, selection, camera, ammunition and desired147 stay held. This opens a menu; it does not launch a shot.\r\n\r\nThese actions compare press/held/release endpoints. Canvas clicks query source pixels; they do not dispatch arbitrary roster or menu orders. Only targets91/92 and the shown copied contexts are established.");
-            b.AppendLine("\r\nAfter ship controls, Select stocked weapon applies the actual compared row centre for this ship. The source refresh occurs once in mode9 before the selected-weapon DWORD changes. Popup closes, control WORD stays1, and desired zoom becomes27/15/9 depending on weapon. Current scales stay147/98. Stock is not spent; no projectile launches. The closed subset retains font cursor/cache and draws only the eligible radar sprite after the roster.");
+            b.AppendLine("\r\nAfter ship controls, Select stocked weapon applies the actual compared row centre for this ship. The source refresh occurs once in mode9 before the selected-weapon DWORD changes. Popup closes, control WORD stays1, and desired zoom becomes27/15/9 depending on weapon. Current scales stay147/98 until explicit zoom calls. Stock is not spent; no projectile launches. The closed subset retains font cursor/cache and draws only the eligible radar sprite after the roster.");
             b.AppendLine("\r\nDrawing: recovered roster, then command panel. The blank background, crop and enlargement are modern inspection aids. Pattern view reproduces the supplied numeric comparison background. Before the first press this view shows the roster only.");
             b.AppendLine("Source hover remains Fleet60. Its latch is already set, so these draws request no new playback. At counter4, the newly selected fleet's normal icon blinks off while its active flag stays1.");
             b.AppendLine("\r\nDisplay draws preserve the compared press records. Picking uses the painted close rectangle. Its changes do not feed the first/second press comparison. The third action consumes the painted second endpoint. This is an endpoint inspection sequence, not a complete live source frame.");
             b.AppendLine("\r\nOriginal comparisons:8 first-press and8 same-fleet second-press contexts,16 after-selection roster/panel cases and16 shared-surface drawing subsets. Fresh sealed source/data replays reproduce independent/C# outputs. Eight Fire Weapons transitions and24 after-selection/drawing/picker contexts add59,066 numeric queries. Counts describe controlled comparisons, not completed battles.");
-            b.AppendLine("\r\nParent world/history stay at512. Source clock854826 and diagnostic RNG0xBADC0FFE remain supplied. Current scales do not ease here. World rendering, effects, zoom UI, call420170, device calls, natural input/frame cadence and full Practice remain incomplete.");
+            b.AppendLine("\r\nZoom study follows actual stocked selection and closed drawing. Supplied option0 converges within one source call; option1 moves6/4 per call. Reach target adds one stable call. Changing option resets only copied scales147/98, call count and query. These are source function visits, not milliseconds or natural frames. Roster/control pixels remain screen-positioned; world rendering is absent. A source query reports all three planes at the current scales. Query clears after a call while its retained roster index is preserved.");
+            b.AppendLine("\r\nParent world/history stay at512. Source clock854826 and diagnostic RNG0xBADC0FFE remain supplied. Explicit zoom calls apply the recovered scale routine and update picking; no natural frame cadence is established. World rendering, effects, zoom UI, call420170, device calls, natural input/frame cadence and full Practice remain incomplete.");
             b.AppendLine("\r\nAfter choosing, hidden close control83 can remain pickable although no panel is drawn. Popup0 uses bit8 command eligibility. The menu-row probe is unavailable at this closed endpoint.\r\nPick query compares source menu/close/roster priority and all three height planes after selection. Hit -4 identifies a roster entry, -2 an admitted world cell and -1 a rejection. Other hits are command indices. A miss retains the last roster index. Gold cross and source-pixel controls are modern inspection aids; probing changes no source pools, selection, clock, hover or orders.");
             b.AppendLine("At source pixel300,480, compare mode9/desired27 with mode1/desired147. The latter rejects cells outside the selected fleet's local10x10 area. The projection still uses current147/98 and a320,240 centre even at source width420.");
             details.Text=b.ToString();details.Select(0,0);SyncCanvas();
@@ -168,7 +187,7 @@ namespace FleetLab
                     var layout=state.Layout;source=Rectangle.Intersect(new Rectangle(layout.X-8,layout.Y-4,layout.Width+27,layout.Height+18),new Rectangle(0,0,state.Width,480));title="Enlarged recovered command panel (pick query)";
                 }
                 else if(view==2){source=new Rectangle(0,0,state.Width,480);title="Full supplied surface (pick query)";}
-                else{source=new Rectangle(0,240,state.Width,240);title=state.Stage==0?"Prepared roster; apply first compared press":"Recovered roster, then recovered command panel";}
+                else{source=new Rectangle(0,240,state.Width,240);title=state.Stage==0?"Prepared roster; apply first compared press":state.Popup==0?"Recovered roster; command popup closed":"Recovered roster, then recovered command panel";}
                 g.DrawString(title,Font,Brushes.WhiteSmoke,12,12);float scale=Math.Min((Width-28f)/source.Width,(Height-90f)/source.Height);scale=Math.Max(.2f,Math.Min(view==1?3:2,scale));
                 var dest=new RectangleF(14,42,source.Width*scale,source.Height*scale);g.InterpolationMode=InterpolationMode.NearestNeighbor;g.PixelOffsetMode=PixelOffsetMode.Half;g.DrawImage(image,dest,source,GraphicsUnit.Pixel);g.DrawRectangle(Pens.SlateGray,dest.X,dest.Y,dest.Width,dest.Height);sourceLast=source;destinationLast=dest;
                 if(probe!=null&&source.Contains(probeX,probeY)){float px=dest.X+(probeX-source.X)*scale,py=dest.Y+(probeY-source.Y)*scale;g.DrawLine(Pens.Gold,px-6,py,px+6,py);g.DrawLine(Pens.Gold,px,py-6,px,py+6);}
