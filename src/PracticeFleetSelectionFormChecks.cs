@@ -16,8 +16,8 @@ namespace FleetLab
                     f.Show(owner);Application.DoEvents();Need(f.State.Stage==0&&f.State.Target==92&&f.State.Fleet==91&&f.State.Popup==0,"Prepared defaults");
                     Click(f,"fleetSelectionNext");Need(f.State.Stage==1&&f.State.Fleet==92&&f.State.Unit==179&&f.State.Mode==9&&f.State.Popup==1&&f.State.DesiredZoom==27,"First original endpoint");
                     C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex=0;C<ComboBox>(f,"fleetSelectionWidth").SelectedIndex=1;Need(f.State.Target==92&&f.State.Width==640,"Pending selectors");
-                    Click(f,"fleetSelectionNext");Need(f.State.Stage==2&&f.State.Mode==1&&f.State.Popup==1&&f.State.DesiredZoom==147&&!C<Button>(f,"fleetSelectionNext").Enabled,"Second endpoint keeps popup");
-                    f.Advance();Need(f.State.Stage==2,"No extra action");Click(f,"fleetSelectionReset");Need(f.State.Stage==0&&f.State.Target==92&&f.State.Width==640&&C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex==1,"Reset loaded context");f.Close();
+                    Click(f,"fleetSelectionNext");Need(f.State.Stage==2&&f.State.Mode==1&&f.State.Popup==1&&f.State.DesiredZoom==147&&C<Button>(f,"fleetSelectionNext").Enabled,"Second endpoint keeps popup");
+                    f.Advance();Need(f.State.Stage==3&&!C<Button>(f,"fleetSelectionNext").Enabled,"FireWeapons third endpoint");f.Advance();Need(f.State.Stage==3,"Finite third endpoint");Click(f,"fleetSelectionReset");Need(f.State.Stage==0&&f.State.Target==92&&f.State.Width==640&&C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex==1,"Reset loaded context");f.Close();
                 }
             });
             check("Fleet selection form loads supportednarrowblinkcopy andchanges inspectionview withoutparent advance",delegate
@@ -27,7 +27,7 @@ namespace FleetLab
                     f.Show(owner);Application.DoEvents();C<ComboBox>(f,"fleetSelectionWidth").SelectedIndex=1;C<ComboBox>(f,"fleetSelectionCounter").SelectedIndex=1;C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex=0;Click(f,"fleetSelectionLoad");Click(f,"fleetSelectionNext");
                     Need(f.State.Width==420&&f.State.Counter==4&&f.State.Fleet==91&&f.State.Unit==175&&f.State.Selection.Segments==5,"Loaded narrow Fleet91");string hash=PracticeInputUiState.Hash(f.State.Copy("Primary"));
                     C<ComboBox>(f,"fleetSelectionView").SelectedIndex=1;C<CheckBox>(f,"fleetSelectionPattern").Checked=true;Need(PracticeInputUiState.Hash(f.State.Copy("Primary"))==hash,"Display does not mutate press input");
-                    Need(C<TextBox>(f,"fleetSelectionDetails").Text.Contains("does not dispatch")&&C<TextBox>(f,"fleetSelectionDetails").Text.Contains("full Practice remain incomplete"),"Visible limits");f.Close();
+                    Need(C<TextBox>(f,"fleetSelectionDetails").Text.Contains("do not dispatch")&&C<TextBox>(f,"fleetSelectionDetails").Text.Contains("full Practice remain incomplete"),"Visible limits");f.Close();
                 }
                 Need(load().Parent.History.Count==history&&load().Parent.Current.World.Visit==512,"Parent world held");
             });
@@ -50,6 +50,23 @@ namespace FleetLab
                 }
                 finally{Application.ThreadException-=handler;}
             });
+            check("Fleet selection queries preserve source state andthirdaction opens ship controls with minimumscrolling",delegate
+            {
+                using(var f=new PracticeFleetSelectionStudy(load()))
+                {
+                    f.Show(owner);Application.DoEvents();Need(!C<Control>(f,"fleetSelectionProbeBox").Enabled&&f.LastProbe==null,"Waiting probes disabled");
+                    Click(f,"fleetSelectionNext");var first=f.State;Click(f,"fleetSelectionProbeJump");Click(f,"fleetSelectionProbe");
+                    Need(Object.ReferenceEquals(first,f.State)&&f.LastProbe.Code==-2&&f.ProbeX==300&&f.ProbeY==480,"Query leaves selected endpoint unchanged");
+                    f.ProbeAt(42,431);Need(f.LastProbe.Code==-4&&f.LastProbe.Index==91,"Original roster centre");f.ProbeAt(300,480);Need(f.LastProbe.Index==91,"Miss retains index");
+                    Click(f,"fleetSelectionNext");Need(f.LastProbe==null&&f.State.Stage==2,"Next action clears inspection probe");Click(f,"fleetSelectionProbe");Need(f.LastProbe.Code==-1,"Desired147 rejects outside cell");
+                    Click(f,"fleetSelectionProbeMenu");Need(f.LastProbe.Code==0,"Fleet order command0 query");Click(f,"fleetSelectionNext");Need(f.State.Stage==3&&f.State.Menu!=null&&f.State.Opaque==1&&!f.State.CanAdvance&&f.LastProbe==null,"Third action opens unit controls andclears probe");
+                    var third=f.State;Click(f,"fleetSelectionProbeMenu");Need(f.LastProbe.Code>=38&&f.LastProbe.Code<=58&&Object.ReferenceEquals(third,f.State),"Ship weapon row query does not select aweapon");
+                    C<ComboBox>(f,"fleetSelectionView").SelectedIndex=1;f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionProbeJump");
+                    var pane=C<FlowLayoutPanel>(f,"fleetSelectionControls");var box=C<Control>(f,"fleetSelectionProbeBox");Need(pane.ClientRectangle.Contains(new Rectangle(pane.PointToClient(box.PointToScreen(Point.Empty)),box.Size)),"Whole query group reachable at minimum size");
+                    foreach(string name in new[]{"fleetSelectionProbeX","fleetSelectionProbeY","fleetSelectionProbe","fleetSelectionProbeMenu","fleetSelectionProbeResult"})Need(box.ClientRectangle.Contains(new Rectangle(box.PointToClient(C<Control>(f,name).PointToScreen(Point.Empty)),C<Control>(f,name).Size)),"Query control fits "+name);
+                    Click(f,"fleetSelectionReset");Need(f.State.Stage==0&&f.LastProbe==null&&!box.Enabled,"Reset clears query andthird endpoint");f.Close();f.ProbeAt(300,480);
+                }
+            });
         }
         internal static int WriteReport(string assets,string report)
         {
@@ -65,7 +82,10 @@ namespace FleetLab
                 owner.Show();f.Show(owner);Application.DoEvents();Save(f,Path.Combine(output,"00-prepared-roster.png"));Click(f,"fleetSelectionNext");Save(f,Path.Combine(output,"01-first-fleet92.png"));Click(f,"fleetSelectionNext");Save(f,Path.Combine(output,"02-second-fleet92.png"));C<ComboBox>(f,"fleetSelectionView").SelectedIndex=1;Save(f,Path.Combine(output,"03-enlarged-fleet-orders.png"));
                 C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex=0;C<ComboBox>(f,"fleetSelectionCounter").SelectedIndex=1;C<ComboBox>(f,"fleetSelectionView").SelectedIndex=0;Click(f,"fleetSelectionLoad");Click(f,"fleetSelectionNext");Save(f,Path.Combine(output,"04-fleet91-blink.png"));Click(f,"fleetSelectionNext");Save(f,Path.Combine(output,"05-second-fleet91.png"));
                 C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex=1;C<ComboBox>(f,"fleetSelectionWidth").SelectedIndex=1;Click(f,"fleetSelectionLoad");Click(f,"fleetSelectionNext");Save(f,Path.Combine(output,"06-narrow-fleet92.png"));Click(f,"fleetSelectionNext");C<CheckBox>(f,"fleetSelectionPattern").Checked=true;Save(f,Path.Combine(output,"07-narrow-pattern-orders.png"));
-                C<CheckBox>(f,"fleetSelectionPattern").Checked=false;f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"08-minimum-actions.png"));Click(f,"fleetSelectionDetailsJump");Save(f,Path.Combine(output,"09-minimum-details.png"));f.Close();owner.Close();
+                C<CheckBox>(f,"fleetSelectionPattern").Checked=false;f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"08-minimum-actions.png"));Click(f,"fleetSelectionDetailsJump");Save(f,Path.Combine(output,"09-minimum-details.png"));
+                f.ClientSize=new Size(1180,800);C<ComboBox>(f,"fleetSelectionTarget").SelectedIndex=1;C<ComboBox>(f,"fleetSelectionWidth").SelectedIndex=0;C<ComboBox>(f,"fleetSelectionCounter").SelectedIndex=0;Click(f,"fleetSelectionLoad");Click(f,"fleetSelectionNext");Click(f,"fleetSelectionNext");Click(f,"fleetSelectionProbeJump");f.ProbeAt(300,480);Save(f,Path.Combine(output,"10-orders-world-rejection.png"));
+                Click(f,"fleetSelectionNext");Click(f,"fleetSelectionActionsJump");Save(f,Path.Combine(output,"11-destroyer-weapon-controls.png"));C<ComboBox>(f,"fleetSelectionView").SelectedIndex=1;Save(f,Path.Combine(output,"12-enlarged-ship-controls.png"));
+                f.ClientSize=new Size(1000,700);Click(f,"fleetSelectionProbeJump");Click(f,"fleetSelectionProbeMenu");Save(f,Path.Combine(output,"13-minimum-pick-query.png"));f.Close();owner.Close();
             }
             return 0;
         }

@@ -40,14 +40,20 @@ namespace FleetLab
         internal static PracticeCommandLayout Build(byte[] primary,byte[] secondary,
             string[] commands,string[] unitNames,byte fleetNumber,PracticeUiFont font,
             PracticeCommandBounds bounds)
-        { return BuildCore(primary,secondary,commands,unitNames,fleetNumber,font,bounds,false); }
+        { return BuildCore(primary,secondary,commands,unitNames,fleetNumber,font,bounds,false,1); }
 
         internal static PracticeCommandLayout BuildWeaponTransition(byte[] primary,byte[] secondary,
             string[] commands,string[] unitNames,byte fleetNumber,PracticeUiFont font,PracticeCommandBounds bounds)
-        { return BuildCore(primary,secondary,commands,unitNames,fleetNumber,font,bounds,true); }
+        { return BuildCore(primary,secondary,commands,unitNames,fleetNumber,font,bounds,true,1); }
+
+        internal static PracticeCommandLayout BuildFleetUnitControls(byte[] primary,byte[] secondary,string[] commands,string[] names,byte number,PracticeUiFont font,PracticeCommandBounds bounds,int kind)
+        {
+            if(kind!=1&&kind!=4)throw new NotSupportedException("Only compared unit kinds1/4.");
+            return BuildCore(primary,secondary,commands,names,number,font,bounds,true,kind);
+        }
 
         static PracticeCommandLayout BuildCore(byte[] primary,byte[] secondary,
-            string[] commands,string[] unitNames,byte fleetNumber,PracticeUiFont font,PracticeCommandBounds bounds,bool weaponTransition)
+            string[] commands,string[] unitNames,byte fleetNumber,PracticeUiFont font,PracticeCommandBounds bounds,bool weaponTransition,int unitKind)
         {
             if(primary==null || primary.Length!=1536 || secondary==null || secondary.Length!=880 ||
                 commands==null || commands.Length!=96 || unitNames==null || unitNames.Length!=13 ||
@@ -59,7 +65,7 @@ namespace FleetLab
             {
                 string template=PracticeCommandResources.ReadText(s,j*40+10,30);
                 if(j==5 && template=="FLEET %d, %s")
-                    captions.Add(j,"FLEET "+fleetNumber+", "+unitNames[1]);
+                    captions.Add(j,"FLEET "+fleetNumber+", "+unitNames[unitKind]);
                 else if(weaponTransition && j==0 && template=="FLEET %d:")
                     captions.Add(j,"FLEET "+fleetNumber+":");
                 else if((j==10 || j==18 || weaponTransition&&(j==7||j==16||j==17||j==20)) && template.IndexOf('%')<0)

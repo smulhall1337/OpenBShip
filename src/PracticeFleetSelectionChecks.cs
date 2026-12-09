@@ -29,7 +29,7 @@ namespace FleetLab
                 var m=load();var before=m.Create(640,4,92);var first=m.Advance(before);var second=m.Advance(first);
                 Need(before.Fleet==91&&before.Unit==175&&before.Popup==0&&before.Panel==null,"Waiting roster-only state");
                 Need(first.Fleet==92&&first.Unit==179&&first.Selection.MemberSlot==0&&first.Selection.UnitKind==4&&first.Selection.Segments==2&&first.Mode==9&&first.DesiredZoom==27,"Stored member and first press");
-                Need(second.Popup==1&&second.Mode==1&&second.Selection.ShadowMode==1&&second.DesiredZoom==147&&second.CameraX==185&&second.CameraY==495&&!second.CanAdvance,"Samefleet secondpress outcome");
+                Need(second.Popup==1&&second.Mode==1&&second.Selection.ShadowMode==1&&second.DesiredZoom==147&&second.CameraX==185&&second.CameraY==495&&second.CanAdvance,"Samefleet secondpress outcome");
                 foreach(string name in new[]{"Ships","Fleets","PrimaryOrders","Timed"})Need(H(before.Copy(name))==H(first.Copy(name))&&H(first.Copy(name))==H(second.Copy(name)),"World stays held "+name);
                 Need(H(first.Copy("Primary"))!=H(second.Copy("Primary"))&&PracticeFleetSelection.ScaleX==147&&PracticeFleetSelection.ScaleY==98,"Menu changes independently of current scales");
             });
@@ -52,11 +52,12 @@ namespace FleetLab
             check("Fleet scopedentries reject unsupported sequence andrecords whilelegacycommandguard remainsstrict",delegate
             {
                 var m=load();Need(Reject(delegate{m.Create(421,0,92);})&&Reject(delegate{m.Create(640,1,92);})&&Reject(delegate{m.Create(640,0,93);})&&Reject(delegate{m.Advance(null);}),"Unsupported preparation");
-                var s=m.Advance(m.Advance(m.Create(640,0,92)));Need(Reject(delegate{m.Advance(s);})&&Reject(delegate{s.Copy("unknown");}),"Sequence end and unknown region");
+                var s=m.Advance(m.Advance(m.Create(640,0,92)));var end=m.Advance(s);Need(end.Stage==3&&!end.CanAdvance&&Reject(delegate{m.Advance(end);})&&Reject(delegate{s.Copy("unknown");}),"Sequence end and unknown region");
                 byte[] unit=new byte[268],order=new byte[52];Array.Copy(s.Copy("Ships"),179*268,unit,0,268);Array.Copy(s.Copy("PrimaryOrders"),179*52,order,0,52);
                 Need(Reject(delegate{PracticeCommandFlags.Build(s.Copy("Primary"),s.Copy("Secondary"),unit,order,0);}),"Legacy domain still U175");
                 Need(Reject(delegate{FleetSelectionPools.Require(new byte[6][]);})&&Reject(delegate{FleetSelectionPools.Require(new[]{new byte[1],new byte[123000],new byte[78000],new byte[21440],new byte[1536],new byte[880],new byte[8]});}),"Malformed pool boundaries");
             });
+            PracticeFleetContinuationChecks.Run(check,assets);
         }
         internal static int WriteReport(string assets,string report)
         {

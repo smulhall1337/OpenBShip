@@ -97,6 +97,11 @@ namespace FleetLab
             if(width!=420&&width!=640)throw new NotSupportedException("Compared roster widths420/640 only.");
             return RefreshCore(primary,secondary,unit,fleet,ships,order,mode,0,font,commands,names,width,true);
         }
+        internal static PracticeCommandLayout RefreshFleetUnitControls(byte[] p,byte[] s,byte[] unit,byte[] fleet,byte[] ships,byte[] order,PracticeUiFont font,string[] commands,string[] names,int width)
+        {
+            if(width!=420&&width!=640)throw new NotSupportedException("Compared widths420/640 only.");
+            return RefreshCore(p,s,unit,fleet,ships,order,1,1,font,commands,names,width,true);
+        }
         static PracticeCommandLayout RefreshCore(byte[] primary,byte[] secondary,byte[] unit,byte[] fleet,
             byte[] ships,byte[] order,int mode,short opaque,PracticeUiFont font,string[] commands,string[] names,int width,bool rosterUnit)
         {
@@ -146,7 +151,7 @@ namespace FleetLab
                 }
                 if(mode==9){s[5*40]=0;s[18*40]=0;}
             }
-            return PracticeCommandLayout.BuildWeaponTransition(p,s,commands,names,fleet[484],font,PracticeCommandBounds.Profile(width==640?0:1));
+            return rosterUnit&&opaque==1?PracticeCommandLayout.BuildFleetUnitControls(p,s,commands,names,fleet[484],font,PracticeCommandBounds.Profile(width==640?0:1),BitConverter.ToInt32(unit,0)):PracticeCommandLayout.BuildWeaponTransition(p,s,commands,names,fleet[484],font,PracticeCommandBounds.Profile(width==640?0:1));
         }
     }
 }

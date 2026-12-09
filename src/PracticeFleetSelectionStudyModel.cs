@@ -9,9 +9,13 @@ namespace FleetLab
         internal readonly int Width,Counter,Target,Stage;
         internal readonly PracticeRosterSnapshot Prepared;
         internal readonly PracticeFleetSelection Selection;
+        internal readonly PracticeFleetWeaponMenu Menu;
+        internal PracticeCommandLayout Layout{get{return Menu!=null?Menu.Layout:Selection==null?null:Selection.Layout;}}
+        internal int SourceHover{get{return Menu==null?-4:Menu.ReleaseHit;}}
+        internal int Opaque{get{return Menu==null?0:1;}}
         internal readonly PracticeRosterPaint Roster;
         internal readonly PracticeCommandPaint Panel;
-        internal bool CanAdvance { get { return Stage<2; } }
+        internal bool CanAdvance { get { return Stage<3; } }
         internal int Fleet { get { return Selection==null?91:Selection.Fleet; } }
         internal int Unit { get { return Selection==null?175:Selection.Unit; } }
         internal int Mode { get { return Selection==null?9:Selection.Mode; } }
@@ -22,8 +26,8 @@ namespace FleetLab
         internal byte[] Pixels { get { return(byte[])(Panel==null?Roster.Pixels:Panel.Pixels).Clone(); } }
 
         internal PracticeFleetSelectionSnapshot(int width,int counter,int target,int stage,PracticeRosterSnapshot prepared,
-            PracticeFleetSelection selection,PracticeRosterPaint roster,PracticeCommandPaint panel,byte[][] data)
-        {Width=width;Counter=counter;Target=target;Stage=stage;Prepared=prepared;Selection=selection;Roster=roster;Panel=panel;pools=FleetSelectionPools.Clone(data);}
+            PracticeFleetSelection selection,PracticeRosterPaint roster,PracticeCommandPaint panel,byte[][] data,PracticeFleetWeaponMenu menu)
+        {Menu=menu;Width=width;Counter=counter;Target=target;Stage=stage;Prepared=prepared;Selection=selection;Roster=roster;Panel=panel;pools=FleetSelectionPools.Clone(data);}
         internal byte[][] CopyPools(){return FleetSelectionPools.Clone(pools);}
         internal byte[] Copy(string name)
         {
@@ -40,7 +44,8 @@ namespace FleetLab
     }
 
     // Independent copied preparation. Display calls never feed their mutated
-    // close-rectangle metadata back into the compared press sequence.
+    // close-rectangle metadata into the first/second press sequence. The third
+    // FireWeapons press consumes the compared painted second endpoint.
     internal sealed class PracticeFleetSelectionStudyModel
     {
         readonly PracticeRosterStudyModel rosterModel;
@@ -68,13 +73,19 @@ namespace FleetLab
         internal PracticeFleetSelectionSnapshot Advance(PracticeFleetSelectionSnapshot state)
         {
             if(state==null)throw new ArgumentNullException("state");
-            if(!state.CanAdvance)throw new InvalidOperationException("The two compared presses are complete. Reset to repeat.");
+            if(!state.CanAdvance)throw new InvalidOperationException("The three compared presses are complete. Reset to repeat.");
+            if(state.Stage==2)
+            {
+                byte[][] painted=state.CopyPools();painted[4]=state.Copy("PaintedPrimary");
+                var menu=PracticeFleetWeaponMenu.Apply(painted,state.Copy("Roster"),state.Fleet,state.Width,font,commands,names);
+                return Make(state.Width,state.Counter,state.Target,3,state.Prepared,state.Selection,menu.CopyPools(),true,menu);
+            }
             var selected=PracticeFleetSelection.Apply(state.CopyPools(),state.Prepared.Paint.Roster,state.Target,state.Width,
                 state.Stage==1,font,commands,names);
             return Make(state.Width,state.Counter,state.Target,state.Stage+1,state.Prepared,selected,selected.CopyPools(),true);
         }
         PracticeFleetSelectionSnapshot Make(int width,int counter,int target,int stage,PracticeRosterSnapshot prepared,
-            PracticeFleetSelection selection,byte[][] pools,bool pattern)
+            PracticeFleetSelection selection,byte[][] pools,bool pattern,PracticeFleetWeaponMenu menu=null)
         {
             byte[] background=new byte[width*480];if(pattern)for(int n=0;n<background.Length;n++)background[n]=unchecked((byte)(n*17+11));
             var roster=rosterPainter.PaintSelected(prepared.Paint.Roster,prepared.Paint.Latches,pools[0],pools[1],pools[2],
@@ -84,15 +95,23 @@ namespace FleetLab
             {
                 byte[] unit=new byte[268],stock=new byte[42];Array.Copy(pools[0],selection.Unit*268,unit,0,268);
                 Array.Copy(pools[0],175*268+224,stock,0,42);
-                panel=panelPainter.PaintRosterPanel(selection.Layout,commands,names,pools[1][selection.Fleet*492+484],unit,stock,
-                    PracticeCommandBounds.Profile(width==640?0:1),roster.Pixels);
+                var bounds=PracticeCommandBounds.Profile(width==640?0:1);byte number=pools[1][selection.Fleet*492+484];
+                panel=menu==null?panelPainter.PaintRosterPanel(selection.Layout,commands,names,number,unit,stock,bounds,roster.Pixels):
+                    panelPainter.PaintFleetUnitControls(menu.Layout,commands,names,number,unit,stock,bounds,menu.ReleaseHit,roster.Pixels);
             }
-            return new PracticeFleetSelectionSnapshot(width,counter,target,stage,prepared,selection,roster,panel,pools);
+            return new PracticeFleetSelectionSnapshot(width,counter,target,stage,prepared,selection,roster,panel,pools,menu);
         }
+        internal PracticeRosterHit Probe(PracticeFleetSelectionSnapshot state,int x,int y,short previousIndex)
+        {
+            if(state==null)throw new ArgumentNullException("state");
+            if(state.Stage==0)throw new InvalidOperationException("Apply the first compared selection before probing popup1.");
+            return PracticeFleetHitTest.Resolve(state.Copy("PaintedPrimary"),state.Copy("Roster"),x,y,state.Fleet,state.Mode,previousIndex);
+        }
+
         internal PracticeFleetSelectionSnapshot Display(PracticeFleetSelectionSnapshot state,bool pattern)
         {
             if(state==null)throw new ArgumentNullException("state");
-            return Make(state.Width,state.Counter,state.Target,state.Stage,state.Prepared,state.Selection,state.CopyPools(),pattern);
+            return Make(state.Width,state.Counter,state.Target,state.Stage,state.Prepared,state.Selection,state.CopyPools(),pattern,state.Menu);
         }
     }
 }
