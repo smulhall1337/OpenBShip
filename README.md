@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.212**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.213**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -163,6 +163,14 @@ Evidence includes the entire original 1,699-byte cached-keyboard function, origi
 The public gateway matches all dynamic phase, query and final key-block digests from that evidence. It deliberately excludes the native experiment's two held clock/RNG sentinel columns from its gateway digest; those values are not transplanted into the parent simulation. The existing parent world, pools and history are checked separately and remain held.
 
 Original whole-frame picking at 410EA5 precedes input. The post-camera picker here is diagnostic. Arbitrary keyboard command branches, physical repeat/focus behavior, OS scheduling, original world rendering and a natural complete frame remain outside the study. Study Enter/Escape controls are separate from the supplied raw source messages. No movie or sound is played.
+
+## Recovered cached-command backends
+
+The source now includes three immutable command modules with portable original-code fixtures: `PracticeCachedRosterCycle`, `PracticeRosterCandidates` and `PracticeCachedFleetAlert`. Run `--fleet-selection-check` for their focused checks. The existing keyboard-history viewer retains its nine direction histories; these additional command modules currently run through model checks.
+
+Candidate production reads the copied fleet pool and the six source projected coordinates. It preserves unused words and adjacent bytes, scans in source order, uses margin zero followed by 15 below desired zoom 27, retains duplicates and stops at ten entries. Resolution returns an index. The separate cached raw-0x0D command changes the retained index word; a full table with a missing current index can produce a different result from the resolver. The captured unpopulated prepared table is an explicit test fixture, rather than a default initialization policy.
+
+The four compared alert branches update fleet byte 485 and run the recovered UI metadata refresh. That refresh can replace stale selected-weapon flags left after choosing a weapon. The covered cases use local kind-1 fleets, raw states 2/20, and settled source scales. Evidence includes 4,608 raw-cycle cases, 3,072 alert/full-metadata cases and 5,760 candidate/resolver/command cases, with independently derived hashes embedded in source. These are numeric comparisons. Selected-pointer commits, the owner-wrapper path, later AI response, kind-9 alert handling, network propagation, physical-key dispatch, cache scheduling and a natural complete frame remain outside this coverage. Original world rendering and full Practice remain incomplete.
 
 ## Weapon selection study
 
@@ -1180,7 +1188,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.212, verification includes **1,006 model groups**, targeted runs of **110 cycle-form and six startup-form groups**, and **14 owned Windows captures** of the new keyboard-history flow reviewed at normal and minimum sizes. All 35 fleet/choice/zoom/pan/key previews match a fresh build byte-for-byte. A fresh public checkout passes **881 model groups** and reports **125 explicit skips** for optional private evidence. The position vectors, pixel grids and generated reinforcement snapshots are controlled numeric corpora, not thousands of gameplay scenarios.
+For v0.213, verification includes **1,010 model groups**, targeted runs of **110 cycle-form and six startup-form groups**, and **14 owned Windows captures** of the retained keyboard-history flow at normal and minimum sizes. All 35 previews match the individually reviewed v0.212 baseline and a fresh build byte-for-byte. A fresh public checkout passes **885 model groups** and reports **125 explicit skips** for optional private evidence. Counts describe grouped checks and controlled numeric fixtures.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 
