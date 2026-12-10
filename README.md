@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.213**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.214**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -163,6 +163,18 @@ Evidence includes the entire original 1,699-byte cached-keyboard function, origi
 The public gateway matches all dynamic phase, query and final key-block digests from that evidence. It deliberately excludes the native experiment's two held clock/RNG sentinel columns from its gateway digest; those values are not transplanted into the parent simulation. The existing parent world, pools and history are checked separately and remain held.
 
 Original whole-frame picking at 410EA5 precedes input. The post-camera picker here is diagnostic. Arbitrary keyboard command branches, physical repeat/focus behavior, OS scheduling, original world rendering and a natural complete frame remain outside the study. Study Enter/Escape controls are separate from the supplied raw source messages. No movie or sound is played.
+
+## Scale-key command comparison
+
+In **Fleet selection (study)**, choose a stocked weapon and reach its source zoom target, then click **Scale keys...** in the fixed footer. The child supplies its own initial scales and cached events; the parent selection, zoom, world history and ammunition stay unchanged.
+
+Six plans compare increasing from the weapon scale, decreasing 27 to 21, both keys at the upper bound, option-0 convergence, camera recentering without a key, and the strict 27 boundary. Choose raw state 2 or 20, then **Load selected plan**. Pending choices do not alter the loaded comparison; Reset restores its choices. **Apply cached keys**, successive scale calls, the camera call and the centre query are separate actions. **Complete comparison** reaches the finite endpoint. The phase selector inspects immutable earlier states without rewinding the applied result.
+
+The source processes cached 0x58 before 0x5C. At option 1, both events at desired 147 produce 141. A decrease below 27 enters mode 0, clears the opaque/shadow fields and rebuilds the fleet controls; at 27 it keeps mode 9. Those mode changes preserve current scale until the explicit scale routine runs. Raw state 20 does not suppress these branches. Mode-9 camera at desired 147 can recenter goals even without a cached event.
+
+The maintained backend matches two independent original-code corpora: **2,304 increasing-key cases** and **5,376 ordered-key cases**, including complete UI metadata and every recorded scale visit. These are controlled numeric fixtures with overlapping contexts, rather than distinct battles. The larger scale means more pixels per world unit. Calls have no established time unit; option 0 converging within one call does not establish physical instantaneous motion.
+
+The diagram and controls are modern inspection aids. No OS message injection, natural input aging/frame scheduling, original world rendering or complete Practice battle is claimed. Enter advances once per fresh press; Escape closes, with held confirmations suppressed after focus return. Actions, details and Close remain reachable at the minimum size. Use the existing `--fleet-selection-check`, `--fleet-selection-ui-check` and `--render-fleet-selection` developer commands for this comparison too.
 
 ## Recovered cached-command backends
 
@@ -1188,7 +1200,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.213, verification includes **1,010 model groups**, targeted runs of **110 cycle-form and six startup-form groups**, and **14 owned Windows captures** of the retained keyboard-history flow at normal and minimum sizes. All 35 previews match the individually reviewed v0.212 baseline and a fresh build byte-for-byte. A fresh public checkout passes **885 model groups** and reports **125 explicit skips** for optional private evidence. Counts describe grouped checks and controlled numeric fixtures.
+For v0.214, verification includes **1,015 model groups**, targeted runs of **113 cycle-form and six startup-form groups**, and **17 reviewed owned Windows captures** of the new scale-command flow. All 42 previews match a fresh build byte-for-byte. Seven new previews were individually reviewed; earlier parent previews differ only inside the new footer button, and the retained pan/key views match the reviewed baseline. A fresh public checkout passes **890 model groups** with **125 explicit skips** for optional private evidence. Counts describe grouped checks and overlapping controlled numeric corpora, rather than distinct battles.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 

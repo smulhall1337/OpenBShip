@@ -33,6 +33,7 @@ namespace FleetLab
             probeJump.Click+=delegate{if(closing)return;actions.ScrollControlIntoView(C<Control>("fleetSelectionProbeBox"));};footer.Controls.Add(probeJump);
             var zoomJump=Button("fleetSelectionScaleJump","Zoom study");zoomJump.Width=110;zoomJump.Click+=delegate{if(closing)return;actions.ScrollControlIntoView(C<Control>("fleetSelectionScaleBox"));};footer.Controls.Add(zoomJump);
             var keyJump=Button("fleetSelectionKeyJump","Key histories");keyJump.Width=120;keyJump.Click+=delegate{if(closing)return;actions.ScrollControlIntoView(C<Control>("fleetSelectionKeyOpen"));};footer.Controls.Add(keyJump);
+            var scaleKeys=Button("fleetSelectionScaleKeysOpen","Scale keys...");scaleKeys.Width=120;scaleKeys.Click+=delegate{if(closing||State==null||State.Stage!=4||State.ScaleX!=State.DesiredZoom)return;using(var child=new PracticeScaleCommandStudy(model.CreateScaleCommandStudy(State)))child.ShowDialog(this);};footer.Controls.Add(scaleKeys);
             var split=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(1180,648),FixedPanel=FixedPanel.Panel2,SplitterWidth=7,SplitterDistance=785,Panel1MinSize=480,Panel2MinSize=365};
             Controls.Add(split);Controls.Add(status);Controls.Add(footer);canvas.Name="fleetSelectionCanvas";canvas.Dock=DockStyle.Fill;split.Panel1.Controls.Add(canvas);canvas.PickPixel=ProbeAt;
             actions.Name="fleetSelectionControls";actions.Dock=DockStyle.Fill;actions.FlowDirection=FlowDirection.TopDown;actions.WrapContents=false;actions.AutoScroll=true;actions.Padding=new Padding(8);split.Panel2.Controls.Add(actions);
@@ -142,6 +143,7 @@ namespace FleetLab
             foreach(string name in new[]{"fleetSelectionScaleOption","fleetSelectionScaleOnce","fleetSelectionScaleReach"})C<Control>(name).Enabled=s.Stage==4;
             C<Button>("fleetSelectionPanOpen").Enabled=s.Stage==4&&s.ScaleX==s.DesiredZoom;
             C<Button>("fleetSelectionKeyOpen").Enabled=s.Stage==4&&s.ScaleX==s.DesiredZoom;
+            C<Button>("fleetSelectionScaleKeysOpen").Enabled=s.Stage==4&&s.ScaleX==s.DesiredZoom;
             var next=C<Button>("fleetSelectionNext");next.Enabled=s.CanAdvance;
             next.Text=s.Stage==0?"Apply first compared press + release":s.Stage==1?"Apply same-fleet press + release":s.Stage==2?"Open ship weapon controls (compared press)":"Three compared presses complete";
             status.Text="Separate fleet copy | target "+s.Target+" | "+(s.Stage==0?"waiting for first press":s.Stage==1?"first press: weapon menu":s.Stage==2?"second press: fleet orders":s.Stage==3?"Fire Weapons: ship controls":"stocked weapon selected; popup closed")+

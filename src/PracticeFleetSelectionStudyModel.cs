@@ -112,6 +112,8 @@ namespace FleetLab
         {return new PracticeFleetPanStudyModel(this,state);}
         internal PracticeKeyHistoryModel CreateKeyHistoryStudy(PracticeFleetSelectionSnapshot state)
         {return new PracticeKeyHistoryModel(this,state);}
+        internal PracticeScaleCommandModel CreateScaleCommandStudy(PracticeFleetSelectionSnapshot state)
+        {return new PracticeScaleCommandModel(this,state,font,commands,names);}
         internal PracticeFleetSelectionSnapshot ResetScale(PracticeFleetSelectionSnapshot state)
         {
             if(state==null)throw new ArgumentNullException("state");

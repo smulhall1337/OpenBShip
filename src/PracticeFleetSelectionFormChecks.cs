@@ -13,6 +13,7 @@ namespace FleetLab
             ScaleStudyChecks(check,assets,owner);
             PracticeFleetPanFormChecks.Run(check,assets,owner);
             PracticeKeyHistoryFormChecks.Run(check,assets,owner);
+            PracticeScaleCommandFormChecks.Run(check,assets,owner);
             check("Fleet selection form applies two compared presses andreset restoresloaded ratherthan pending choices",delegate
             {
                 using(var f=new PracticeFleetSelectionStudy(load()))
@@ -148,6 +149,12 @@ namespace FleetLab
                     C<ComboBox>(keys,"keyHistoryScenario").SelectedIndex=3;keys.LoadSelected();keys.Advance();Save(keys,Path.Combine(output,"30-key-release-before-visit.png"));C<ComboBox>(keys,"keyHistoryScenario").SelectedIndex=8;keys.LoadSelected();keys.Advance();Save(keys,Path.Combine(output,"31-key-repeat-only.png"));
                     keys.ClientSize=new Size(1000,700);Click(keys,"keyHistoryActionsJump");Save(keys,Path.Combine(output,"32-key-minimum-actions.png"));Click(keys,"keyHistoryDetailsJump");Save(keys,Path.Combine(output,"33-key-minimum-details.png"));
                     C<ComboBox>(keys,"keyHistoryScenario").SelectedIndex=6;keys.LoadSelected();keys.Complete();Save(keys,Path.Combine(output,"34-key-state20-finite.png"));keys.Close();
+                }
+                using(var scaleKeys=new PracticeScaleCommandStudy(model.CreateScaleCommandStudy(f.State)))
+                {
+                    scaleKeys.Show(f);Application.DoEvents();Save(scaleKeys,Path.Combine(output,"35-scale-keys-waiting.png"));scaleKeys.Advance();scaleKeys.Advance();Save(scaleKeys,Path.Combine(output,"36-scale-increase-one-call.png"));
+                    C<ComboBox>(scaleKeys,"scaleCommandScenario").SelectedIndex=1;scaleKeys.LoadSelected();scaleKeys.Advance();Save(scaleKeys,Path.Combine(output,"37-scale-mode0-keyboard.png"));C<ComboBox>(scaleKeys,"scaleCommandScenario").SelectedIndex=2;scaleKeys.LoadSelected();scaleKeys.Complete();Save(scaleKeys,Path.Combine(output,"38-scale-both-keys.png"));
+                    scaleKeys.ClientSize=new Size(1000,700);Click(scaleKeys,"scaleCommandActionsJump");Save(scaleKeys,Path.Combine(output,"39-scale-minimum-actions.png"));Click(scaleKeys,"scaleCommandDetailsJump");Save(scaleKeys,Path.Combine(output,"40-scale-minimum-details.png"));C<ComboBox>(scaleKeys,"scaleCommandScenario").SelectedIndex=4;scaleKeys.LoadSelected();scaleKeys.Complete();Save(scaleKeys,Path.Combine(output,"41-scale-no-key-camera.png"));scaleKeys.Close();
                 }
                 f.Close();owner.Close();
             }
