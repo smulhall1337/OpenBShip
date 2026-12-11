@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.214**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.215**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -183,6 +183,12 @@ The source now includes three immutable command modules with portable original-c
 Candidate production reads the copied fleet pool and the six source projected coordinates. It preserves unused words and adjacent bytes, scans in source order, uses margin zero followed by 15 below desired zoom 27, retains duplicates and stops at ten entries. Resolution returns an index. The separate cached raw-0x0D command changes the retained index word; a full table with a missing current index can produce a different result from the resolver. The captured unpopulated prepared table is an explicit test fixture, rather than a default initialization policy.
 
 The four compared alert branches update fleet byte 485 and run the recovered UI metadata refresh. That refresh can replace stale selected-weapon flags left after choosing a weapon. The covered cases use local kind-1 fleets, raw states 2/20, and settled source scales. Evidence includes 4,608 raw-cycle cases, 3,072 alert/full-metadata cases and 5,760 candidate/resolver/command cases, with independently derived hashes embedded in source. These are numeric comparisons. Selected-pointer commits, the owner-wrapper path, later AI response, kind-9 alert handling, network propagation, physical-key dispatch, cache scheduling and a natural complete frame remain outside this coverage. Original world rendering and full Practice remain incomplete.
+
+## Recovered cached direction composition
+
+`PracticeCachedKeyboardDirections` is an immutable backend for one whole keyboard call over cached raw 0x0D and the four direction keys. It reuses `PracticeCachedRosterCycle` for 0x0D, then applies 0x25, 0x27, 0x26 and 0x28 in source order. The step is read once: 5 at desired zoom 27 or above, otherwise 10. Each direction clamps **both** goal words immediately after its own update, so a value below 0 becomes 0 and a value of 640 or more becomes 640. Because each key clamps before the next, a result at an edge can differ from adding the keys first and clamping once. A goal outside the range is left alone when no direction key is cached. Raw state 20 holds every byte. Run `--fleet-selection-check` for the two focused groups.
+
+The fixtures cover all 32 combinations of the five keys on two actual settled local kind-1 parents, with 19 supplied goal pairs (the 0/3/637/640 grid, an interior pair and two out-of-range pairs), desired zoom 9/27, raw states 2/20 and four retained-table variants, for three consecutive calls each: **4,864 cases and 14,592 calls**. The original run changed only the two goal words and the retained word. Independently derived input, endpoint and net-write digests are embedded in source. These are controlled numeric comparisons. The raw-0x53 network return, the scale/menu keys in the same call, physical key delivery and aging, the following camera call and original rendering are not part of this module.
 
 ## Weapon selection study
 
@@ -1200,7 +1206,7 @@ Four independently prepared histories match all 14 complete original frames, inc
 
 ## Validation
 
-For v0.214, verification includes **1,015 model groups**, targeted runs of **113 cycle-form and six startup-form groups**, and **17 reviewed owned Windows captures** of the new scale-command flow. All 42 previews match a fresh build byte-for-byte. Seven new previews were individually reviewed; earlier parent previews differ only inside the new footer button, and the retained pan/key views match the reviewed baseline. A fresh public checkout passes **890 model groups** with **125 explicit skips** for optional private evidence. Counts describe grouped checks and overlapping controlled numeric corpora, rather than distinct battles.
+For v0.215, verification includes **1,017 model groups** (two new portable cached-direction groups), targeted runs of **113 cycle-form and six startup-form groups**, and a fresh public checkout built with the documented Setup that passes **892 model groups** with **125 explicit skips** for optional private evidence. All 42 fleet-selection previews match the reviewed v0.214 previews byte-for-byte; this version adds no visible interface change. Counts describe grouped checks and overlapping controlled numeric corpora, rather than distinct battles.
 
 Run checks from PowerShell after Setup. Use `Start-Process -Wait` because these are GUI-subsystem executables:
 

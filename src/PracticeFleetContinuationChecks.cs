@@ -43,6 +43,7 @@ namespace FleetLab
             PracticeFleetPanChecks.Run(check,assets);
             PracticeKeyHistoryChecks.Run(check,assets);
             PracticeCachedCommandChecks.Run(check,assets);
+            PracticeCachedKeyboardDirectionChecks.Run(check,assets);
             PracticeScaleCommandChecks.Run(check,assets);
             PracticeScaleCommandModelChecks.Run(check,assets);
             check("Fleet FireWeapons matches eight original third endpoints and complete source ordered drawing fixtures",delegate
