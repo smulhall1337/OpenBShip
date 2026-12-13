@@ -1,0 +1,172 @@
+# OpenBShip reverse-engineering methodology
+
+This is the shared method for every human or LLM contributor (Codex, Claude or
+another model). It standardizes the course the project has followed since the
+first Codex checkpoints (manual guide of checkpoint 514, the December 11
+handoff prompt) and the bounded-milestone pipeline used since checkpoint 3342.
+Read [LLM-ONBOARDING.md](LLM-ONBOARDING.md) first for read order and rules.
+
+## 1. Goal and the two tracks
+
+The goal is maintainable C# source that reproduces the original game, not a
+decompiler listing or a generic Battleship remake. Every claim is kept on one
+of two explicit tracks:
+
+- **Reconstruction**: behavior established against the original code.
+- **Modernization**: deliberate modern choices (window layout, scaling, study
+  windows, schematic markers, debug options). These stay configurable and
+  labeled.
+
+Evidence claims use four distinct words. Never upgrade one to another.
+
+| Claim | Meaning |
+| --- | --- |
+| Static | Read from disassembly or data only; a worksheet prediction. |
+| Bounded | Original code executed on supplied inputs and matched by an independent reader and a maintained model. True only inside the recorded input domain. |
+| Public | Integrated into `src/`, built and checked by the self-check suite (portable checks pass on a fresh checkout without private files). |
+| Physical | Observed by a person: display, DPI, audio, natural input. Only the user can supply this. |
+
+A bounded prototype, a fixture sweep, or a passing study is never "the
+complete subsystem" or "the original game".
+
+## 2. Identity of the original
+
+All addresses refer to the English RIP `Bs.exe`: 397,824 bytes, SHA-256
+`B9A8AEFD1E5CED839670DF69B47C596175F38A3C99E33E584FFDD32D2006A569`, image base
+0x400000, code 0x401000..0x4457C7. Verify this hash before using any recorded
+address. The 401,408-byte installer build is a different layout; never
+transfer addresses or offsets to it. The original executable and assets are
+supplied by the user and never committed.
+
+## 3. The bounded milestone pipeline (private evidence)
+
+One milestone recovers one routine (or a tight group) and consumes six
+consecutive experiment numbers N..N+5. The next free number is recorded in the
+private handoff as `Next numbers: N+`. Each step writes to a fresh path; an
+existing destination is a stop condition, never something to delete.
+
+| Step | Number | Script (in `work/analysis-tools/`) | Output |
+| --- | --- | --- | --- |
+| Generate the owned harness | N | `genN.py` → `Owned<Name>N.cs.txt` | harness source |
+| Capture | N | `Stage-<Name>N.py`, `Capture-<Name>N.ps1` | `build/researchN/`, `work/native-<slug>N/` (`Cases.csv`, `Calls.csv`, `Code.txt`, `Result.txt`) |
+| Pin static bytes | N+1 | `Pin-<Name>StaticN+1.py` | `work/<slug>-staticN+1/` (code bytes, relocations, pinned data tables with SHA-256) |
+| Independent reader | N+1 | `Inspect-<Name>N+1.py` | `work/<slug>-readerN+1/` (`Cases.csv`, `Result.json` with path counts) |
+| Maintained model | N+2 | `Practice<Name>N+2.cs.txt`, `Check<Name>N+2.cs.txt`, `Run-<Name>ModelN+2.ps1` | `build/researchN+2/` (x64 model, Defender-scanned, byte-identical to the reader) |
+| Seal | N+3 | `Seal-<Name>N+3.py` | `outputs/<Name>N+3-Recovery.zip` (must contain 0 `.exe` entries) and its archive JSON |
+| Extract | N+4 | `Extract-<Name>N+4.py` | fresh extraction root |
+| Fresh replay | N+5 | `Replay-<Name>N+5.ps1 -PythonPath <python>` | `PASSN+5` byte-identical replay of reader and model outputs from the sealed archive only |
+
+Then append the findings, coverage, status and handoff entry (one numbered
+line per milestone: scripts, archive SHA-256, PASS id, next candidates).
+
+Each step is produced by deriving the previous milestone's script with
+asserted text replacements, never by free-hand rewriting. The generators and
+shared helpers (register/relocation dump, cross-references, coverage, seal
+derivation, records update) are kept privately in
+`work/claude-pipeline-c33b6637/` with an index in `README-PIPELINE.txt`.
+Earlier Codex helpers are in `work/analysis-tools/`.
+
+### Acceptance of a milestone
+
+Original-code capture with pinned function identity and explicit supplied
+inputs → independent reader predicting full endpoints and net bytes →
+maintainable immutable model with malformed/out-of-scope rejection guards →
+focused checks → sealed source/data archive → fresh byte-exact replay that
+does not execute original, native or older model binaries.
+
+### Reruns and corrections
+
+A failed or wrong step is kept as a diagnostic. The rerun takes the same
+number with an `R2`, `R3` suffix (for example `4328R3`). A script may be
+edited or regenerated only while its output does not exist. Corrections to
+recorded findings are appended as explicit "Correction:" notes; history is
+not rewritten.
+
+### Choosing the next target
+
+1. Start from the "Next candidates" of the last handoff entry.
+2. Check coverage before committing to a target: the handoff milestone list,
+   the reader docstrings (`grep -l "ADDR(" work/analysis-tools/Inspect-*.py`)
+   and `src/` comments. An address only mentioned as a callee or boundary is
+   not covered.
+3. Prefer leaf or near-leaf routines whose callers are already recovered, and
+   bound large routines by stubbing their callees.
+4. Defer routines that need capabilities the harness does not have (for
+   example message buffers handed to a callee need buffer capture).
+
+## 4. Native harness techniques
+
+The capture runs admitted original code in an owned, loaded copy of the
+image with every OS import fenced to an owned no-access page. Established
+techniques (details and history are in the private handoff "Technique notes"):
+
+- **Relocated copy**: copy the routine's bytes to owned memory, rebase inner
+  relocations onto the copy, normalize outer relocations to the image, and
+  re-point every `call rel32` to a managed cdecl recording stub. The reader
+  rebuilds the normalized copy (stub fields zeroed) independently.
+- **Stack-fill adapter**: the adapter fills 0x800 bytes below the stack with a
+  per-case fill byte before the call, so uninitialized locals are
+  deterministic (`fill * 0x01010101`) and become explicit model inputs. The
+  caller's EDI is a stack pointer whose high half is constant.
+- **Stub return shaping**: stubs return a seeded value shaped to the callee's
+  real range (for example `(r >> 8) % 2` for a boolean helper) so that every
+  caller branch is reached; the log keeps the reader independent.
+- **Seeding**: write seeds only after `VirtualQuery` confirms a committed,
+  writable page; unseeded BSS reads 0. Seed with a deterministic per-case LCG
+  so a portable check can regenerate the same inputs later.
+- **Jump tables, tail jumps, imports**: rebase table pointers and entries
+  into the copy; aim `E9` tail jumps at the recording stubs; re-point
+  stdcall import slots to owned stdcall stubs instead of editing the IAT.
+- **Pinned data**: tables the routine reads are pinned with their SHA-256 and
+  embedded in the model check as hex, so the sealed replay never reads
+  `Bs.exe`.
+- **x87 math**: model with explicit float/double stores and truncation; CRT
+  helpers such as `_ftol` are pinned and called in place.
+
+Common pitfalls recorded during the run: assert exact instruction encodings
+in readers (for example `66 39 47 06` versus `66 3B 47 06`, imm8 versus
+imm32 forms, SIB bytes); keep reader variable names distinct from case
+columns; a boundary-guard address must really lie outside the image; a
+forbidden-word scan must not match substrings of unrelated identifiers.
+
+## 5. Integrating into the public build
+
+A sealed milestone becomes public only when it has a live caller or a clear
+maintained consumer. The established shape (v0.215 cached directions, v0.216
+PCX decoder):
+
+1. Work in a separate worktree on a `claude/` or `codex/` branch.
+2. Add an immutable or static class in `src/` (`Original<Name>.cs` for a
+   direct port, `Practice<Name>.cs` for Practice systems) with a header
+   comment naming the RIP addresses, the experiment ids, the supported domain
+   and what is not modelled. Reject unsupported input explicitly.
+3. Add `<Name>Goldens.cs` with digests derived **independently** from the
+   native case records by a separate script, never by the C# code under test.
+4. Add `<Name>Checks.cs`: regenerate the original seeded inputs with the
+   capture's LCG, run the maintained code, and compare input, output and path
+   count digests; add a strict-boundary group.
+5. Register the checks in `Validation.Run` or the relevant check suite; wire
+   the class into its live caller; update the README section, the version in
+   `README.md` and `MainForm.cs`, and [PROGRESS.md](PROGRESS.md).
+6. Build a side-by-side candidate (`build/candidate-vNNNN`, copying Assets,
+   Programs, Evidence and UserData), Defender-scan it with a hash re-check,
+   then run `--self-check` and the relevant focused and UI checks. Compare
+   previews with the previous build when presentation can change.
+7. Commit with a message stating the change and the validation receipt, then
+   fast-forward `main` and push normally (see `AGENTS.md`). Never force-push.
+
+## 6. Safety and preservation rules
+
+- Never add original media, executables, user settings, research or
+  game-derived fixtures to Git. Sealed archives contain no `.exe`.
+- Fresh paths only; never overwrite or delete earlier results, originals,
+  settings or history. Preserve `build/current/UserData`.
+- Leave the Check455 / research446 / archive464 quarantine untouched. Never
+  restore, recreate, rename or exclude a quarantined helper; never weaken
+  Defender or remove its availability guard.
+- Compile with the signed `csc.exe`; Defender-scan every compiled helper and
+  re-check its hash before running it. Run native, model, GUI and Defender
+  jobs serially.
+- Stop only processes you started. Do not terminate a user's running game.
+- Ask the user only for material decisions, missing dependencies or
+  physical observations.

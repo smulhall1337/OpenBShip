@@ -13,6 +13,8 @@
 !/scripts/*.ps1
 !/scripts/assets.csv
 !/scripts/programs.csv
+!/docs/
+!/docs/*.md
 
 # Generated builds, original media, settings, research and comparison packages.
 /build/

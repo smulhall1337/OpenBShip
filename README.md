@@ -1272,6 +1272,7 @@ Use `--render-map-yard-study` with a new output directory to export seven copied
 ## Repository layout
 
 - `src/`: canonical maintained C# source.
+- `docs/`: shared contributor and LLM documentation: onboarding, methodology, progress and the current handoff.
 - `scripts/`: asset manifests and preparation/extraction scripts.
 - `Setup.ps1`, `Build.ps1`, `Launch.cmd`: reproducible setup, build and launch.
 - `build/`: ignored generated runtime and local settings.
