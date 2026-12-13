@@ -1,6 +1,6 @@
 # OpenBShip
 
-A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.215**.
+A partial C# reconstruction of **Battleship: The Classic Naval Warfare Game (1997)** for modern Windows x64. Current source: **v0.216**.
 
 The project has a playable Classic battle, recovered menu and setup presentation, original media readers, and separate studies of recovered Practice systems. The studies include aircraft flight and AA on a supplied clock, plus a copied original installation with explicit recovery steps, inventory lookup and a separate prepared yard admission/supply/return study. Aircraft viewing includes a copied AWACS airfield, an optional recovered request-phase gate and bounded playback.
 
@@ -189,6 +189,12 @@ The four compared alert branches update fleet byte 485 and run the recovered UI 
 `PracticeCachedKeyboardDirections` is an immutable backend for one whole keyboard call over cached raw 0x0D and the four direction keys. It reuses `PracticeCachedRosterCycle` for 0x0D, then applies 0x25, 0x27, 0x26 and 0x28 in source order. The step is read once: 5 at desired zoom 27 or above, otherwise 10. Each direction clamps **both** goal words immediately after its own update, so a value below 0 becomes 0 and a value of 640 or more becomes 640. Because each key clamps before the next, a result at an edge can differ from adding the keys first and clamping once. A goal outside the range is left alone when no direction key is cached. Raw state 20 holds every byte. Run `--fleet-selection-check` for the two focused groups.
 
 The fixtures cover all 32 combinations of the five keys on two actual settled local kind-1 parents, with 19 supplied goal pairs (the 0/3/637/640 grid, an interior pair and two out-of-range pairs), desired zoom 9/27, raw states 2/20 and four retained-table variants, for three consecutive calls each: **4,864 cases and 14,592 calls**. The original run changed only the two goal words and the retained word. Independently derived input, endpoint and net-write digests are embedded in source. These are controlled numeric comparisons. The raw-0x53 network return, the scale/menu keys in the same call, physical key delivery and aging, the following camera call and original rendering are not part of this module.
+
+## Recovered PCX decoder
+
+`OriginalPcxRle` ports the original run-length decoder 422D20, and `Assets.Pcx` uses it for every PCX picture in the game. Reading starts past the 128-byte header. A byte above 0xC0 repeats the next byte (byte − 0xC0) times; any other byte, **0xC0 included**, is one literal pixel. Decoding continues while fewer than the requested bytes are written, so a final run may write up to 0x3E bytes past the plane; the loader decodes the whole stride × height plane into a buffer with that margin, then crops each row to the image width. The previous modern decoder rejected a 0xC0 literal and an overshooting final run. Every file it accepted decodes identically. A stream that ends before the plane is complete is still rejected, a modern guard the original lacks.
+
+Portable checks regenerate the 3000 seeded streams of the original-code capture and match independently derived input, destination-byte and path-count digests (none 311, literal-only 8, runs 154, final-run overshoot 2527), plus eight strict boundaries. The original's return value and the two picture loaders that call 422D20 are not modelled.
 
 ## Weapon selection study
 
@@ -1205,6 +1211,8 @@ Four independently prepared histories match all 14 complete original frames, inc
 `PracticeFlag23ClockState.AdvanceFrame` publishes immutable before/body/after results and rejects stale selection, other caller words, visible targets, active navigation and unexamined policy contexts. `OriginalFrameClock` remains a comparison model; the modern game's ordinary scheduler does not use this diagnostic clock. Export eight actual-form previews with `--render-clock-policy` and a fresh directory.
 
 ## Validation
+
+For v0.216, verification includes **1,019 model groups** (two new portable PCX decoder groups, and the PCX bounds check updated to the recovered contract) on a side-by-side candidate built from the committed source. All 42 fleet-selection previews match v0.215 byte-for-byte. In all 53 form previews (menus, setup, battle, movies, results), the only changed pixels are the version digit in the window title; every game-area pixel matches, so shipped PCX assets decode identically. The fresh public checkout, form suites and owned captures were not rerun for this decoder-only change.
 
 For v0.215, verification includes **1,017 model groups** (two new portable cached-direction groups), targeted runs of **113 cycle-form and six startup-form groups**, and a fresh public checkout built with the documented Setup that passes **892 model groups** with **125 explicit skips** for optional private evidence. All 42 fleet-selection previews match the reviewed v0.214 previews byte-for-byte; this version adds no visible interface change. Counts describe grouped checks and overlapping controlled numeric corpora, rather than distinct battles.
 

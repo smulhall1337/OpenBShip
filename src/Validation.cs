@@ -563,10 +563,18 @@ namespace FleetLab {
                 Require(p.Width==2&&p.Height==2&&p.Pixels[0]==1&&p.Pixels[3]==4,"Pixel geometry");
                 Require(p.Palette[1].R==255&&p.Palette[2].G==255,"Palette channels");
             });
-            check("PCX truncation, palette and RLE bounds",delegate {
+            check("PCX truncation, palette and recovered 422D20 run bounds",delegate {
                 var p=PcxFixture();
                 p[128]=197;
                 p[129]=1;
+                var over=Assets.Pcx(p);
+                Require(over.Pixels[0]==1&&over.Pixels[3]==1&&over.TrailingBytes==2,"A final run past the plane is decoded and cropped");
+                p=PcxFixture();
+                p[129]=0xc0;
+                var literal=Assets.Pcx(p);
+                Require(literal.Pixels[1]==0xc0&&literal.Pixels[2]==3&&literal.TrailingBytes==0,"0xC0 is one literal pixel");
+                p=PcxFixture();
+                p[131]=197;
                 Reject(delegate {
                     Assets.Pcx(p);
                 });
@@ -579,6 +587,7 @@ namespace FleetLab {
                     Assets.Pcx(new byte[10]);
                 });
             });
+            OriginalPcxRleChecks.Run(check);
             check("Independent SPH skip/run and missing-frame fixture",delegate {
                 byte[] b=new byte[25];
                 W16(b,0,2);

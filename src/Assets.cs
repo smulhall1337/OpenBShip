@@ -62,23 +62,13 @@ namespace FleetLab {
             Require(w>0&&h>0&&w<=4096&&h<=4096&&stride>=w&&stride<=8192,"Invalid PCX dimensions/stride");
             int end=b.Length-769;
             Require(b[end]==12,"PCX 256-color palette marker missing");
+            // Recovered 422D20 decodes the whole stride*height plane: 0xC0 is a
+            // literal and a final run may overshoot; rows are then cropped to w.
+            int total=checked(stride*h),produced;
+            byte[] plane=new byte[total+OriginalPcxRle.MaximumOvershoot];
+            int p=OriginalPcxRle.Decode(plane,b,end,total,out produced);
             byte[] pixels=new byte[w*h];
-            int p=128,total=checked(stride*h),decoded=0;
-            while(decoded<total) {
-                Require(p<end,"Truncated PCX RLE stream");
-                int value=b[p++],count=1;
-                if((value&192)==192) {
-                    count=value&63;
-                    Require(count!=0&&p<end,"Invalid PCX run");
-                    value=b[p++];
-                }
-                Require(count<=total-decoded,"PCX run exceeds image bounds");
-                for(int i=0; i<count; i++) {
-                    int x=decoded%stride,y=decoded/stride;
-                    if(x<w)pixels[y*w+x]=(byte)value;
-                    decoded++;
-                }
-            }
+            for(int y=0; y<h; y++)Array.Copy(plane,y*stride,pixels,y*w,w);
             byte[] tail=new byte[end-p];
             Array.Copy(b,p,tail,0,tail.Length);
             return new IndexedImage {
