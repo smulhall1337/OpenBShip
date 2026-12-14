@@ -13,9 +13,9 @@ before doing anything else.
 
 | Item | Value at this handoff |
 | --- | --- |
-| Public source on `main` | v0.216 (722cc99) plus this documentation commit |
-| `origin/main` | 722cc99. The documentation commit is pending a normal push (user approval). |
-| Open branches and worktrees | `claude/handoff-refresh-1213` (this commit, `../yes-wt-docs1213`). `claude/keyboard-direction-composition` (`../yes-wt-v0215`) and `claude/original-pcx-rle` (`../yes-wt-v0216`) are merged into `main` and kept only as history. |
+| Public source on `main` | v0.216 (722cc99) plus the documentation refresh 77259d3 and this ledger update |
+| `origin/main` | Equal to `main` (normal pushes on December 13, 2026, user-approved). |
+| Open branches and worktrees | `claude/handoff-refresh-1213` (`../yes-wt-docs1213`, merged into `main`). `claude/keyboard-direction-composition` (`../yes-wt-v0215`) and `claude/original-pcx-rle` (`../yes-wt-v0216`) are merged into `main` and kept only as history. |
 | User runtime `build/current` | v0.214 (not replaced) |
 | Tested candidate of `main` source | `build/candidate-v0216R2` (Defender-scanned, `--self-check` 1019 passed / 0 failed) |
 | Private resume point | `work/checkpoint-3342-handoff.txt`, last entry **276**, `Next numbers: 4923+` |
@@ -69,24 +69,23 @@ No sealed archive, research build, native capture or record was removed.
 
 ## Next steps, in order
 
-1. **Push** the documentation commit after the user approves.
-2. **Public integrations with a live consumer** (one per version,
+1. **Public integrations with a live consumer** (one per version,
    [METHODOLOGY.md](METHODOLOGY.md) section 5):
    - Classic Fleet Configuration clicks against setup ship click 430F10.
    - Front-end screens 432490/432820/432BA0/432E80, hit test 430AB0 and menu
      loader 430820 against `SoloProgram`/`FleetProgram`.
    - Text width 4271A0 and the text queue against `PracticeUiFont`.
    - Classic grid drawing 40BCC0/40C4B0/40C620 against `ClassicGrid`.
-3. **Composition**: run whole routines with their recovered callees instead
+2. **Composition**: run whole routines with their recovered callees instead
    of stubs. For example, slot cycle 41D2B0 with 41D240/41D0D0/41D080, or the
    site placement driver 404D80 with the grid mark 404970.
-4. **Private milestones from 4923.** Run the prepared 4050B0 first. Then pick
+3. **Private milestones from 4923.** Run the prepared 4050B0 first. Then pick
    targets with `uncovered2.py`: 110 uncovered non-runtime functions,
    51,586 bytes, many of them DirectX/sound glue or large drawing routines.
    Small remaining ones include 404BF0 and 40CCA0. The December 12 candidate
    list is superseded; check coverage before any target
    ([METHODOLOGY.md](METHODOLOGY.md) section 3).
-5. **Physical checks** stay with the user: display/DPI, audio and natural
+4. **Physical checks** stay with the user: display/DPI, audio and natural
    input acceptance.
 
 ## Handoff prompts
