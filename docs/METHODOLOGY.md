@@ -138,6 +138,12 @@ techniques (details and history are in the private handoff "Technique notes"):
   `Bs.exe`.
 - **x87 math**: model with explicit float/double stores and truncation; CRT
   helpers such as `_ftol` are pinned and called in place.
+- **Zero evidence**: an independent reader never opens `Bs.exe` (the sealed
+  replay does not contain it). When a reader must rely on unseeded memory
+  reading 0, a separate static step records that the range lies in `.data`
+  beyond the raw bytes or is zero in the file and carries no relocation
+  fixup. The reader accepts unseeded reads only inside such recorded ranges,
+  and the seal includes the step's script and output.
 
 - **Out-parameters**: a stub may write through its pointer arguments to stand
   in for a callee's outputs (derive the written values from the stub's logged
@@ -160,7 +166,12 @@ boundary guard must reach the rejection (a zero image often takes an early
 return first); a forbidden-word scan must not match substrings of unrelated
 identifiers; a seeding helper that returns 32 bits must be masked before it
 is shifted into a 16-bit half; a `src/` hit for an address can be a SHA-256
-digest coincidence, so read the hit.
+digest coincidence, so read the hit. The generated stub hook may already
+shape a callee's return (check it for every callee and mirror it in the
+reader); track the returned `eax` through every exit, including upper halves
+left by 16-bit moves; absolute constants that carry relocations are
+image-base relative in the reader; count relocations from the region list,
+not its line count; harness seed variables must not reuse template names.
 
 ## 5. Integrating into the public build
 
