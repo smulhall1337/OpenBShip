@@ -1,6 +1,6 @@
 # Reconstruction progress
 
-Snapshot: December 14, 2026, public source v0.216, private entries 1–298. Update this page when a
+Snapshot: December 14, 2026, public source v0.216, private entries 1–303. Update this page when a
 milestone or integration changes coverage. Numbers are measurements with
 stated limits, not a completion percentage of the game.
 
@@ -10,7 +10,7 @@ stated limits, not a completion percentage of the game.
 | --- | --- |
 | Playable | Classic battle is playable and repeatable from the original menu or Auto-place, with recovered menu/setup presentation, original media readers (PCX, SPH, PAT, clips, sound) and recorded opponent/placement rules. |
 | Public Practice studies | Many bounded, separately opened studies (maps and deployment, movement and routes, service tasks, aircraft, AA and combat, clocks, selection, input and software UI). Each is a controlled comparison, not a running Practice battle. |
-| Private bounded evidence | 298 numbered milestones since checkpoint 3318 (experiments up to 5054), each sealed and replayed byte-exactly, plus the earlier study evidence behind the README sections. |
+| Private bounded evidence | 303 numbered milestones since checkpoint 3318 (experiments up to 5084), each sealed and replayed byte-exactly, plus the earlier study evidence behind the README sections. |
 | Not yet reconstructed | A naturally running Practice/campaign battle: the full AI loop, missions and tutorial orchestration, network play, original world rendering, natural input and frame scheduling, and active audio/media interplay. |
 
 ## Code coverage estimate
@@ -22,10 +22,10 @@ a function's size runs to the next call target.
 | Measure | Functions | Code bytes |
 | --- | --- | --- |
 | Named in `src/` (ported, or cited as a boundary) | 193 | 90,873 (32%) |
-| Standalone private milestone (capture → replay) | 298 | 90,180 (32%) |
-| Either | 390 of 812 (48%) | 141,181 (50%) |
+| Standalone private milestone (capture → replay) | 303 | 91,076 (32%) |
+| Either | 394 of 812 (49%) | 141,757 (51%) |
 
-Measured December 14 by Claude job c33b6637 after entry 298 with the private
+Measured December 14 by Claude job c33b6637 after entry 303 with the private
 `progress-main.py`, a copy of the historical `progress.py` that reads the main
 checkout's `src/` at `88dfd02` instead of `yes-wt-v0216/src` (the code range,
 call targets and milestone matching are unchanged). The earlier 369 / 133,853
@@ -33,7 +33,7 @@ figure was the December 13 audit's reproduction at entry 276. Future runs
 must record the actual checkout/ref and script identity, and check its
 absolute paths before reusing the figure.
 
-The separate `uncovered2.py` triage scan now reports **87 functions / 42,370
+The separate `uncovered2.py` triage scan now reports **84 functions / 41,938
 bytes** below its 0x439000 cutoff (109 / 51,426 at entry 276). It searches
 all reader source text, including callees/boundaries, not just recovered
 subjects. These are different heuristics, not complementary partitions or a
@@ -47,7 +47,7 @@ covers only its recorded input domain with callees stubbed. Many functions are
 C runtime or DirectX glue that need not be ported line by line. A measure
 of fully integrated, caller-composed behavior would be much lower.
 
-## Private milestones by subsystem (entries 1–298)
+## Private milestones by subsystem (entries 1–303)
 
 | Subsystem | Entries (examples) |
 | --- | --- |
@@ -57,8 +57,8 @@ of fully integrated, caller-composed behavior would be much lower.
 | Command panel UI | 98–107, 116–117 (button refresh, slot/tool/child/panel buttons, view buttons), 211, 238–240 |
 | Rendering and text primitives | 11, 34, 42, 49–50, 129–140, 150–151, 168–179 (text queue, width, pixels, lines, rectangles, spans, clippers, PCX decoder, isometric outcode), 186, 192, 198, 214, 222–223 (unit redraw, draw queue push/sort), 237, 270–272 (byte-span scalers), 279 (unit draw dispatch), 292 (line mark), 294 (view marks), 297 (clipped cell column) |
 | Scenario setup and spawning | 54–93, 118–128, 145–149 (fleet records, reinforcement, dispatch targets, spawns, fleets, satellites, layout rotation, base build), 274, 276–278 (grid mark, site placement driver, random site placer, site setup), 290 (cargo move), 298 (fleet split) |
-| Unit AI, orders, targeting and weapons | 13–14, 18–20, 94–97, 108–115, 181–210 (fire queue, shots, slot launch, target position, queues, nearest/escort pick, order dispatch and step, group seek, target assign, member list/match/range, slot cycle/ready, member pick, engage dispatch), 224–225, 243–246, 248–253, 261, 267–269, 273 (range and kind range gates, unit cues, contact gate), 280, 283 (cue repeat, cue route), 286 (unit focus), 288–289 (order gate, box notify), 293 (sight scan), 296 (side defeat check) |
-| System, audio, files and errors | 215–221 (file size, shutdown frees, error report, volume, channel volume, fatal sink, error boxes), 275 (display-mode lookup), 281–282 (text-file line and data file loaders) |
+| Unit AI, orders, targeting and weapons | 13–14, 18–20, 94–97, 108–115, 181–210 (fire queue, shots, slot launch, target position, queues, nearest/escort pick, order dispatch and step, group seek, target assign, member list/match/range, slot cycle/ready, member pick, engage dispatch), 224–225, 243–246, 248–253, 261, 267–269, 273 (range and kind range gates, unit cues, contact gate), 280, 283 (cue repeat, cue route), 286 (unit focus), 288–289 (order gate, box notify), 293 (sight scan), 296 (side defeat check), 299–302 (side out, side end, ship sunk, sink cue) |
+| System, audio, files and errors | 215–221 (file size, shutdown frees, error report, volume, channel volume, fatal sink, error boxes), 275 (display-mode lookup), 281–282 (text-file line and data file loaders), 303 (pattern load) |
 
 ## Public integrations of private milestones
 
