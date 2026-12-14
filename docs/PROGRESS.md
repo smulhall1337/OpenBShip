@@ -25,10 +25,19 @@ a function's size runs to the next call target.
 | Standalone private milestone (capture → replay) | 277 | 82,852 (30%) |
 | Either | 369 of 812 (45%) | 133,853 (48%) |
 
-The coverage scan (`uncovered2.py` in the private pipeline folder) counts
-110 functions (51,586 bytes) outside the C runtime that are neither named in
-`src/` nor recovered as a milestone. Many are DirectX, sound or file glue, or
-large drawing routines.
+The December 13 Codex audit reproduces the table above. The historical
+`progress.py` reads `yes-wt-v0216/src`, verified identical to `main/src` for
+this measurement. Future runs must record the actual checkout/ref and script
+identity, and check its absolute paths before reusing the figure.
+
+The separate `uncovered2.py` triage scan now reports **109 functions / 51,426
+bytes** below its 0x439000 cutoff, versus the earlier 110 / 51,586. It searches
+all reader source text, including callees/boundaries, not just recovered
+subjects. These are different heuristics, not complementary partitions or a
+claim that another function was recovered. No milestone was added by the
+audit. Inspect each candidate's evidence before choosing it. Many candidates
+are DirectX, sound or file glue, or large drawing routines. The exact commands
+and results are retained privately in `outputs/Cross-LLM-Audit-20261213.json`.
 
 Read this as an upper bound on touched code. An address named in `src/` is
 often a documented boundary rather than a full port. A private milestone

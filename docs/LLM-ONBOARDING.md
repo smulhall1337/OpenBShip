@@ -8,15 +8,12 @@ previous chat. Keep it current at every handoff.
 
 ## Read in this order
 
-1. `AGENTS.md`: repository rules and the user's commit/push preference.
-2. This file, then [METHODOLOGY.md](METHODOLOGY.md): the evidence pipeline,
-   claim vocabulary and integration shape.
-3. [PROGRESS.md](PROGRESS.md): how far the reconstruction is, by subsystem.
-4. [HANDOFF.md](HANDOFF.md): the current public state and the exact next
-   steps.
-5. `README.md`: build, launch, playing, validation and the subsystem sections
-   relevant to your task.
-6. Private continuity, if present (ignored by Git, only in the original
+1. `AGENTS.md` and `README.md`: repository rules, build/launch and relevant
+   subsystem sections.
+2. This file, then [HANDOFF.md](HANDOFF.md): the state ledger and resume point.
+3. [METHODOLOGY.md](METHODOLOGY.md): evidence, claims and integration.
+4. [PROGRESS.md](PROGRESS.md): coverage and subsystem position.
+5. Private continuity, if present (ignored by Git, only in the original
    workspace or a private transfer bundle):
    - `outputs/Current-Status.txt`: released and private status.
    - The latest `work/checkpoint-*-handoff.txt` (currently
@@ -27,6 +24,10 @@ previous chat. Keep it current at every handoff.
 
 Reports contain historical plans as well as results. Distinguish instructions
 from evidence, and never revive an expired time budget or automation run.
+Current user instructions take precedence over saved process preferences.
+For factual state, use observed files/refs and the newest explicit correction
+in HANDOFF or the private tail; preserve and explain disagreements. Do not
+silently pick between conflicting current instructions or discard later work.
 
 ## Public versus private material
 
@@ -64,11 +65,10 @@ and ask only for the specific files or runs you need.
    of [HANDOFF.md](HANDOFF.md). Report every mismatch before changing
    anything; a mismatch usually means another contributor worked after the
    handoff, and their work wins. Never reset or discard later work.
-2. Read [HANDOFF.md](HANDOFF.md) and the private handoff tail. Note the
-   working mode: **automatic** (continue milestones without questions) or
-   **guided** (ask before explaining a new block). A new chat keeps the
-   saved mode; only the user switches it. An expired timed run is not an
-   authorization to continue.
+2. Read [HANDOFF.md](HANDOFF.md) and the private handoff tail. Preserve any
+   saved guided/automatic preference within the current user's authorized
+   scope. With no active time allowance, complete one useful tested step and
+   report. A saved mode or expired run does not start another timed run.
 3. Use a separate worktree for source changes. Keep the user's `build/current`
    and settings untouched.
 
@@ -80,28 +80,66 @@ Read-only commands, run from the workspace root (`git` with
 | Check | Command | Compare with |
 | --- | --- | --- |
 | Branch, cleanliness, remote | `git status -sb`, `git log --oneline -3`, `git rev-parse main origin/main` | ledger rows `main`, `origin/main` |
+| Actual remote (when reachable) | `git ls-remote --heads origin main` | `origin/main` is only a cached local ref; record remote verification time or unavailable |
 | Worktrees and branches | `git worktree list`, `git branch -a` | ledger row "Open branches and worktrees" |
-| Private resume point | find `Next numbers:` in `work/checkpoint-3342-handoff.txt` (exactly one match) and read the last numbered entry | ledger row "Private resume point" |
-| Latest replay | the newest `outputs/*-Replay.txt` contains its `PASS` id | the last entry's PASS id |
+| Private resume point | find `^Next numbers:` in the handoff named by the ledger (exactly one match); read the last numbered entry and appended corrections | ledger row "Private resume point" |
+| Latest replay | open the exact replay receipt named by that entry; compare archive SHA-256 with its archive JSON and handoff | the entry's PASS id; timestamps alone do not identify the current milestone |
+| Runtime / source / candidate | compare runtime hash, README/source version, candidate scan hash and validation receipt | three separate ledger rows; no launch or rebuild required |
 | Original identity | SHA-256 of `work/reference-rip/Bs.exe` | METHODOLOGY section 2 |
 | Free disk | free space on the workspace drive | at least 3 GB before a milestone |
+
+Retained scan/PASS records are historical receipts, not a fresh scan or test.
+Record paths, hashes, commands and limits privately. A public checkout still
+builds without private records, but original-code comparisons require their
+specific archive/inputs and the supported original. Discover interpreter and
+workspace paths afresh; frozen scripts may need a reviewed relocation recipe.
+
+## Shared records and contributor identity
+
+`outputs/Current-Status.txt` starts with a current summary naming **source**
+(version/ref), **user runtime** (version/path/hash), **candidate** (path and
+validation receipt), private resume point and pending publication/promotion.
+Keep older release sections labeled historical; append corrections instead of
+rewriting their evidence. A v0.214 runtime heading does not imply v0.214 source.
+
+The private handoff owns the experiment cursor and detailed evidence.
+`Run-Checkpoint-*.json`, when used, records a run's scope, closure and receipts;
+it neither starts a new run nor replaces the handoff. `outputs/Git-Checkpoint.txt`
+records exact post-commit refs and push outcome. A documentation-only audit
+does not consume experiment numbers, bump the game version or require a game
+build. Review all four shared docs; change only those needing correction.
+
+Keep the configured Git author; do not change global identity or invent a
+person's email. Use these commit trailers and the same identity in private
+receipts: `LLM-Agent: <tool>`, `LLM-Model: <exact exposed model or not-exposed>`,
+`LLM-Session: <job/chat id or explicitly local audit id>`. Existing
+`Co-Authored-By` trailers remain valid history; they are optional for new work.
 
 ## Handoff protocol between LLMs and models
 
 The state must not depend on any chat, job folder or model. At every handoff:
 
-1. Write all evidence to the private records (findings, coverage, status,
-   numbered entry with `Next numbers:`), and any new helper to the pipeline
-   index (METHODOLOGY section 3).
-2. Update the state ledger and the next steps in [HANDOFF.md](HANDOFF.md),
-   and [PROGRESS.md](PROGRESS.md) when coverage changed. Commit them on a
-   branch and fast-forward `main`; push normally once the user allows it.
+1. Finish applicable validation and private records (findings, coverage,
+   status, numbered entry and exactly one cursor line). An audit without new
+   reconstruction appends an unnumbered dated note and leaves the cursor.
+   Index new helpers in the pipeline README (METHODOLOGY section 3).
+2. Review all four docs. Update methodology/progress/onboarding as needed;
+   write the HANDOFF ledger **last**, describing the state being left and
+   separating pending actions from observed outcomes. Commit on a branch,
+   check the main checkout is clean and unchanged, then fast-forward `main`.
+   Record the resulting hash privately; do not make another docs commit just
+   to insert its own hash. The handoff revision is the commit containing it.
+   Push normally only under current user authorization. A request for
+   approval overrides the standing auto-push preference until approval arrives;
+   do not run the combined auto-push script while approval is pending.
 3. When the user switches to another LLM, also write a paste-ready prompt to
-   `outputs/LLM-Handoff-<date>/HANDOFF-PROMPT.txt`. It points to these files
+   a fresh `outputs/LLM-Handoff-<date>[-R2]/HANDOFF-PROMPT.txt`. It points to these files
    rather than repeating them, states what changed since the previous
    handoff, and ends with the expected first action (the state check).
-4. Name the contributor (LLM and model, job or session id) in records and
-   commit messages, so that later readers can tell who produced what.
+4. Use the contributor fields above. Record exact commit/push outcome in
+   `outputs/Git-Checkpoint.txt` after Git operations, then recheck clean main,
+   unchanged runtime/settings and the single private cursor. If push happens
+   later, append its outcome; never report it as complete in advance.
 5. Mark anything provisional as provisional: a prepared but uncaptured
    milestone, a pending push, a draft. Do not describe it as done.
 
@@ -109,16 +147,12 @@ The state must not depend on any chat, job folder or model. At every handoff:
 
 Leave the next contributor able to resume without the chat:
 
-1. Private evidence: findings, coverage, status and the numbered handoff entry
-   with `Next numbers:` (see METHODOLOGY section 3).
-2. Public changes: tested candidate, README and version updated, commit on a
-   branch, fast-forward `main`, normal push. Record the outcome in
-   `outputs/Git-Checkpoint.txt`.
-3. Update the state ledger and next steps in [HANDOFF.md](HANDOFF.md) and
-   [PROGRESS.md](PROGRESS.md) when coverage changes (see the handoff
-   protocol above).
-4. Report what was done, where it lives, what was validated and what remains,
-   with the static/bounded/public/physical distinction.
+Follow the handoff protocol above as the single finish procedure. For game
+source changes, also apply METHODOLOGY section 5's candidate/version checks;
+documentation-only changes need document/link/consistency checks instead.
+Report exact file/launcher links, validation and limits, pending push/promotion,
+and the next action. Keep static/bounded/public/physical claims separate.
+Leave no necessary instruction only in chat.
 
 ## Conduct
 

@@ -40,8 +40,9 @@ supplied by the user and never committed.
 
 ## 3. The bounded milestone pipeline (private evidence)
 
-One milestone recovers one routine (or a tight group) and consumes six
-consecutive experiment numbers N..N+5. The next free number is recorded in the
+New standalone private milestones use six consecutive numbers N..N+5 for one
+routine (or a tight group). Older Codex checkpoints have other valid groupings:
+preserve their IDs and receipts rather than renumbering them. The next free number is recorded in the
 private handoff as `Next numbers: N+`. Each step writes to a fresh path; an
 existing destination is a stop condition, never something to delete.
 
@@ -61,11 +62,18 @@ line per milestone: scripts, archive SHA-256, PASS id, next candidates).
 The milestone's first number must equal the handoff's current
 `Next numbers:` value; the entry advances it by six. Numbers are never
 reused: a draft abandoned before capture keeps its number and is noted in the
-next entry. If a records update stops part-way, check which files it already
-changed and apply only the rest; never apply an entry twice.
+next entry; advance the cursor explicitly past that draft before beginning a
+new block. Reruns use suffixes rather than a second block. If a records update
+stops part-way, check which files it already changed and apply only the rest;
+never apply an entry twice. The helper writes files sequentially, not
+transactionally: preflight every replacement and entry ID before applying,
+then verify all records and the single cursor line.
 
-Each step is produced by deriving the previous milestone's script with
-asserted text replacements, never by free-hand rewriting. The generators and
+The existing pipeline derives scripts from reviewed predecessors with
+asserted text replacements. Review the generated addresses, calling convention,
+scope guards and independent prediction; substitution alone is not validation.
+If no predecessor fits, document and review a new recipe against the same
+acceptance criteria. The generators and
 shared helpers (register/relocation dump, cross-references, coverage scan,
 model staging, seal derivation, records update) are kept privately in
 `work/claude-pipeline-c33b6637/`. Its index, `README-PIPELINE.txt`, includes
@@ -177,8 +185,9 @@ PCX decoder):
    Programs, Evidence and UserData), Defender-scan it with a hash re-check,
    then run `--self-check` and the relevant focused and UI checks. Compare
    previews with the previous build when presentation can change.
-7. Commit with a message stating the change and the validation receipt, then
-   fast-forward `main` and push normally (see `AGENTS.md`). Never force-push.
+7. Commit with a message stating the change and validation, then fast-forward
+   clean, unchanged `main`. Follow the onboarding handoff protocol for current
+   push authorization, contributor trailers and the final ledger. Never force-push.
 
 ## 6. Safety and preservation rules
 
@@ -193,8 +202,10 @@ PCX decoder):
   re-check its hash before running it. Run native, model, GUI and Defender
   jobs serially.
 - Stop only processes you started. Do not terminate a user's running game.
-- Keep at least 3 GB free before starting a milestone; the capture refuses to
-  run below 1.5 GB.
+- Keep at least 3 GB free before starting a milestone; estimate room for its
+  capture, archive and fresh replay as well. A harness's lower 1.5 GB refusal
+  threshold does not authorize work below the project minimum. Report measured
+  free bytes/GiB; do not assume every milestone has the same disk cost.
 - Cleanup, only on the user's request: regenerable or superseded folders
   may be removed. These are fresh-replay extraction folders whose sealed
   archive passes a CRC test, candidate builds replaced by a validated rerun,
