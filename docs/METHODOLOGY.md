@@ -58,13 +58,21 @@ existing destination is a stop condition, never something to delete.
 
 Then append the findings, coverage, status and handoff entry (one numbered
 line per milestone: scripts, archive SHA-256, PASS id, next candidates).
+The milestone's first number must equal the handoff's current
+`Next numbers:` value; the entry advances it by six. Numbers are never
+reused: a draft abandoned before capture keeps its number and is noted in the
+next entry. If a records update stops part-way, check which files it already
+changed and apply only the rest; never apply an entry twice.
 
 Each step is produced by deriving the previous milestone's script with
 asserted text replacements, never by free-hand rewriting. The generators and
-shared helpers (register/relocation dump, cross-references, coverage, seal
-derivation, records update) are kept privately in
-`work/claude-pipeline-c33b6637/` with an index in `README-PIPELINE.txt`.
-Earlier Codex helpers are in `work/analysis-tools/`.
+shared helpers (register/relocation dump, cross-references, coverage scan,
+model staging, seal derivation, records update) are kept privately in
+`work/claude-pipeline-c33b6637/`. Its index, `README-PIPELINE.txt`, includes
+the December 13 additions. Earlier Codex helpers are in
+`work/analysis-tools/`. Whoever adds a helper adds it to that index in the same
+session, so the next contributor never depends on a deleted chat or job
+folder.
 
 ### Acceptance of a milestone
 
@@ -123,11 +131,28 @@ techniques (details and history are in the private handoff "Technique notes"):
 - **x87 math**: model with explicit float/double stores and truncation; CRT
   helpers such as `_ftol` are pinned and called in place.
 
+- **Out-parameters**: a stub may write through its pointer arguments to stand
+  in for a callee's outputs (derive the written values from the stub's logged
+  return so that the reader can recompute them).
+- **Small seeds for big tables**: alias table entries when cells cannot
+  collide (for example 64 grid columns placed 16 bytes apart, or all on one
+  base) so that only the cells a case can read need seeding.
+
+Harness limits: the shared stack-fill adapter restores the stack with
+`add esp` and `pop`, so a callee-popped (stdcall, `ret N`) routine cannot run
+under it. Describe it statically or build an adapter that restores `esp` from
+`ebp`. A routine whose loop count comes from its inputs must be seeded so
+that every access stays inside seeded or known-zero memory.
+
 Common pitfalls recorded during the run: assert exact instruction encodings
 in readers (for example `66 39 47 06` versus `66 3B 47 06`, imm8 versus
 imm32 forms, SIB bytes); keep reader variable names distinct from case
 columns; a boundary-guard address must really lie outside the image; a
-forbidden-word scan must not match substrings of unrelated identifiers.
+boundary guard must reach the rejection (a zero image often takes an early
+return first); a forbidden-word scan must not match substrings of unrelated
+identifiers; a seeding helper that returns 32 bits must be masked before it
+is shifted into a 16-bit half; a `src/` hit for an address can be a SHA-256
+digest coincidence, so read the hit.
 
 ## 5. Integrating into the public build
 
@@ -168,5 +193,15 @@ PCX decoder):
   re-check its hash before running it. Run native, model, GUI and Defender
   jobs serially.
 - Stop only processes you started. Do not terminate a user's running game.
+- Keep at least 3 GB free before starting a milestone; the capture refuses to
+  run below 1.5 GB.
+- Cleanup, only on the user's request: regenerable or superseded folders
+  may be removed. These are fresh-replay extraction folders whose sealed
+  archive passes a CRC test, candidate builds replaced by a validated rerun,
+  and scratch compile folders. Write a `Path,Bytes` manifest to
+  `outputs/Cleanup-<date>.txt` first. Never remove sealed archives,
+  `build/research*`, native captures, readers, models, records, the
+  promoted build, the retained checkpoints, assets, settings or the
+  quarantine.
 - Ask the user only for material decisions, missing dependencies or
   physical observations.

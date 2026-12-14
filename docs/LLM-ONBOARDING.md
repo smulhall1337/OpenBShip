@@ -60,14 +60,50 @@ and ask only for the specific files or runs you need.
 
 ## Starting a session
 
-1. Check `git status` and `git log` on `main` and any open `claude/` or
-   `codex/` branches. Never reset or discard later work.
+1. Run the state check below and compare it with the state ledger at the top
+   of [HANDOFF.md](HANDOFF.md). Report every mismatch before changing
+   anything; a mismatch usually means another contributor worked after the
+   handoff, and their work wins. Never reset or discard later work.
 2. Read [HANDOFF.md](HANDOFF.md) and the private handoff tail. Note the
    working mode: **automatic** (continue milestones without questions) or
    **guided** (ask before explaining a new block). A new chat keeps the
-   saved mode; only the user switches it.
+   saved mode; only the user switches it. An expired timed run is not an
+   authorization to continue.
 3. Use a separate worktree for source changes. Keep the user's `build/current`
    and settings untouched.
+
+## State check
+
+Read-only commands, run from the workspace root (`git` with
+`-c safe.directory=<workspace>`; Python with `-I`):
+
+| Check | Command | Compare with |
+| --- | --- | --- |
+| Branch, cleanliness, remote | `git status -sb`, `git log --oneline -3`, `git rev-parse main origin/main` | ledger rows `main`, `origin/main` |
+| Worktrees and branches | `git worktree list`, `git branch -a` | ledger row "Open branches and worktrees" |
+| Private resume point | find `Next numbers:` in `work/checkpoint-3342-handoff.txt` (exactly one match) and read the last numbered entry | ledger row "Private resume point" |
+| Latest replay | the newest `outputs/*-Replay.txt` contains its `PASS` id | the last entry's PASS id |
+| Original identity | SHA-256 of `work/reference-rip/Bs.exe` | METHODOLOGY section 2 |
+| Free disk | free space on the workspace drive | at least 3 GB before a milestone |
+
+## Handoff protocol between LLMs and models
+
+The state must not depend on any chat, job folder or model. At every handoff:
+
+1. Write all evidence to the private records (findings, coverage, status,
+   numbered entry with `Next numbers:`), and any new helper to the pipeline
+   index (METHODOLOGY section 3).
+2. Update the state ledger and the next steps in [HANDOFF.md](HANDOFF.md),
+   and [PROGRESS.md](PROGRESS.md) when coverage changed. Commit them on a
+   branch and fast-forward `main`; push normally once the user allows it.
+3. When the user switches to another LLM, also write a paste-ready prompt to
+   `outputs/LLM-Handoff-<date>/HANDOFF-PROMPT.txt`. It points to these files
+   rather than repeating them, states what changed since the previous
+   handoff, and ends with the expected first action (the state check).
+4. Name the contributor (LLM and model, job or session id) in records and
+   commit messages, so that later readers can tell who produced what.
+5. Mark anything provisional as provisional: a prepared but uncaptured
+   milestone, a pending push, a draft. Do not describe it as done.
 
 ## Finishing a session
 
@@ -78,8 +114,9 @@ Leave the next contributor able to resume without the chat:
 2. Public changes: tested candidate, README and version updated, commit on a
    branch, fast-forward `main`, normal push. Record the outcome in
    `outputs/Git-Checkpoint.txt`.
-3. Update [HANDOFF.md](HANDOFF.md) (public state, pending actions, next
-   steps) and [PROGRESS.md](PROGRESS.md) when coverage changes.
+3. Update the state ledger and next steps in [HANDOFF.md](HANDOFF.md) and
+   [PROGRESS.md](PROGRESS.md) when coverage changes (see the handoff
+   protocol above).
 4. Report what was done, where it lives, what was validated and what remains,
    with the static/bounded/public/physical distinction.
 
