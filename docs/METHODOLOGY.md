@@ -69,15 +69,11 @@ never apply an entry twice. The helper writes files sequentially, not
 transactionally: preflight every replacement and entry ID before applying,
 then verify all records and the single cursor line.
 
-Once the entry is recorded, run `python -I work/analysis-tools/Clean-Checkpoint.py --apply`
-(automatic post-checkpoint cleanup). It removes the fresh extraction root of
-every completed checkpoint: a `build/<slug>-recovery<K>` folder whose sealed
-archive `outputs/<Name><K-1>-Recovery.zip` holds the same package manifest,
-passes the CRC test and matches its archive JSON SHA-256, and whose
-`outputs/<Name><K+1>-Replay.txt` starts with `PASS`. Each removal is logged in
-`outputs/Cleanup-Auto.txt`; rerunning the Extract and Replay scripts recreates
-the folder. It touches nothing else. Without `--apply` it only lists what it
-would remove.
+Once the entry is recorded, `records.py` runs the automatic post-checkpoint
+cleanup, `python -I work/analysis-tools/Clean-Checkpoint.py --apply --natives`
+(section 7). It removes the checkpoint's fresh extraction root and every native
+capture that a verified sealed archive holds completely, logging each removal
+in `outputs/Cleanup-Auto.txt`. It touches nothing else.
 
 The existing pipeline derives scripts from reviewed predecessors with
 asserted text replacements. Review the generated addresses, calling convention,
@@ -215,7 +211,7 @@ PCX decoder):
 - Never add original media, executables, user settings, research or
   game-derived fixtures to Git. Sealed archives contain no `.exe`.
 - Fresh paths only; never overwrite or delete earlier results, originals,
-  settings or history. Preserve `build/current/UserData`.
+  settings or history, except the cleanup that section 7 allows. Preserve `build/current/UserData`.
 - Leave the Check455 / research446 / archive464 quarantine untouched. Never
   restore, recreate, rename or exclude a quarantined helper; never weaken
   Defender or remove its availability guard.
@@ -227,15 +223,59 @@ PCX decoder):
   capture, archive and fresh replay as well. A harness's lower 1.5 GB refusal
   threshold does not authorize work below the project minimum. Report measured
   free bytes/GiB; do not assume every milestone has the same disk cost.
-- Cleanup: the automatic post-checkpoint step above removes only verified
-  fresh extraction roots. Any other cleanup happens only on the user's
-  request: regenerable or superseded folders may be removed. These are
-  fresh-replay extraction folders whose sealed archive passes a CRC test
-  (older replay folders included), candidate builds replaced by a validated rerun,
-  and scratch compile folders. Write a `Path,Bytes` manifest to
-  `outputs/Cleanup-<date>.txt` first. Never remove sealed archives,
-  `build/research*`, native captures, readers, models, records, the
-  promoted build, the retained checkpoints, assets, settings or the
-  quarantine.
+- Cleanup follows section 7. It is the only exception to "never delete
+  earlier results" above.
 - Ask the user only for material decisions, missing dependencies or
   physical observations.
+
+## 7. Disk use and cleanup
+
+Disk is the project's tightest resource. A recent milestone adds about 9 MB:
+fresh extraction 3.6 MB, native capture 2.8 MB, research 0.7 MB and sealed
+archive 0.9 MB. Older milestones took up to several hundred MB. A timed run
+can add several GB, and space on the drive also changes for reasons outside the
+project. Measure free bytes before each milestone (section 6 minimum: 3 GB).
+The cleanup has three layers.
+
+1. **Automatic, after every recorded milestone.** `records.py` runs
+   `python -I work/analysis-tools/Clean-Checkpoint.py --apply --natives`, which
+   removes:
+   - each fresh extraction root `build/<slug>-recovery<K>` with an
+     `Archive-Package.json`, when exactly one sealed archive
+     `outputs/<Name><K-1>-Recovery.zip` holds the same package manifest,
+     passes the CRC test and matches the SHA-256 in its archive JSON, and
+     `outputs/<Name><K+1>-Replay.txt` starts with `PASS`;
+   - each native capture `work/native-*` that one sealed archive under
+     `outputs/` holds completely: every file is present at the same relative
+     path, with the same size and the same CRC-32 computed from the file on
+     disk. That archive must also pass the CRC test and match its archive
+     JSON SHA-256 (user decision of 2026-12-15). A capture that is still being
+     written, is not yet sealed or gained files after sealing stays.
+
+   Each removal is appended to `outputs/Cleanup-Auto.txt`
+   (`Path,Bytes,Archive,UTC[,PrefixInArchive]`) before the folder is deleted.
+   Without `--apply` the tool only lists what it would remove. `--only <folder>`
+   limits a run to one folder; a native folder also needs `--natives`.
+2. **Restoring.** Rerunning an extraction root's Extract and Replay scripts
+   recreates it. `python -I work/analysis-tools/Clean-Checkpoint.py --restore
+   work/native-<name>` extracts a removed native capture from the archive
+   named in the log back to its original path. Sealed replays read the archive
+   and need no restore. A step that reads an earlier capture's folder restores
+   it first.
+3. **On the user's request only.** Other regenerable or superseded folders:
+   older fresh-replay extraction folders whose sealed archive passes a CRC
+   test, candidate builds replaced by a validated rerun, and scratch compile
+   folders. Write a `Path,Bytes` manifest to `outputs/Cleanup-<date>.txt`
+   first.
+
+No layer ever removes:
+- sealed archives, their archive JSON or replay records;
+- `build/research*`;
+- readers, models, pins or zero-evidence steps;
+- records and handoffs;
+- the promoted build `build/current` and the retained checkpoints;
+- assets, settings or the quarantine;
+- a native capture that no verified archive holds completely.
+
+Continuity snapshots (`work/continuity*`), research builds and public proof
+builds are the remaining large areas. Reducing them needs a user decision.

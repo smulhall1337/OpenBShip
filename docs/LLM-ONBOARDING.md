@@ -37,7 +37,7 @@ silently pick between conflicting current instructions or discard later work.
 | `scripts/`, `Setup.ps1`, `Build.ps1`, `Launch.cmd` | yes | Asset manifests, extraction, build and launch. |
 | `docs/*.md` | yes | This shared LLM documentation. |
 | `build/` | no | Generated runtimes (`build/current` is the user's game; keep its `UserData`), candidates, research builds. |
-| `work/` | no | Analysis recipes (`work/analysis-tools/`), native captures, readers, pinned data, handoffs. |
+| `work/` | no | Analysis recipes (`work/analysis-tools/`, including the cleaner `Clean-Checkpoint.py`), native captures (sealed ones are removed automatically and restorable), readers, pinned data, handoffs. |
 | `outputs/` | no | Status, findings, sealed recovery archives, guides. |
 
 The allowlist in `.gitignore` and the path check in
@@ -86,7 +86,7 @@ Read-only commands, run from the workspace root (`git` with
 | Latest replay | open the exact replay receipt named by that entry; compare archive SHA-256 with its archive JSON and handoff | the entry's PASS id; timestamps alone do not identify the current milestone |
 | Runtime / source / candidate | compare runtime hash, README/source version, candidate scan hash and validation receipt | three separate ledger rows; no launch or rebuild required |
 | Original identity | SHA-256 of `work/reference-rip/Bs.exe` | METHODOLOGY section 2 |
-| Free disk | free space on the workspace drive | at least 3 GB before a milestone |
+| Free disk | free space on the workspace drive; tail of `outputs/Cleanup-Auto.txt` | at least 3 GB before a milestone; post-checkpoint cleanup and restore in [METHODOLOGY.md](METHODOLOGY.md) section 7 |
 
 Retained scan/PASS records are historical receipts, not a fresh scan or test.
 Record paths, hashes, commands and limits privately. A public checkout still

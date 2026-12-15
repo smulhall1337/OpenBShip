@@ -1,7 +1,8 @@
 # Current handoff
 
 Updated: December 15, 2026 (Claude, model Claude Opus 5.5, job c33b6637),
-at the close of the timed automatic run that started 05:25Z, after entry 316.
+at the close of the timed automatic run that started 05:25Z, after entry 316;
+housekeeping and cleanup documentation updated at 22:20Z.
 Supersedes the December 14 ledger. Observed later work and explicit
 corrections in this file/private handoff tail take precedence over older
 state reports; current user instructions govern actions.
@@ -18,17 +19,17 @@ before doing anything else.
 
 | Item | Value at this handoff |
 | --- | --- |
-| Public source on `main` | v0.216; latest game-source commit `c7ae2c8`. Documentation through `7dcc874` plus this docs-only checkpoint (branch `claude/auto-run-1214`, fast-forwarded into `main`). Exact final hash: Git-Checkpoint tail / commit containing this file. |
-| `origin/main` | `7dcc874` (pushed December 15 05:24Z, user-approved). The user approved a normal push of this checkpoint at the close of the run; the Git-Checkpoint tail records the outcome. |
+| Public source on `main` | v0.216; latest game-source commit `c7ae2c8`. Documentation through `a3271e0` plus this docs-only checkpoint (branch `claude/auto-run-1214`, fast-forwarded into `main`). Exact final hash: Git-Checkpoint tail / commit containing this file. |
+| `origin/main` | `a3271e0` (pushed December 15 21:34Z, user-approved; `c5011cc` was pushed 07:59Z). This checkpoint is local until the user approves a push; the Git-Checkpoint tail records the outcome. |
 | Open branches and worktrees | `claude/auto-run-1214` (`../yes-wt-run1214`) holds this checkpoint and is merged into `main`. Retained merged history: `claude/handoff-refresh-1213` (`../yes-wt-docs1213`), `claude/keyboard-direction-composition` (`../yes-wt-v0215`), `claude/original-pcx-rle` (`../yes-wt-v0216`); `codex/handoff-audit-20261213` (no worktree). |
 | User runtime `build/current` | v0.214 (not replaced) |
 | Tested candidate of `main` source | `build/candidate-v0216R2` (unchanged; historical `--self-check` 1019 passed / 0 failed; not rerun). |
 | Private resume point | `work/checkpoint-3342-handoff.txt`, last entry **316**, `Next numbers: 5163+` |
 | Prepared, not run | None. |
-| Private pipeline helpers | `work/claude-pipeline-c33b6637/README-PIPELINE.txt` (December 14 and December 15 update sections: reg.py, enc.py, progress-main.py, R2 seal post-edits, zero-evidence steps, jump-table readers, frame slots from the log) |
+| Private pipeline helpers | `work/claude-pipeline-c33b6637/README-PIPELINE.txt` (December 14 and December 15 update sections: reg.py, enc.py, progress-main.py, R2 seal post-edits, zero-evidence steps, jump-table readers, frame slots from the log). Cleaner `work/analysis-tools/Clean-Checkpoint.py` ([METHODOLOGY.md](METHODOLOGY.md) section 7), run by the pipeline's `records.py` with `--apply --natives`. |
 | Automation | None. The December 15 timed run of Claude job c33b6637 is closed; no process of it is running. |
 | Working mode | Automatic when the user starts a timed run; otherwise complete one tested milestone and report. |
-| Disk | 82.5 GB free (82,521,505,792 bytes) at 16:31Z December 15, after the cleanup (29.81 GB removed; the rest of the rise came from outside the project). It had fallen to 4.30 GB at 07:57Z, which closed the run early. Keep at least 3 GB free. |
+| Disk | 129.7 GB free (129,731,305,472 bytes) at 22:20Z December 15, after removing 725 sealed native captures (46.47 GB). It was 82.5 GB at 16:31Z after the build/ cleanup (29.81 GB), and had fallen to 4.30 GB at 07:57Z, which closed the run early. Keep at least 3 GB free. |
 | Defender | User-approved folder exclusion for the main checkout folder (added December 15 at the user's request; an exception to METHODOLOGY section 6). Quarantine and availability guard untouched. |
 
 ## Public state
@@ -164,15 +165,33 @@ capture, reader, model, pin, sealed archive and record, the builds and
 checkpoints, 86 `public-v*-proof` builds, study/focus/native builds without a
 regenerating archive, and 51 replay-named folders without a verified archive.
 
-The private helper `work/analysis-tools/Clean-Checkpoint.py` (METHODOLOGY section 3) now runs after
-every recorded milestone and removes that checkpoint's extraction root once
-its archive verifies and its replay PASS record exists, logging to
-`outputs/Cleanup-Auto.txt`. Remaining disk use of the workspace (about 177 GB
-after this cleanup): native captures `work/native-*` 74.4 GB (1,170 folders;
-160 older ones over 100 MB hold 61.0 GB), continuity snapshots
-`work/continuity*` 25.8 GB (137), `build/research*` 25.5 GB, `outputs/`
-15.9 GB, proof builds 8.2 GB, candidate builds 3.3 GB. Reducing those needs a
-user decision (see the 2026-12-15 entry in `outputs/Current-Status.txt`).
+Later the same day, at the user's request, the native captures that a sealed
+archive already holds were removed: 725 of 1,170 `work/native-*` folders
+(46.47 GB), listed in `outputs/Cleanup-Native-20261215.txt` and logged per
+folder in `outputs/Cleanup-Auto.txt`. Each was held completely (same paths,
+sizes and CRC-32) by one archive under `outputs/` that passed the CRC test and
+its archive JSON SHA-256. The 445 that stay (27.9 GB) are either in no archive
+(295, 14.2 GB, mostly older studies) or only partly held or changed after
+sealing (150, 13.8 GB). A live round trip (`--restore`, recheck, remove) of
+`native-zoom-step4196` passed.
+
+The private helper `work/analysis-tools/Clean-Checkpoint.py` now runs after
+every recorded milestone ([METHODOLOGY.md](METHODOLOGY.md) section 7). It
+removes the checkpoint's verified extraction root and every sealed native
+capture. `--restore work/native-<name>` brings a capture back. Remaining disk
+use of the workspace is about 130 GB; the largest areas:
+
+| Area | Size |
+| --- | --- |
+| `work/native-*` | 27.9 GB (445 folders, not removable automatically) |
+| `work/continuity*` | 25.8 GB (137 snapshots) |
+| `build/research*` | 25.5 GB |
+| `outputs/` | 15.9 GB |
+| Proof builds | 8.2 GB |
+| Candidate builds | 3.3 GB |
+
+Reducing those needs a user decision; see the 2026-12-15 entries in
+`outputs/Current-Status.txt`.
 
 ## Housekeeping on 2026-12-13
 
@@ -187,9 +206,8 @@ No sealed archive, research build, native capture or record was removed.
 
 ## Next steps, in order
 
-This docs-only checkpoint is pushed at the close of the run under the user's
-approval for this run; any later push needs new approval. Local commit and
-fast-forward main do not imply a push.
+Pushing this docs-only checkpoint needs the user's approval; earlier approvals
+do not carry over. Local commit and fast-forward main do not imply a push.
 
 1. **Public integrations with a live consumer** (one per version,
    [METHODOLOGY.md](METHODOLOGY.md) section 5):
