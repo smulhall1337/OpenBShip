@@ -69,6 +69,16 @@ never apply an entry twice. The helper writes files sequentially, not
 transactionally: preflight every replacement and entry ID before applying,
 then verify all records and the single cursor line.
 
+Once the entry is recorded, run `python -I work/analysis-tools/Clean-Checkpoint.py --apply`
+(automatic post-checkpoint cleanup). It removes the fresh extraction root of
+every completed checkpoint: a `build/<slug>-recovery<K>` folder whose sealed
+archive `outputs/<Name><K-1>-Recovery.zip` holds the same package manifest,
+passes the CRC test and matches its archive JSON SHA-256, and whose
+`outputs/<Name><K+1>-Replay.txt` starts with `PASS`. Each removal is logged in
+`outputs/Cleanup-Auto.txt`; rerunning the Extract and Replay scripts recreates
+the folder. It touches nothing else. Without `--apply` it only lists what it
+would remove.
+
 The existing pipeline derives scripts from reviewed predecessors with
 asserted text replacements. Review the generated addresses, calling convention,
 scope guards and independent prediction; substitution alone is not validation.
@@ -217,9 +227,11 @@ PCX decoder):
   capture, archive and fresh replay as well. A harness's lower 1.5 GB refusal
   threshold does not authorize work below the project minimum. Report measured
   free bytes/GiB; do not assume every milestone has the same disk cost.
-- Cleanup, only on the user's request: regenerable or superseded folders
-  may be removed. These are fresh-replay extraction folders whose sealed
-  archive passes a CRC test, candidate builds replaced by a validated rerun,
+- Cleanup: the automatic post-checkpoint step above removes only verified
+  fresh extraction roots. Any other cleanup happens only on the user's
+  request: regenerable or superseded folders may be removed. These are
+  fresh-replay extraction folders whose sealed archive passes a CRC test
+  (older replay folders included), candidate builds replaced by a validated rerun,
   and scratch compile folders. Write a `Path,Bytes` manifest to
   `outputs/Cleanup-<date>.txt` first. Never remove sealed archives,
   `build/research*`, native captures, readers, models, records, the

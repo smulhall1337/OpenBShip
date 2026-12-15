@@ -28,7 +28,7 @@ before doing anything else.
 | Private pipeline helpers | `work/claude-pipeline-c33b6637/README-PIPELINE.txt` (December 14 and December 15 update sections: reg.py, enc.py, progress-main.py, R2 seal post-edits, zero-evidence steps, jump-table readers, frame slots from the log) |
 | Automation | None. The December 15 timed run of Claude job c33b6637 is closed; no process of it is running. |
 | Working mode | Automatic when the user starts a timed run; otherwise complete one tested milestone and report. |
-| Disk | 4.30 GB free (4,295,442,432 bytes) at 07:57Z December 15, falling in bursts for reasons outside the project; the run closed early for it. Keep at least 3 GB free. |
+| Disk | 82.5 GB free (82,521,505,792 bytes) at 16:31Z December 15, after the cleanup (29.81 GB removed; the rest of the rise came from outside the project). It had fallen to 4.30 GB at 07:57Z, which closed the run early. Keep at least 3 GB free. |
 | Defender | User-approved folder exclusion for the main checkout folder (added December 15 at the user's request; an exception to METHODOLOGY section 6). Quarantine and availability guard untouched. |
 
 ## Public state
@@ -151,6 +151,28 @@ integrated into `src/`. Highlights by area:
 Corrections recorded in the private handoff: reruns 4834R2, 4838R2 and
 4895R2; draft 4892 dropped before capture; capture folder renamed at 4832;
 two entries with weaker random seeding (documented, not rerun).
+
+## Housekeeping on 2026-12-15
+
+At the user's request, `outputs/Cleanup-20261215.txt` lists 239 removed
+fresh-replay extraction folders under `build/` (29.81 GB): 41 new-format
+(`Archive-Package.json`) and 198 older-format replay/recovery folders. Each
+was created by a `Replay-*` or `Extract-*` script from sealed `outputs/*.zip`
+archives that exist and passed a CRC test just before deletion; rerunning
+that script recreates the folder. Kept: every `build/research*`, native
+capture, reader, model, pin, sealed archive and record, the builds and
+checkpoints, 86 `public-v*-proof` builds, study/focus/native builds without a
+regenerating archive, and 51 replay-named folders without a verified archive.
+
+The private helper `work/analysis-tools/Clean-Checkpoint.py` (METHODOLOGY section 3) now runs after
+every recorded milestone and removes that checkpoint's extraction root once
+its archive verifies and its replay PASS record exists, logging to
+`outputs/Cleanup-Auto.txt`. Remaining disk use of the workspace (about 177 GB
+after this cleanup): native captures `work/native-*` 74.4 GB (1,170 folders;
+160 older ones over 100 MB hold 61.0 GB), continuity snapshots
+`work/continuity*` 25.8 GB (137), `build/research*` 25.5 GB, `outputs/`
+15.9 GB, proof builds 8.2 GB, candidate builds 3.3 GB. Reducing those needs a
+user decision (see the 2026-12-15 entry in `outputs/Current-Status.txt`).
 
 ## Housekeeping on 2026-12-13
 
