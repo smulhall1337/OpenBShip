@@ -1,8 +1,8 @@
 # Current handoff
 
-Updated: December 14, 2026 (Claude, model Claude Opus 5.5, job c33b6637),
-at the close of the timed automatic run that started 03:52Z, after entry 303.
-Supersedes the December 13 ledger. Observed later work and explicit
+Updated: December 15, 2026 (Claude, model Claude Opus 5.5, job c33b6637),
+at the close of the timed automatic run that started 05:25Z, after entry 316.
+Supersedes the December 14 ledger. Observed later work and explicit
 corrections in this file/private handoff tail take precedence over older
 state reports; current user instructions govern actions.
 
@@ -18,17 +18,18 @@ before doing anything else.
 
 | Item | Value at this handoff |
 | --- | --- |
-| Public source on `main` | v0.216; latest game-source commit `c7ae2c8`. Documentation through `88dfd02` plus this docs-only checkpoint (branch `claude/auto-run-1214`, fast-forwarded into `main`). Exact final hash: Git-Checkpoint tail / commit containing this file. |
-| `origin/main` | `88dfd02` (pushed December 14 03:50Z, user-approved). This checkpoint is local; a normal push awaits current user approval. Recheck the Git-Checkpoint tail for a later outcome. |
+| Public source on `main` | v0.216; latest game-source commit `c7ae2c8`. Documentation through `7dcc874` plus this docs-only checkpoint (branch `claude/auto-run-1214`, fast-forwarded into `main`). Exact final hash: Git-Checkpoint tail / commit containing this file. |
+| `origin/main` | `7dcc874` (pushed December 15 05:24Z, user-approved). The user approved a normal push of this checkpoint at the close of the run; the Git-Checkpoint tail records the outcome. |
 | Open branches and worktrees | `claude/auto-run-1214` (`../yes-wt-run1214`) holds this checkpoint and is merged into `main`. Retained merged history: `claude/handoff-refresh-1213` (`../yes-wt-docs1213`), `claude/keyboard-direction-composition` (`../yes-wt-v0215`), `claude/original-pcx-rle` (`../yes-wt-v0216`); `codex/handoff-audit-20261213` (no worktree). |
 | User runtime `build/current` | v0.214 (not replaced) |
 | Tested candidate of `main` source | `build/candidate-v0216R2` (unchanged; historical `--self-check` 1019 passed / 0 failed; not rerun). |
-| Private resume point | `work/checkpoint-3342-handoff.txt`, last entry **303**, `Next numbers: 5085+` |
+| Private resume point | `work/checkpoint-3342-handoff.txt`, last entry **316**, `Next numbers: 5163+` |
 | Prepared, not run | None. |
-| Private pipeline helpers | `work/claude-pipeline-c33b6637/README-PIPELINE.txt` (December 14 update section: reg.py, enc.py, progress-main.py, R2 seal post-edits, zero-evidence steps) |
-| Automation | None. The timed run of Claude job c33b6637 is closed; no process of it is running. |
+| Private pipeline helpers | `work/claude-pipeline-c33b6637/README-PIPELINE.txt` (December 14 and December 15 update sections: reg.py, enc.py, progress-main.py, R2 seal post-edits, zero-evidence steps, jump-table readers, frame slots from the log) |
+| Automation | None. The December 15 timed run of Claude job c33b6637 is closed; no process of it is running. |
 | Working mode | Automatic when the user starts a timed run; otherwise complete one tested milestone and report. |
-| Disk | 6.62 GB free (6,618,787,840 bytes) at 15:45Z, after falling to about 5.0 GB during the run for reasons outside the project. Keep at least 3 GB free. |
+| Disk | 4.30 GB free (4,295,442,432 bytes) at 07:57Z December 15, falling in bursts for reasons outside the project; the run closed early for it. Keep at least 3 GB free. |
+| Defender | User-approved folder exclusion for the main checkout folder (added December 15 at the user's request; an exception to METHODOLOGY section 6). Quarantine and availability guard untouched. |
 
 ## Public state
 
@@ -94,9 +95,43 @@ session was paused during entry 303 (after its capture) and resumed near 15:40Z,
 past the planned 09:52Z end; it finished entry 303 and closed without starting
 another target.
 
+## December 15 automatic run (Claude job c33b6637)
+
+The user approved a push of `7dcc874` (done 05:24Z) and a six-hour automatic
+run from 2026-12-15T05:25Z, from entry 303 / cursor 5085, with a push at the
+end. Entries 304–316 (experiments 5085–5162) each passed capture, independent
+reader, model, seal and fresh byte-exact replay. None is integrated:
+
+- Files: pattern read 402B30, text split 430520, version text 42A490,
+  palette load 4026E0.
+- Shots and hits: salvo hit 4182E0, hit report 417E20 (six arguments), score
+  shift 41A220, hit cue 419CE0 and miss cue 4177A0 (each with its jump and
+  index tables), shot landing 423FB0.
+- Units and blocks: unit panel 40F190 (three jump/index table pairs; a
+  stack text buffer), nearest own block 41BB70, dispatch pass 41D3D0 (with
+  its jump and index tables).
+
+Correction: 5157R2 (dispatch pass). Capture 5157 stopped before any case
+because its cell seeds reached a read-only page; the rerun packs the column
+pointers one byte apart. The harness header comment of 5157/5157R2 lists the
+wrong running modes; the pinned index table (modes 5, 8, 9, 10, 12 and above
+0x11) governs the reader, model and record.
+
+At the user's request during the run, a Windows Defender folder exclusion
+was added for the main checkout folder of this repository. This is a
+user-approved exception to METHODOLOGY section 6 ("never weaken Defender").
+The Check455 / research446 / archive464 quarantine and the availability
+guard were not touched. Remove the exclusion only on the user's instruction.
+
+Free disk fell again for reasons outside the project: from about 6.1 GB at
+the start to 4.30 GB at 07:57Z, in bursts of up to about 250 MB a few minutes
+apart, while this run's own outputs grew by tens of MB. The run therefore
+closed early, at 07:57Z after entry 316, about 3.5 hours before its planned
+11:25Z end, to keep a margin above the 3 GB minimum.
+
 ## Private evidence since the last handoff
 
-Entries 211–303 (experiments 4526–5084) were each completed through capture,
+Entries 211–316 (experiments 4526–5162) were each completed through capture,
 independent reader, model, seal and fresh byte-exact replay. None of them is
 integrated into `src/`. Highlights by area:
 
@@ -130,9 +165,9 @@ No sealed archive, research build, native capture or record was removed.
 
 ## Next steps, in order
 
-Publication of this docs-only checkpoint awaits user approval; local commit
-and fast-forward main do not imply a push. Do not use the combined automatic
-checkpoint/push script while approval is pending.
+This docs-only checkpoint is pushed at the close of the run under the user's
+approval for this run; any later push needs new approval. Local commit and
+fast-forward main do not imply a push.
 
 1. **Public integrations with a live consumer** (one per version,
    [METHODOLOGY.md](METHODOLOGY.md) section 5):
@@ -145,12 +180,12 @@ checkpoint/push script while approval is pending.
    of stubs. For example, slot cycle 41D2B0 with 41D240/41D0D0/41D080, or the
    site placement driver 404D80 with the grid mark 404970.
 3. **Private milestones from the ledger's cursor.** Pick targets with
-   `uncovered2.py` (84 functions / 41,938 bytes after entry 303, heuristic
+   `uncovered2.py` (75 functions / 37,221 bytes after entry 316, heuristic
    limits in PROGRESS); the private pipeline README lists skipped targets and
-   why (DirectX/DirectSound COM, x87 grids, string/stdio glue). Remaining
-   tractable ones include 402B30 (pattern file reader), 4182E0 (a 125-record
-   scan; heavy seeds), 430520 and 408300 (bitmap scaler; needs a
-   frame-relative argument check). Check coverage before any target
+   why (DirectX/DirectSound/DirectInput COM, x87 grids, string/stdio glue, CD
+   check). Remaining tractable ones include 408300 (bitmap scaler; needs a
+   frame-relative argument check), 409C40, 401590, 40D130 and 41D810 (called
+   by the dispatch pass). Check coverage before any target
    ([METHODOLOGY.md](METHODOLOGY.md) section 3).
 4. **Physical checks** stay with the user: display/DPI, audio and natural
    input acceptance.
