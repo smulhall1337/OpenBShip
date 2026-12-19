@@ -8,8 +8,9 @@ previous chat. Keep it current at every handoff.
 
 ## Read in this order
 
-1. `AGENTS.md` and `README.md`: repository rules, build/launch and relevant
-   subsystem sections.
+1. `AGENTS.md`, `README.md` and [STUDIES.md](STUDIES.md): repository rules,
+   build/launch and the relevant study sections ([VALIDATION.md](VALIDATION.md)
+   for checks).
 2. This file, then [HANDOFF.md](HANDOFF.md): the state ledger and resume point.
 3. [METHODOLOGY.md](METHODOLOGY.md): evidence, claims and integration.
 4. [PROGRESS.md](PROGRESS.md): coverage and subsystem position.

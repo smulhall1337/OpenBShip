@@ -196,8 +196,9 @@ PCX decoder):
    capture's LCG, run the maintained code, and compare input, output and path
    count digests; add a strict-boundary group.
 5. Register the checks in `Validation.Run` or the relevant check suite; wire
-   the class into its live caller; update the README section, the version in
-   `README.md` and `MainForm.cs`, and [PROGRESS.md](PROGRESS.md).
+   the class into its live caller; update the study section in [STUDIES.md](STUDIES.md) and
+   the counts in [VALIDATION.md](VALIDATION.md), the version in `README.md` and
+   `MainForm.cs`, and [PROGRESS.md](PROGRESS.md).
 6. Build a side-by-side candidate (`build/candidate-vNNNN`, copying Assets,
    Programs, Evidence and UserData), Defender-scan it with a hash re-check,
    then run `--self-check` and the relevant focused and UI checks. Compare
@@ -276,6 +277,9 @@ No layer ever removes:
 - the promoted build `build/current` and the retained checkpoints;
 - assets, settings or the quarantine;
 - a native capture that no verified archive holds completely.
+
+Local maintenance keeps the current runtime and one previous comparison build,
+preserving user data and checked recovery paths when retiring temporary copies.
 
 Continuity snapshots (`work/continuity*`), research builds and public proof
 builds are the remaining large areas. Reducing them needs a user decision.

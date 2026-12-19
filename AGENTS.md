@@ -1,6 +1,7 @@
 # Project continuity
 
-Read `README.md` before resuming. `src/` is the canonical current game source;
+Read `README.md` (setup, play and testing) and `docs/STUDIES.md` (the recovered
+studies) before resuming. `src/` is the canonical current game source;
 `scripts/` and the root setup/build/launch scripts reproduce its runnable build.
 Keep generated files under ignored `build/`. Do not add original game assets,
 executables, user settings, historical builds or research artifacts to Git.
