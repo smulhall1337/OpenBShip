@@ -207,7 +207,7 @@ it has no direct callers; it is called from the CRT start 43A0C6, which the
 entry records.
 
 Free disk stayed at about 102 GB, and the cleaner removed each entry's
-extraction root and sealed native capture. The run closed at about 19:00Z,
+extraction root and sealed native capture. The run closed at about 18:45Z,
 before its planned 20:32Z end: everything left in the triage scan is a bare
 stub or register-argument asm that needs a new adapter (see Next steps).
 
