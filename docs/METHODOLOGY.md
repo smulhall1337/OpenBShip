@@ -82,8 +82,8 @@ If no predecessor fits, document and review a new recipe against the same
 acceptance criteria. The generators and
 shared helpers (register/relocation dump, cross-references, coverage scan,
 model staging, seal derivation, records update) are kept privately in
-`work/claude-pipeline-c33b6637/`. Its index, `README-PIPELINE.txt`, includes
-the December 13 additions. Earlier Codex helpers are in
+`work/claude-pipeline-c33b6637/`. Its index, `README-PIPELINE.txt`, has dated
+update sections from December 13 to the December 19 second run. Earlier Codex helpers are in
 `work/analysis-tools/`. Whoever adds a helper adds it to that index in the same
 session, so the next contributor never depends on a deleted chat or job
 folder.

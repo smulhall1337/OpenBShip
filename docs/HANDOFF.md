@@ -19,7 +19,7 @@ before doing anything else.
 | Item | Value at this handoff |
 | --- | --- |
 | Public source on `main` | v0.216; latest game-source commit `c7ae2c8`. Documentation through `d311fb3` plus this docs-only checkpoint (branch `claude/auto-run-1214`, fast-forwarded into `main`). Exact final hash: Git-Checkpoint tail / commit containing this file. |
-| `origin/main` | `d311fb3` (pushed December 19 after the 06:47Z run, user-approved). This checkpoint is local until the user approves a push; the Git-Checkpoint tail records the outcome. |
+| `origin/main` | This checkpoint, pushed December 19 after the second run at the user's request (`d311fb3`, the first run's close, before it). The Git-Checkpoint tail records the verified hash. |
 | Open branches and worktrees | `claude/auto-run-1214` (`../yes-wt-run1214`) holds this checkpoint and is merged into `main`. Retained merged history: `claude/handoff-refresh-1213` (`../yes-wt-docs1213`), `claude/keyboard-direction-composition` (`../yes-wt-v0215`), `claude/original-pcx-rle` (`../yes-wt-v0216`); `codex/handoff-audit-20261213` (no worktree). |
 | User runtime `build/current` | v0.214 (not replaced) |
 | Tested candidate of `main` source | `build/candidate-v0216R2` (unchanged; historical `--self-check` 1019 passed / 0 failed; not rerun). |
