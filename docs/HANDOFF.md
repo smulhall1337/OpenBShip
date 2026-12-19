@@ -320,10 +320,15 @@ do not carry over. Local commit and fast-forward main do not imply a push.
 
 ## Handoff prompts
 
-Prompts for pasting into another LLM are kept privately, one folder per date:
+The current prompt for pasting into another LLM is public:
+[HANDOFF-PROMPT.md](HANDOFF-PROMPT.md) (December 19, after entry 393). It links
+the relevant documents, lists what changed since the previous prompt and ends
+with the state check.
 
-- `outputs/LLM-Handoff-2026-12-13-R2/HANDOFF-PROMPT.txt`: current audit handoff,
-  for the original workspace; final refs/outcome are in Git-Checkpoint's tail.
+Earlier prompts are kept privately, one folder per date, as history:
+
+- `outputs/LLM-Handoff-2026-12-13-R2/HANDOFF-PROMPT.txt`: the December 13 audit
+  handoff at entry 276; final refs/outcome are in Git-Checkpoint's tail.
 - `outputs/LLM-Handoff-2026-12-13/HANDOFF-PROMPT.txt`: earlier Claude-to-Codex
   audit request; preserved as history.
 - `outputs/LLM-Handoff-2026-12-11/`: the Codex transfer prompt, guide and

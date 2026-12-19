@@ -113,3 +113,4 @@ Original media, binaries, user settings, historical builds and research artifact
 - [docs/VALIDATION.md](docs/VALIDATION.md): verification counts, focused checks and preview exports.
 - [docs/PROGRESS.md](docs/PROGRESS.md): what is reconstructed, by system, with coverage measures.
 - For contributors: [AGENTS.md](AGENTS.md), [docs/LLM-ONBOARDING.md](docs/LLM-ONBOARDING.md), [docs/METHODOLOGY.md](docs/METHODOLOGY.md) and [docs/HANDOFF.md](docs/HANDOFF.md).
+- To hand the project to another LLM: [docs/HANDOFF-PROMPT.md](docs/HANDOFF-PROMPT.md), a paste-ready prompt with links to the relevant docs.

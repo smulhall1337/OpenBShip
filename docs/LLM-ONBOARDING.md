@@ -133,10 +133,12 @@ The state must not depend on any chat, job folder or model. At every handoff:
    Push normally only under current user authorization. A request for
    approval overrides the standing auto-push preference until approval arrives;
    do not run the combined auto-push script while approval is pending.
-3. When the user switches to another LLM, also write a paste-ready prompt to
-   a fresh `outputs/LLM-Handoff-<date>[-R2]/HANDOFF-PROMPT.txt`. It points to these files
-   rather than repeating them, states what changed since the previous
-   handoff, and ends with the expected first action (the state check).
+3. Update the paste-ready prompt [HANDOFF-PROMPT.md](HANDOFF-PROMPT.md) for the
+   next LLM. It links these files rather than repeating them, states what
+   changed since the previous handoff, and ends with the expected first action
+   (the state check). It is public: no game-derived evidence, personal paths or
+   private file contents. Machine-specific detail can go in a fresh private
+   `outputs/LLM-Handoff-<date>[-R2]/HANDOFF-PROMPT.txt`.
 4. Use the contributor fields above. Record exact commit/push outcome in
    `outputs/Git-Checkpoint.txt` after Git operations, then recheck clean main,
    unchanged runtime/settings and the single private cursor. If push happens
