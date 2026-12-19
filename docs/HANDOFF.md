@@ -1,9 +1,8 @@
 # Current handoff
 
-Updated: December 15, 2026 (Claude, model Claude Opus 5.5, job c33b6637),
-at the close of the timed automatic run that started 05:25Z, after entry 316;
-housekeeping and cleanup documentation updated at 22:20Z.
-Supersedes the December 14 ledger. Observed later work and explicit
+Updated: December 19, 2026 (Claude, model Claude Opus 5.5, job c33b6637),
+at the close of the timed automatic run that started 06:47Z, after entry 374.
+Supersedes the December 15 ledger. Observed later work and explicit
 corrections in this file/private handoff tail take precedence over older
 state reports; current user instructions govern actions.
 
@@ -19,17 +18,17 @@ before doing anything else.
 
 | Item | Value at this handoff |
 | --- | --- |
-| Public source on `main` | v0.216; latest game-source commit `c7ae2c8`. Documentation through `a3271e0` plus this docs-only checkpoint (branch `claude/auto-run-1214`, fast-forwarded into `main`). Exact final hash: Git-Checkpoint tail / commit containing this file. |
-| `origin/main` | `a3271e0` (pushed December 15 21:34Z, user-approved; `c5011cc` was pushed 07:59Z). This checkpoint is local until the user approves a push; the Git-Checkpoint tail records the outcome. |
+| Public source on `main` | v0.216; latest game-source commit `c7ae2c8`. Documentation through `80388bf` plus this docs-only checkpoint (branch `claude/auto-run-1214`, fast-forwarded into `main`). Exact final hash: Git-Checkpoint tail / commit containing this file. |
+| `origin/main` | `80388bf` (pushed December 16 03:17Z, user-approved). This checkpoint is local until the user approves a push; the Git-Checkpoint tail records the outcome. |
 | Open branches and worktrees | `claude/auto-run-1214` (`../yes-wt-run1214`) holds this checkpoint and is merged into `main`. Retained merged history: `claude/handoff-refresh-1213` (`../yes-wt-docs1213`), `claude/keyboard-direction-composition` (`../yes-wt-v0215`), `claude/original-pcx-rle` (`../yes-wt-v0216`); `codex/handoff-audit-20261213` (no worktree). |
 | User runtime `build/current` | v0.214 (not replaced) |
 | Tested candidate of `main` source | `build/candidate-v0216R2` (unchanged; historical `--self-check` 1019 passed / 0 failed; not rerun). |
-| Private resume point | `work/checkpoint-3342-handoff.txt`, last entry **316**, `Next numbers: 5163+` |
+| Private resume point | `work/checkpoint-3342-handoff.txt`, last entry **374**, `Next numbers: 5511+` |
 | Prepared, not run | None. |
-| Private pipeline helpers | `work/claude-pipeline-c33b6637/README-PIPELINE.txt` (December 14 and December 15 update sections: reg.py, enc.py, progress-main.py, R2 seal post-edits, zero-evidence steps, jump-table readers, frame slots from the log). Cleaner `work/analysis-tools/Clean-Checkpoint.py` ([METHODOLOGY.md](METHODOLOGY.md) section 7), run by the pipeline's `records.py` with `--apply --natives`. |
-| Automation | None. The December 15 timed run of Claude job c33b6637 is closed; no process of it is running. |
+| Private pipeline helpers | `work/claude-pipeline-c33b6637/README-PIPELINE.txt` (December 14, December 15 and December 19 update sections: reg.py, enc.py, progress-main.py, R2 seal post-edits, zero-evidence steps, jump-table readers, frame slots from the log, the mkmk-src harness chain, compile checks, stdcall delegates, `clone_setter.py`). Cleaner `work/analysis-tools/Clean-Checkpoint.py` ([METHODOLOGY.md](METHODOLOGY.md) section 7), run by the pipeline's `records.py` with `--apply --natives`. |
+| Automation | None. The December 19 timed run of Claude job c33b6637 is closed; no process of it is running. |
 | Working mode | Automatic when the user starts a timed run; otherwise complete one tested milestone and report. |
-| Disk | 129.7 GB free (129,731,305,472 bytes) at 22:20Z December 15, after removing 725 sealed native captures (46.47 GB). It was 82.5 GB at 16:31Z after the build/ cleanup (29.81 GB), and had fallen to 4.30 GB at 07:57Z, which closed the run early. Keep at least 3 GB free. |
+| Disk | 106 GB free at the close of the December 19 run (129.7 GB at 22:20Z December 15, after removing 725 sealed native captures). The automatic cleaner ran after every entry of the run. Keep at least 3 GB free. |
 | Defender | User-approved folder exclusion for the main checkout folder (added December 15 at the user's request; an exception to METHODOLOGY section 6). Quarantine and availability guard untouched. |
 
 ## Public state
@@ -130,9 +129,54 @@ apart, while this run's own outputs grew by tens of MB. The run therefore
 closed early, at 07:57Z after entry 316, about 3.5 hours before its planned
 11:25Z end, to keep a margin above the 3 GB minimum.
 
+## December 19 automatic run (Claude job c33b6637)
+
+The user asked for a six-hour automatic run from 2026-12-19T06:47Z, from
+entry 316 / cursor 5163, without a push approval. Entries 317–374
+(experiments 5163–5510) each passed capture, independent reader, model,
+seal and fresh byte-exact replay. None is integrated:
+
+- Drawing and display: range ring 409710, ring box 421CF0, sprite blit
+  407D70, bitmap scale 408300, route draw 40D130, route pass 40D0B0, zoom fit
+  409D80, page flip 402070, window present 401ED0, font text width 4305F0
+  (a variant of the text width 4271A0 with the font from DWORD 496F90).
+- Text: header word 426EB0, number text 40BC20, percent text 40BB60, print
+  text 427030.
+- DirectDraw glue: caps check 401950, surface lost 401D00, draw shutdown
+  401820, DirectX error 401740, scan window 401FE0, flip wait 402310, video
+  memory check 402340, display mode list callback 402390.
+- Sound: buffer release 41A8C0, sound unload 41A590, slot sweep 41A900,
+  sound stop 41A720, pause 41A790, play 41A7F0, pause all 41A840, resume all
+  41A880, sound shutdown 41A4F0.
+- Wave and RIFF files: chunk create 407050, chunk seek 406DC0, buffered
+  chunk read 406E00, chunk copy 4072B0, RIFF chunk walker 4071E0, wave read
+  open/close 406C30/406EC0, wave write open/close 406F00/4070F0, wave load
+  407390, wave save 407490.
+- Network DLL glue (MConnect): proc bind 438570, bind 4385D0, shutdown
+  4387B0, the OnMplayer wrapper 4387E0, state setter 4389B0 and start
+  4389F0, and the SetHost, SetSessionName, SetLanguage, SetMaxPlayers and
+  SetMyPlayerName wrappers 438810/438840/438870/4388D0/4388A0.
+- System and units: registry value reader 439060, slot insert 419B20, slot
+  record clear 419AF0, grid release 4030B0, entry find 41C110.
+
+Corrections, each kept as a fresh `R2` path with the stopped folders
+retained as diagnostics: 5231R2 (the first model also range-checked a
+native function pointer), 5247R2 (the capture's object page was read-only),
+5284R2 (the first reader's Limits text was wrong) and 5409R2 (the harness
+gave the region start as 8570 instead of the RVA 38570, so the capture
+stopped on its identity check). Several harness and model compile errors
+were caught by compile checks before staging. Reader 5470 (entry 368) is kept
+as sealed, but its Limits text wrongly calls 42B940 covered; the entry
+records the correction.
+
+Free disk stayed above 100 GB, and the cleaner removed each entry's
+extraction root and sealed native capture. The run closed at about 11:40Z,
+before its planned 12:47Z end. Every remaining small target was either
+trivial or too large for the time left (see Next steps).
+
 ## Private evidence since the last handoff
 
-Entries 211–316 (experiments 4526–5162) were each completed through capture,
+Entries 211–374 (experiments 4526–5510) were each completed through capture,
 independent reader, model, seal and fresh byte-exact replay. None of them is
 integrated into `src/`. Highlights by area:
 
@@ -220,12 +264,16 @@ do not carry over. Local commit and fast-forward main do not imply a push.
    of stubs. For example, slot cycle 41D2B0 with 41D240/41D0D0/41D080, or the
    site placement driver 404D80 with the grid mark 404970.
 3. **Private milestones from the ledger's cursor.** Pick targets with
-   `uncovered2.py` (75 functions / 37,221 bytes after entry 316, heuristic
+   `uncovered2.py` (34 functions / 26,443 bytes after entry 374, heuristic
    limits in PROGRESS); the private pipeline README lists skipped targets and
    why (DirectX/DirectSound/DirectInput COM, x87 grids, string/stdio glue, CD
-   check). Remaining tractable ones include 408300 (bitmap scaler; needs a
-   frame-relative argument check), 409C40, 401590, 40D130 and 41D810 (called
-   by the dispatch pass). Check coverage before any target
+   check). Not worth a milestone: 418020, 420160 and 4201E0 are a bare `ret`,
+   407630 is a `jmp` to 41A4F0 (entry 336) and 4383D0 is an import thunk.
+   Larger targets left: 42B270 (table frame step), 42B0F0, 409C40, 422320,
+   402560, 41AD30/41AF00, 42D400 (grid build with fpatan), 42B940, 438760 and
+   407090 (6 arguments). Register-argument routines (433920 and the screen
+   doublers 437F9B/437FDE, which write 300 KB) and 4303A0 (writes the
+   absolute address 0A0000h) need a new adapter. Check coverage before any target
    ([METHODOLOGY.md](METHODOLOGY.md) section 3).
 4. **Physical checks** stay with the user: display/DPI, audio and natural
    input acceptance.
