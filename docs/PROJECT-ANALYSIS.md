@@ -17,7 +17,16 @@ ever studied Ultimate Battleship.
 | `Bs.exe`, RIP | Ultimate Battleship | 397,824 | 1996-11-22 | `B9A8AEFD…06A569` | `Bs.exe`, no option |
 
 Dates are the ones stored in the files. The RIP is a folder copy that circulates
-without the installer; its `Bs.exe` carries the later date. Addresses do not
+without the installer.
+
+**The RIP's `Bs.exe` is a modified program.** Its disc check calls
+`GetDriveTypeA`, compares the result with 5 (CD-ROM) and then runs two empty
+instructions (`90 90` at `0041FF7C`), so it always passes. The disc's `Bs.exe`
+has a working jump at the same place (`75 0E` at `00430B9F`). Work therefore
+moves to the disc's programs, used with the owner's disc or an image of it. The
+project does not remove or bypass the check.
+
+Addresses do not
 carry over between any two of these programs. The disc also contains
 `wing32.dll` (WinG), which `BShip.Exe` and `BShipL.exe` need and Windows no
 longer supplies.
@@ -38,7 +47,7 @@ Findings that serve the new goal, all for the RIP `Bs.exe`:
 | Second battle | After a battle ends, the next one in the same run accepts no shots: the turn phase (3 after a win, 7 after a loss) is never reset | Observed twice, once per ending |
 | Input | Window messages only: mouse move and buttons, key down and up. No joystick code at all | Confirmed from its imports |
 | Timing | Waits for 40 ms steps with `timeGetTime`; about 50 loops a second | Measured, three 12-second windows |
-| Files | Five folder paths come from `HKLM\Software\Hasbro_Interactive\Battleship` (32-bit view). A local `DISK1.ID` satisfied the disc check | Observed |
+| Files | Five folder paths come from `HKLM\Software\Hasbro_Interactive\Battleship` (32-bit view). The drive in `GRAPATH` is the one the disc check tests | Read from its code |
 | Fault box | "Unable to load Battleship game options from registry!" when the key is missing | Read from its text |
 
 ## What is where
