@@ -24,6 +24,11 @@ param(
     [ValidatePattern('^(\d+:\d+x\d+(,\d+:\d+x\d+)*)?$')][string]$Clicks = '',
     # Values to read from the running game at each second, '<name>=<hex address>:<bytes>' separated by commas.
     [ValidatePattern('^(\w+=[0-9A-Fa-f]+:[124](,\w+=[0-9A-Fa-f]+:[124])*)?$')][string]$Watch = '',
+    # Windows compatibility settings for this start only, e.g. '256COLOR 640X480'. Nothing is stored in the registry.
+    [ValidatePattern('^[A-Za-z0-9 ]*$')][string]$CompatLayer = '',
+    # A text file read every second for more input while the game runs: 'click <x>x<y>' or 'key <virtual key code>', one per line.
+    # Lines are only sent while the game is in front.
+    [string]$CommandFile = '',
     # Do not ask the window to close; just stop the game at the end.
     [switch]$NoClose
 )
@@ -94,7 +99,9 @@ $values = @(); $chain = @($Exe); $all = @()
 # The launcher starts a game and ends, and a game starts the launcher again: follow whichever is running now.
 function Find-Next { Get-Process -Name Bs, BShip, BShipL -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($GameDir + '\', 'OrdinalIgnoreCase') -and $_.StartTime -ge $start.AddSeconds(-1) -and $_.Id -notin $all.Id } | Sort-Object StartTime | Select-Object -Last 1 }
 $samples = @(); $sent = @(); $modules = @(); $launchError = $null; $p = $null
-try { $p = Start-Process @info; $null = $p.Handle; $all += $p } catch { $launchError = $_.Exception.Message }
+$oldLayer = $env:__COMPAT_LAYER; if ($CompatLayer) { $env:__COMPAT_LAYER = $CompatLayer }
+try { $p = Start-Process @info; $null = $p.Handle; $all += $p } catch { $launchError = $_.Exception.Message } finally { $env:__COMPAT_LAYER = $oldLayer }
+$done = 0
 if ($p) { try {
     for ($s = 1; $s -le $Seconds; $s++) {
         # Keep to the wall clock: captures take time, and scripted controller input runs on real seconds.
@@ -120,6 +127,14 @@ if ($p) { try {
             if ($ok) { [CompatWin]::Click($h, [int]$x, [int]$y) }
             $sent += [ordered]@{ second = $s; key = "${x}x$y"; sent = $ok }
         }
+        if ($CommandFile -and (Test-Path $CommandFile)) {
+            $lines = @(Get-Content $CommandFile | Where-Object { $_ -match '^(click \d+x\d+|key \d+)$' })
+            foreach ($line in @($lines | Select-Object -Skip $done)) {
+                $what, $arg = $line -split ' '; $h = [CompatWin]::GetForegroundWindow(); $ok = [CompatWin]::Pid($h) -eq $p.Id
+                if ($ok) { if ($what -eq 'key') { [CompatWin]::Key([byte]$arg) } else { $x, $y = $arg -split 'x'; [CompatWin]::Click($h, [int]$x, [int]$y) } }
+                $sent += [ordered]@{ second = $s; key = $arg; sent = $ok }; $done++
+            }
+        }
         if ($s % $CaptureEvery -and $s -ne 2) { continue }
         try { $modules = @($p.Modules | Where-Object ModuleName -match '^(ddraw|d3d|dgvoodoo|glide|dinput|dsound|dplay|qmixer|smack|xinput|apphelp|aclayers|acgenral|opengl|vulkan)' | ForEach-Object { $_.FileName } | Sort-Object -Unique) } catch {}
         $windows = @(foreach ($h in [CompatWin]::Top([uint32]$p.Id)) {
@@ -144,7 +159,7 @@ if ($p) { try {
 Start-Sleep -Seconds 2
 $events = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error'; StartTime = $start } -ErrorAction SilentlyContinue |
     Where-Object { $_.Properties[0].Value -in 'Bs.exe', 'BShip.exe', 'BShipL.exe' } | ForEach-Object { [ordered]@{ program = $_.Properties[0].Value; module = $_.Properties[3].Value; code = $_.Properties[6].Value; offset = $_.Properties[7].Value } })
-$result = [ordered]@{ exe = $Exe; sha256 = (Get-FileHash $path).Hash; args = $GameArgs; launchError = $launchError; aliveAtEnd = $survived; secondsAlive = $lived; exitCode = $exit; closeResult = $closed; programs = $chain; crashEvents = $events; modules = $modules; keys = $sent; values = $values; samples = $samples }
+$result = [ordered]@{ exe = $Exe; sha256 = (Get-FileHash $path).Hash; args = $GameArgs; compatLayer = $CompatLayer; launchError = $launchError; aliveAtEnd = $survived; secondsAlive = $lived; exitCode = $exit; closeResult = $closed; programs = $chain; crashEvents = $events; modules = $modules; keys = $sent; values = $values; samples = $samples }
 $json = Join-Path $OutDir ([IO.Path]::GetFileNameWithoutExtension($Exe) + '.json')
 $result | ConvertTo-Json -Depth 8 | Set-Content $json
 Get-Content $json -Raw
