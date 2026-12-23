@@ -1,5 +1,8 @@
 # OpenBShip: onboarding for LLM contributors
 
+> **Reference only.** This page describes the paused C# reconstruction. Its plans and
+> next steps no longer set the course: see the [current plan](../PLAN.md).
+
 OpenBShip is an incremental reverse-engineering and modernization of
 **Battleship: The Classic Naval Warfare Game (1997)** into C# for Windows x64.
 Several LLMs (Codex, Claude and others) have worked on it in turn. This folder
@@ -8,11 +11,11 @@ previous chat. Keep it current at every handoff.
 
 ## Read in this order
 
-1. `AGENTS.md`, `README.md` and [STUDIES.md](STUDIES.md): repository rules,
+1. `AGENTS.md`, `README.md` and [STUDIES.md](../reverse-engineering/STUDIES.md): repository rules,
    build/launch and the relevant study sections ([VALIDATION.md](VALIDATION.md)
    for checks).
 2. This file, then [HANDOFF.md](HANDOFF.md): the state ledger and resume point.
-3. [METHODOLOGY.md](METHODOLOGY.md): evidence, claims and integration.
+3. [METHODOLOGY.md](../reverse-engineering/METHODOLOGY.md): evidence, claims and integration.
 4. [PROGRESS.md](PROGRESS.md): coverage and subsystem position.
 5. Private continuity, if present (ignored by Git, only in the original
    workspace or a private transfer bundle):
@@ -87,7 +90,7 @@ Read-only commands, run from the workspace root (`git` with
 | Latest replay | open the exact replay receipt named by that entry; compare archive SHA-256 with its archive JSON and handoff | the entry's PASS id; timestamps alone do not identify the current milestone |
 | Runtime / source / candidate | compare runtime hash, README/source version, candidate scan hash and validation receipt | three separate ledger rows; no launch or rebuild required |
 | Original identity | SHA-256 of `work/reference-rip/Bs.exe` | METHODOLOGY section 2 |
-| Free disk | free space on the workspace drive; tail of `outputs/Cleanup-Auto.txt` | at least 3 GB before a milestone; post-checkpoint cleanup and restore in [METHODOLOGY.md](METHODOLOGY.md) section 7 |
+| Free disk | free space on the workspace drive; tail of `outputs/Cleanup-Auto.txt` | at least 3 GB before a milestone; post-checkpoint cleanup and restore in [METHODOLOGY.md](../reverse-engineering/METHODOLOGY.md) section 7 |
 
 Retained scan/PASS records are historical receipts, not a fresh scan or test.
 Record paths, hashes, commands and limits privately. A public checkout still

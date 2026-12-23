@@ -1,5 +1,8 @@
 # Validation
 
+> **Reference only.** This page describes the paused C# reconstruction. Its plans and
+> next steps no longer set the course: see the [current plan](../PLAN.md).
+
 Release verification counts, focused checks and the preview exports of the maintained build. The quick check for testers is in the README (**Testing a build**). Moved here unchanged from the README.
 
 For v0.216, verification includes **1,019 model groups** (two new portable PCX decoder groups, and the PCX bounds check updated to the recovered contract) on a side-by-side candidate built from the committed source. All 42 fleet-selection previews match v0.215 byte-for-byte. In all 53 form previews (menus, setup, battle, movies, results), the only changed pixels are the version digit in the window title; every game-area pixel matches, so shipped PCX assets decode identically. The fresh public checkout, form suites and owned captures were not rerun for this decoder-only change.

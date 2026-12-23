@@ -1,8 +1,12 @@
 # Recovered studies
 
+> **Reference.** Findings and methods recorded during the C# reconstruction, for the RIP
+> `Bs.exe` (SHA-256 `B9A8AEFD…06A569`) unless a line says otherwise. Its next steps no
+> longer set the course: see the [current plan](../PLAN.md).
+
 The game window's **Recovered maps** menu opens separate studies of recovered Practice systems. Each study is a bounded, controlled comparison against the original game's behaviour, not a running Practice battle. This page describes every study: how to open it, its controls, the evidence behind it and its limits. The sections were moved here unchanged from the README; the README now covers setup, play and testing only.
 
-For what is and is not reconstructed overall, see [PROGRESS.md](PROGRESS.md). For check counts and the preview exports, see [VALIDATION.md](VALIDATION.md).
+For what is and is not reconstructed overall, see [PROGRESS.md](../reconstruction/PROGRESS.md). For check counts and the preview exports, see [VALIDATION.md](../reconstruction/VALIDATION.md).
 
 ## Source input sequence study
 

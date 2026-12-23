@@ -1,10 +1,14 @@
 # OpenBShip reverse-engineering methodology
 
+> **Reference.** Findings and methods recorded during the C# reconstruction, for the RIP
+> `Bs.exe` (SHA-256 `B9A8AEFD…06A569`) unless a line says otherwise. Its next steps no
+> longer set the course: see the [current plan](../PLAN.md).
+
 This is the shared method for every human or LLM contributor (Codex, Claude or
 another model). It standardizes the course the project has followed since the
 first Codex checkpoints (manual guide of checkpoint 514, the December 11
 handoff prompt) and the bounded-milestone pipeline used since checkpoint 3342.
-Read [LLM-ONBOARDING.md](LLM-ONBOARDING.md) first for read order and rules.
+Read [LLM-ONBOARDING.md](../reconstruction/LLM-ONBOARDING.md) first for read order and rules.
 
 ## 1. Goal and the two tracks
 
@@ -197,8 +201,8 @@ PCX decoder):
    count digests; add a strict-boundary group.
 5. Register the checks in `Validation.Run` or the relevant check suite; wire
    the class into its live caller; update the study section in [STUDIES.md](STUDIES.md) and
-   the counts in [VALIDATION.md](VALIDATION.md), the version in `README.md` and
-   `MainForm.cs`, and [PROGRESS.md](PROGRESS.md).
+   the counts in [VALIDATION.md](../reconstruction/VALIDATION.md), the version in `README.md` and
+   `MainForm.cs`, and [PROGRESS.md](../reconstruction/PROGRESS.md).
 6. Build a side-by-side candidate (`build/candidate-vNNNN`, copying Assets,
    Programs, Evidence and UserData), Defender-scan it with a hash re-check,
    then run `--self-check` and the relevant focused and UI checks. Compare

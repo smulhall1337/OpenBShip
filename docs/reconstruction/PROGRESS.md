@@ -1,5 +1,8 @@
 # Reconstruction progress
 
+> **Reference only.** This page describes the paused C# reconstruction. Its plans and
+> next steps no longer set the course: see the [current plan](../PLAN.md).
+
 Snapshot: December 19, 2026, public source v0.216, private entries 1–393. Update this page when a
 milestone or integration changes coverage. Numbers are measurements with
 stated limits, not a completion percentage of the game.
@@ -10,7 +13,7 @@ stated limits, not a completion percentage of the game.
 | --- | --- |
 | Playable | Classic battle is playable and repeatable from the original menu or Auto-place, with recovered menu/setup presentation, original media readers (PCX, SPH, PAT, clips, sound) and recorded opponent/placement rules. |
 | Public Practice studies | Many bounded, separately opened studies (maps and deployment, movement and routes, service tasks, aircraft, AA and combat, clocks, selection, input and software UI). Each is a controlled comparison, not a running Practice battle. |
-| Private bounded evidence | 393 numbered milestones since checkpoint 3318 (experiments up to 5624), each sealed and replayed byte-exactly, plus the earlier study evidence behind the sections of [STUDIES.md](STUDIES.md). |
+| Private bounded evidence | 393 numbered milestones since checkpoint 3318 (experiments up to 5624), each sealed and replayed byte-exactly, plus the earlier study evidence behind the sections of [STUDIES.md](../reverse-engineering/STUDIES.md). |
 | Not yet reconstructed | A naturally running Practice/campaign battle: the full AI loop, missions and tutorial orchestration, network play, original world rendering, natural input and frame scheduling, and active audio/media interplay. |
 
 ## System status and limits

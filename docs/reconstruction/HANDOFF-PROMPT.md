@@ -1,5 +1,8 @@
 # Handoff prompt for another LLM
 
+> **Reference only.** This page describes the paused C# reconstruction. Its plans and
+> next steps no longer set the course: see the [current plan](../PLAN.md).
+
 Paste the block under [Prompt](#prompt) into a new session of any LLM
 contributor (Claude, Codex or another) started in the root of this
 repository. It points to the shared documents instead of repeating them; the
@@ -15,22 +18,22 @@ step 3).
 
 Public, in this repository, read in this order:
 
-1. [AGENTS.md](../AGENTS.md): the binding repository rules.
-2. [README.md](../README.md): setup, launch, play and the self-check.
+1. [AGENTS.md](OLD-RULES.md): the binding repository rules.
+2. [README.md](README.md): setup, launch, play and the self-check.
 3. [LLM-ONBOARDING.md](LLM-ONBOARDING.md): reading order, environment,
    the [state check](LLM-ONBOARDING.md#state-check), contributor fields and the
    [handoff protocol](LLM-ONBOARDING.md#handoff-protocol-between-llms-and-models).
 4. [HANDOFF.md](HANDOFF.md): the [state ledger](HANDOFF.md#state-ledger), the
    record of recent runs and the [next steps](HANDOFF.md#next-steps-in-order).
-5. [METHODOLOGY.md](METHODOLOGY.md): the
-   [milestone pipeline](METHODOLOGY.md#3-the-bounded-milestone-pipeline-private-evidence),
-   [native harness techniques](METHODOLOGY.md#4-native-harness-techniques),
-   [integration](METHODOLOGY.md#5-integrating-into-the-public-build),
-   [safety rules](METHODOLOGY.md#6-safety-and-preservation-rules) and
-   [disk cleanup](METHODOLOGY.md#7-disk-use-and-cleanup).
+5. [METHODOLOGY.md](../reverse-engineering/METHODOLOGY.md): the
+   [milestone pipeline](../reverse-engineering/METHODOLOGY.md#3-the-bounded-milestone-pipeline-private-evidence),
+   [native harness techniques](../reverse-engineering/METHODOLOGY.md#4-native-harness-techniques),
+   [integration](../reverse-engineering/METHODOLOGY.md#5-integrating-into-the-public-build),
+   [safety rules](../reverse-engineering/METHODOLOGY.md#6-safety-and-preservation-rules) and
+   [disk cleanup](../reverse-engineering/METHODOLOGY.md#7-disk-use-and-cleanup).
 6. [PROGRESS.md](PROGRESS.md): system status, coverage measures and the
    milestones by subsystem.
-7. [STUDIES.md](STUDIES.md): the in-app recovered studies, with evidence and
+7. [STUDIES.md](../reverse-engineering/STUDIES.md): the in-app recovered studies, with evidence and
    limits, for the subsystem you work on.
 8. [VALIDATION.md](VALIDATION.md): verification counts, focused checks and
    preview exports.
@@ -69,11 +72,11 @@ Changes since the previous prompt (December 13, entry 276):
 - `records.py` now runs `Clean-Checkpoint.py --apply --natives` after every
   entry. It removes extraction roots and native captures that a verified
   archive holds completely; `--restore` brings a capture back
-  ([METHODOLOGY.md](METHODOLOGY.md#7-disk-use-and-cleanup)).
+  ([METHODOLOGY.md](../reverse-engineering/METHODOLOGY.md#7-disk-use-and-cleanup)).
 - The user approved a Defender folder exclusion for the main checkout on
   December 15. It is a recorded exception; do not change Defender otherwise.
 - The README now covers only setup, play and testing. The study write-ups
-  moved to [STUDIES.md](STUDIES.md), the verification detail to
+  moved to [STUDIES.md](../reverse-engineering/STUDIES.md), the verification detail to
   [VALIDATION.md](VALIDATION.md) and the system table to
   [PROGRESS.md](PROGRESS.md).
 - What remains for private milestones is register-argument assembly (tile

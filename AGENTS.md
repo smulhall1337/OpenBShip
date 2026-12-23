@@ -1,20 +1,53 @@
-# Project continuity
+# OpenBShip: rules for every agent
 
-Read `README.md` (setup, play and testing) and `docs/STUDIES.md` (the recovered
-studies) before resuming. `src/` is the canonical current game source;
-`scripts/` and the root setup/build/launch scripts reproduce its runnable build.
-Keep generated files under ignored `build/`. Do not add original game assets,
-executables, user settings, historical builds or research artifacts to Git.
+These rules bind Codex, Claude, Gemini and any other model. `CLAUDE.md` and
+`GEMINI.md` only point here.
 
-If present locally, read `outputs/Current-Status.txt` and the latest
-`work/checkpoint-*-handoff.txt` for reconstruction evidence and pending work.
-These private comparison records are optional for building a fresh checkout.
+## Current work
 
-Any LLM contributor (Codex, Claude or other) starts with
-`docs/LLM-ONBOARDING.md`, then `docs/METHODOLOGY.md` (shared evidence
-pipeline and integration shape), `docs/PROGRESS.md` (overall position) and
-`docs/HANDOFF.md` (current public state and next steps). Keep those four
-files current at every handoff; they are tracked and contain no
-game-derived evidence.
+The project runs the **original 1997 Battleship programs on modern Windows**,
+using the user's own copy and only this project's own code.
 
-User preference, updated November 9, 2026: automatically commit and push after each completed, tested checkpoint. Use a message describing the completed work. Include authorized pending project work; keep generated media, binaries, settings and scratch files excluded through the repository rules. Push the current branch to `origin` at `https://github.com/smulhall1337/OpenBShip.git` using a normal push, without force. Record the resulting commit and push outcome in the ignored local `outputs/Git-Checkpoint.txt`. If a push fails, preserve the local commit and report the failure; do not overwrite remote history.
+1. Read [docs/HANDOFF.md](docs/HANDOFF.md) for the state, next step, commands and
+   lessons, then [docs/PLAN.md](docs/PLAN.md) for the goal, rules and roadmap.
+2. Open a topic page as needed: [compatibility](docs/ORIGINAL-GAME-COMPATIBILITY.md)
+   or the [`wing32.dll` add-on](docs/WING32.md).
+3. A new conversation or `continue` means the **Next step** in the handoff.
+
+Rules:
+
+- Never commit original game files, disc images, extracted data or pictures of
+  the game.
+- Never change the user's original copy. Hash it before testing, test on a
+  playable copy under `work/compat-lab/`, and check the hashes afterwards.
+- Add compatibility beside the game: settings, then a replacement library, then
+  changes in memory at start. Never edit the game's files. Do not write
+  replacement game code, new recovery milestones or routine-by-routine
+  specifications.
+- Keep the game's disc check. The RIP's `Bs.exe` is altered; do not build on it.
+- Ask first before deleting anything, replacing files with links, running a test
+  that takes over the screen, installing software, or **pushing**.
+- Real-game tests run one at a time, for about a minute. Look at the pictures and
+  the program's state; "still running" is not proof.
+- Report what was seen, how often, and what is still a guess.
+- Keep personal details, local user paths and credentials out of tracked files
+  and web requests.
+- Never weaken Windows Defender. Leave the Check455, research446 and archive464
+  quarantine alone. Keep at least 3 GB of disk space free.
+- `docs/` itself is for current work. Facts about the original programs go in
+  `docs/reverse-engineering/`, with the program's name and hash.
+- Update the documents, handoff included, in the same commit as the work. Record decisions and
+  findings, not conversations. Run `pwsh -File scripts/Test-Docs.ps1`.
+
+Code: `compat/` (add-ons, one folder each), `scripts/Build-Compat.ps1` (build and
+test) and `scripts/Test-OriginalLaunch.ps1` (real-game test). Compiled output
+goes to `build/compat/`.
+
+## Reference: the paused C# reconstruction
+
+`src/` stopped at v0.216 and private entry 393. Start with
+[docs/reconstruction/README.md](docs/reconstruction/README.md) for the program and
+[docs/reverse-engineering/README.md](docs/reverse-engineering/README.md) for the
+findings. Do not resume it, delete it or rewrite its findings. About 11,300
+private scripts and the sealed packages expect `src/`, `work/`, `build/` and
+`outputs/` where they are, so leave those names and places alone.
