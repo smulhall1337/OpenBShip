@@ -31,7 +31,7 @@ support, a setup tool or launcher, and fixes for faults on current systems.
 | --- | --- | --- | --- |
 | 1. Baseline | Each program tried; needs, faults and first target known | **Done**, 23 December 2026. Ultimate fires with sound and films; the disc's launcher starts it | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
 | 2. Setup and launcher | One tool checks the user's disc, makes a playable copy, writes the settings, adds the wrapper and `wing32.dll`, and starts either game | Not started | Automatic checks with made-up folders, including missing, changed and read-only files; then one real start of each game |
-| 3. Classic's crash | A finished Classic battle | **Cause found**, 23 December 2026: the game uses memory it has freed. The battle crash is gone in 2 runs; a crash while closing has a tested remedy that still needs a real run. A battle to its end is still to do | A person, or a longer script, plays a battle to the end |
+| 3. Classic's crash | A finished Classic battle | **Crash fixed**, 23 December 2026: the game used memory it had freed. No crash in 4 of 4 runs. A battle to its end is still to do | A person, or a longer script, plays a battle to the end |
 | 4. Controller | Both games played from the sofa with an Xbox controller | Not started | Automatic checks of the pointer movement and buttons; then a person tries the feel |
 | 5. Long play | Full battles, Practice, missions, campaign, saves, films, an unbroken hour, a second PC | Not started | A person plays; the script records faults |
 | 6. Fixes | Second-battle fault, processor use, full-screen shape and anything phase 5 finds | Not started | Each fault reproduced first, then a test without the game and one with it |

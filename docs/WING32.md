@@ -45,6 +45,6 @@ guard), ordinary use, movable blocks, leaks and eight threads at once.
 | Checked | Result |
 | --- | --- |
 | Without the game | 107 checks, 0 failed |
-| Classic Battleship | 23 December 2026: correct colours in the menu, setup screen and battle (4 runs). With the first version of the guard, no crash in battle (2 runs, 70 s and 92 s), but one of them crashed while closing. The finished guard has not been in the game |
+| Classic Battleship | 23 December 2026: correct colours in the menu, setup screen and battle (4 runs). With the finished guard: no crash in battle or on closing in 4 of 4 runs of 90 to 100 s. The first version, without `GlobalHandle`, crashed on closing in 1 of 2 |
 | Launcher | It loads and starts Ultimate (1 run); its own menu was not seen |
 | On a true-colour desktop without the 256-colour setting | Not tried with a game; Classic refuses to start there |

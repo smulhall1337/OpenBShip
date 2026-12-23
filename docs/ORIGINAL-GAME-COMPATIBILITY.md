@@ -11,7 +11,7 @@ files belong in Git. Program names and hashes are in
 | Program | Started as | Menu | Battle | Controls | Sound | Clean exit |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Ultimate**, disc `Bs.exe` | `Bs.exe` | Yes, right colours, in 2 s (6 of 6 runs) | Practice mission ran up to 72 s without a fault (4 runs). Orders work; cruise missiles launched, with their films, and hit (1 run) | Mouse and keyboard work | Yes: short sounds with actions, louder with the missiles (2 runs) | Yes (7 of 7) |
-| **Classic**, `BShip.Exe` | `BShip.exe launch` | Yes, right colours (5 runs) | With the first version of our guard: 70 s and 92 s of play, up to 14 shots and a sunk ship, without a fault. Without it: crashed in 3 of 3 | Mouse works | Yes, from the menu on | **1 of 2**; the other crashed while closing. The cause is found, the remedy not yet tried in the game |
+| **Classic**, `BShip.Exe` | `BShip.exe launch` | Yes, right colours (9 runs) | With our finished guard, no fault in 4 runs of 90 to 100 s: 13 shots in each of three, and two battles in one session in the fourth. Without a guard: crashed in 3 of 3 | Mouse works | Yes, from the menu on | Yes (4 of 4 with the finished guard) |
 | Launcher, `BShipL.exe` | no option, from the game folder | Not seen: it started Ultimate within a second without a key or click from the test (1 run) | | | | Ultimate then quit cleanly from its own menu |
 | RIP `Bs.exe` | no option | Not run in this round; it is a modified program | | | | |
 
@@ -60,7 +60,7 @@ The original installer writes all the values above.
 | Classic | Crash after 3 s, before any window (`c0000005` in `FindFirstFileA`) | `PALFILE` was missing, so the game searched all of drive C for the file. It does not notice when it may not enter a folder, searched `$Recycle.Bin` 161 levels deep and overwrote its own memory | Confirmed from the crash dump; fixed by setting `PALFILE` |
 | Classic | "BattleShip can't run in the current video mode" | The desktop itself must be 640x480, 800x600 or 1024x768 in 256 colours before the game starts | Confirmed from its code; Windows' compatibility settings satisfy it |
 | Classic | The primary screen stays at 640x480 after a crash | The game changes the screen itself and only puts it back when it closes normally. Seen in all 4 crashes since a battle was first reached, on a PC with two screens; after a normal close the screen was right | The test script puts every screen back, seen working 3 times; a launcher must do the same |
-| Classic | Crash 27 to 37 s after the start, soon after a battle begins, or later while closing | **The game keeps using memory it has freed.** See below | Our `wing32.dll` guards both causes. The first was seen to work in 2 runs; the second passes its tests but has not been in the game |
+| Classic | Crash 27 to 37 s after the start, soon after a battle begins, or later while closing | **The game keeps using memory it has freed.** See below | Fixed by our `wing32.dll`: no crash in 4 of 4 runs, battle and closing |
 
 ### Classic's crash in battle
 
@@ -115,12 +115,14 @@ game is in front, and asks it to close. Runs of up to 80 seconds:
 | 14 | Ultimate | Missiles launched and landed, 90 s; closed cleanly |
 | 15 | Launcher | Started Ultimate at once; Ultimate quit from its menu |
 | 16 | Classic | With the first guard: 14 shots, 92 s; crashed while closing |
+| 17 to 19 | Classic | With the finished guard: 13 shots each, 90 s; closed cleanly |
+| 20 | Classic | Left a battle with Escape, back to the menu, second battle, 100 s; closed cleanly |
 
 The original copy's 4,574 files had the same hashes before and after.
 
 ## Not tested
 
-The finished guard in Classic; a finished battle or mission in either game;
+A finished battle or mission in either game;
 multiplayer and saved games; the launcher's own menu; a second PC; another
 graphics card. The second-battle fault recorded for the RIP in
 [PROJECT-ANALYSIS.md](PROJECT-ANALYSIS.md) has not been checked in the disc's

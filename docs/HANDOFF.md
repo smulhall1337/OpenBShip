@@ -7,10 +7,9 @@ Updated 23 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
 
 - **Ultimate Battleship** from the disc works: menus, a practice mission, orders,
   missiles with their films, sound, and a clean close.
-- **Classic Battleship** plays a battle with sound (2 runs, 70 s and 92 s). It
-  crashed because it keeps using memory it has freed. Our first guard stopped the
-  crash in battle; one of the two runs still crashed while closing. The finished
-  guard covers that too, but has only been tested without the game.
+- **Classic Battleship** plays battles with sound, returns to its menu, starts
+  another battle and closes cleanly (4 of 4 runs of 90 to 100 s). It used to
+  crash because it keeps using memory it has freed; our `wing32.dll` guards that.
 - Our [`wing32.dll`](WING32.md) works in Classic. There is no setup tool,
   launcher or controller support yet. The disc's launcher starts Ultimate at once;
   why it skips its own menu is not known.
@@ -20,10 +19,11 @@ Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILI
 
 ## Next step
 
-1. Confirm the finished guard: play Classic for about 90 s and close it, at least
-   three times, with `-CatchCrash`. One clean run proves little here.
-2. Begin phase 2, the setup tool.
-3. Play a Classic battle to its end.
+1. Begin phase 2, the setup tool and launcher.
+2. Play a Classic battle to its end, and a longer Ultimate mission.
+
+`work/compat-lab/tools/classic-run.ps1 -Name <new name> -Seed <number>` plays 90 s
+of Classic with shots at random cells and prints one line.
 
 Real-game runs take over the screen. Ask the user before each batch.
 

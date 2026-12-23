@@ -16,7 +16,7 @@ faults. The original programs still do the playing.
 | --- | --- | --- |
 | Starts, right colours | Yes | Yes |
 | Menus | Yes | Yes |
-| Battle | A practice mission runs, with orders and missiles; longer play is untested | Up to 14 shots without a fault; closing it crashed once in two runs, and a remedy is waiting for its game test |
+| Battle | A practice mission runs, with orders and missiles; longer play is untested | Plays without a fault for the 100 seconds tested; a full battle is untested |
 | Sound | Yes | Yes |
 | Controller | Planned | Planned |
 | Setup tool | Planned | Planned |
