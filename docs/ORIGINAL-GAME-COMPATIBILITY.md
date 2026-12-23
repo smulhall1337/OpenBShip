@@ -27,7 +27,7 @@ and its crash is still open.
 | --- | --- | --- |
 | The game disc or a mounted image of it | Yes. The drive named in `GRAPATH` must be a CD-ROM drive | Not needed in the run that reached a battle, apart from any disc music |
 | Settings in the registry | `GRAPATH`, `HWEBPATH`, `LWEBPATH`, `PINPPATH`, `SFXPATH`, `BSDIR` | `PALFILE`, `HWEBPATH`, `LWEBPATH`, `SFXPATH`, `BSDIR` |
-| Graphics | [cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw) 7.1 as `ddraw.dll`, `windowed=true` | Windows' compatibility settings `256COLOR 640X480`; the whole desktop changes to 640x480 while it runs and changes back afterwards |
+| Graphics | [cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw) 7.1 as `ddraw.dll`, `windowed=true` | Windows' compatibility settings `256COLOR 640X480`; the primary screen changes to 640x480 while it runs |
 | Extra library | None | [Our `wing32.dll`](WING32.md) |
 
 The disc image was mounted for every run, so whether Classic starts without it is
@@ -59,6 +59,7 @@ The original installer writes all the values above.
 | Classic | "WinG is incorrectly installed" | The disc's 1994 `wing32.dll` | Fixed by our own library |
 | Classic | Crash after 3 s, before any window (`c0000005` in `FindFirstFileA`) | `PALFILE` was missing, so the game searched all of drive C for the file. It does not notice when it may not enter a folder, searched `$Recycle.Bin` 161 levels deep and overwrote its own memory | Confirmed from the crash dump; fixed by setting `PALFILE` |
 | Classic | "BattleShip can't run in the current video mode" | The desktop itself must be 640x480, 800x600 or 1024x768 in 256 colours before the game starts | Confirmed from its code; Windows' compatibility settings satisfy it |
+| Classic | The primary screen stays at 640x480 after a crash | The game changes the screen itself and only puts it back when it closes normally. Seen once, in run 8, on a PC with two screens | The test script now records every screen's mode and puts it back; a launcher must do the same |
 | Classic | Crash about 5 s after the first shot | Unknown. The processor was sent to address `77BD9240`, which belonged to no loaded library. No sound was playing in the last reading. The game shows a short film after a shot, so the film code is the first suspect, which is a guess | **Open** |
 
 The launcher contains the same two start checks as Classic, so it should need the

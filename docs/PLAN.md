@@ -51,7 +51,7 @@ incomplete setup.
 | Use cnc-ddraw 7.1.0.0, downloaded from its official releases and checked by hash | It is the version tested. Its licence is MIT, so shipping it with its notice is allowed too; downloading keeps this repository to our own code |
 | Write our own `wing32.dll` | The disc's copy refuses to run beside the game, and it is Microsoft's |
 | Store settings per user, through Windows' own redirection | Needs no administrator and leaves the machine-wide settings alone. Both games were seen to read them |
-| Use Windows' `256COLOR 640X480` setting for Classic for now | It works today with no code. It changes the whole desktop while the game runs, so a window of its own may replace it later |
+| Use Windows' `256COLOR 640X480` setting for Classic for now | It works today with no code. It changes the primary screen, and a crash leaves it changed, so the launcher must put the screen back. A window of its own may replace this later |
 | Make the controller act as mouse and keyboard | Neither game nor the launcher contains any joystick code; they read mouse and keyboard only |
 | Build 32-bit code with a pinned, portable Zig compiler | The games load only 32-bit libraries. It needs no Visual Studio and is checked by hash |
 | Pause the C# reconstruction at v0.216 | Running the originals gives both complete games sooner. The findings stay useful |

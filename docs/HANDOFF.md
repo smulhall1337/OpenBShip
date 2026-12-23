@@ -87,6 +87,10 @@ All are ignored by Git.
   click first.
 - `256COLOR` can be checked without a game: a program started with it sees an
   8-bit palette display. `WIN98` asks for administrator rights.
+- **Classic changes the primary screen to 640x480 and a crash leaves it so.** With two
+  screens, check every screen, not just the first one Windows lists. The test script
+  now puts each screen back, but that has only been dry-run: confirm it in the
+  `displays` part of the next Classic result.
 - A Windows error box from a failed start stays open and can take later clicks.
   Close it before the next run.
 - Only the RIP has full address notes. None of them fit the disc's programs.
