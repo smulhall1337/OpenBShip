@@ -1,0 +1,70 @@
+# Plan: the original games on modern Windows
+
+Course set 23 December 2026. [HANDOFF.md](HANDOFF.md) says where the work stands.
+
+## Goal
+
+Let anyone who owns *Battleship: The Classic Naval Warfare Game* (1997) play the
+**original programs** on current Windows, through an open-source project that
+contains only its own code. The original programs do the playing. This project
+supplies what a 1997 game lacks today: working graphics settings, controller
+support, a setup tool or launcher, and fixes for faults on current systems.
+
+## Rules
+
+1. **No original files in Git.** No programs, art, sound, disc images or
+   captures of the game. Users bring their own copy.
+2. **The user's copy is never changed.** Hash it, work on a separate playable
+   copy, and check the hashes again.
+3. **Fix problems beside the game.** Settings first, then a replacement library
+   or wrapper, then changes in memory at start. Never edit the game's files.
+4. **The disc check stays.** The user's disc, or an image of it, must be present
+   where the game asks for it. No bypass, and no use of the altered RIP program.
+5. **Analysis serves a compatibility need.** Record the finding, not a rewrite of
+   the routine.
+6. **Every claim is tested in the real game.** Say what was seen, how often, and
+   what is still a guess.
+
+## Roadmap
+
+| Phase | Result | State | How it is tested |
+| --- | --- | --- | --- |
+| 1. Baseline | Each program tried; needs, faults and first target known | **Mostly done**, 23 December 2026. The launcher is untried and Ultimate has not fired a shot | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
+| 2. Setup and launcher | One tool checks the user's disc, makes a playable copy, writes the settings, adds the wrapper and `wing32.dll`, and starts either game | Not started | Automatic checks with made-up folders, including missing, changed and read-only files; then one real start of each game |
+| 3. Classic's crash | A finished Classic battle | Open: crashes after the first shot | Read the crash dump, fix beside the game, then play a battle to the end |
+| 4. Controller | Both games played from the sofa with an Xbox controller | Not started | Automatic checks of the pointer movement and buttons; then a person tries the feel |
+| 5. Long play | Full battles, Practice, missions, campaign, saves, films, an unbroken hour, a second PC | Not started | A person plays; the script records faults |
+| 6. Fixes | Second-battle fault, processor use, full-screen shape and anything phase 5 finds | Not started | Each fault reproduced first, then a test without the game and one with it |
+| 7. First release | Download, user guide, licence, automated build | Not started | Installed from the download on a clean PC |
+
+Setup comes before the controller because every later test needs the same
+correct settings, and both faults that stopped Classic at first came from an
+incomplete setup.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| Support **Ultimate Battleship from the disc** first | It reaches a mission, closes cleanly, leaves the desktop alone and needs only settings and one wrapper |
+| Support Classic second, from the same setup | It is on the same disc and shares its settings. It reaches a battle but crashes after the first shot |
+| Use the disc's programs, not the RIP | The RIP's `Bs.exe` was altered to skip the disc check |
+| Use cnc-ddraw 7.1.0.0, downloaded from its official releases and checked by hash | It is the version tested. Its licence is MIT, so shipping it with its notice is allowed too; downloading keeps this repository to our own code |
+| Write our own `wing32.dll` | The disc's copy refuses to run beside the game, and it is Microsoft's |
+| Store settings per user, through Windows' own redirection | Needs no administrator and leaves the machine-wide settings alone. Both games were seen to read them |
+| Use Windows' `256COLOR 640X480` setting for Classic for now | It works today with no code. It changes the whole desktop while the game runs, so a window of its own may replace it later |
+| Make the controller act as mouse and keyboard | Neither game nor the launcher contains any joystick code; they read mouse and keyboard only |
+| Build 32-bit code with a pinned, portable Zig compiler | The games load only 32-bit libraries. It needs no Visual Studio and is checked by hash |
+| Pause the C# reconstruction at v0.216 | Running the originals gives both complete games sooner. The findings stay useful |
+
+## Pinned downloads
+
+| File | Version | SHA-256 |
+| --- | --- | --- |
+| `cnc-ddraw.zip` | 7.1.0.0 | `0b13ab89a64c9918189b1dadd449ef6ed3cb3b7b19cabd96d8adbd95505bb908` |
+| `ddraw.dll` inside it | 7.1.0.0 | `85e0f7d530dfda134793a57cb3e76b0287dcc96892ee57162dd68f47283b03a9` |
+| Zig for Windows x64 | 0.17.1 | `b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e` |
+
+## The earlier reconstruction
+
+The C# program in `src/`, its scripts and all findings stay in the repository as
+**reference**. Their own plans and "next steps" no longer set the course.
