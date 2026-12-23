@@ -11,7 +11,7 @@ Updated 23 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
   seconds after the first shot. The cause is unknown.
 - Our [`wing32.dll`](WING32.md) works in Classic. There is no setup tool,
   launcher or controller support yet. The disc's own launcher is untried.
-- Branch `compat/original-on-modern-windows`, not pushed.
+- `main` carries this work since 23 December 2026.
 
 Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILITY.md).
 
@@ -27,8 +27,8 @@ Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILI
 
 Steps 1 and 2 take over the screen. Ask the user before each batch of runs.
 
-Waiting for the user: more real-game runs, and pushing or merging this branch. Until it is merged, `main` still carries the old rules, which say to push
-automatically. They no longer apply.
+Pushing needs the user's approval each time. Older rules that say to push
+automatically no longer apply.
 
 ## Commands
 
