@@ -16,7 +16,7 @@ faults. The original programs still do the playing.
 | --- | --- | --- |
 | Starts, right colours | Yes | Yes |
 | Menus | Yes | Yes |
-| Battle | A practice mission ran without a fault; longer play is untested | Starts, then crashes after the first shot |
+| Battle | A practice mission ran without a fault; longer play is untested | Eight shots without a fault; a full battle is untested |
 | Sound | Not confirmed | Yes |
 | Controller | Planned | Planned |
 | Setup tool | Planned | Planned |

@@ -7,8 +7,9 @@ Updated 23 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
 
 - **Ultimate Battleship** from the disc works through the menus and into a
   practice mission, and closes cleanly. Orders, firing and sound are unconfirmed.
-- **Classic Battleship** reaches a battle with sound, then crashes about five
-  seconds after the first shot. The cause is unknown.
+- **Classic Battleship** plays a battle with sound and closes cleanly (one run of
+  70 s, eight shots). Its crash came from freeing memory twice and is fixed in our
+  `wing32.dll`.
 - Our [`wing32.dll`](WING32.md) works in Classic. There is no setup tool,
   launcher or controller support yet. The disc's own launcher is untried.
 - `main` carries this work since 23 December 2026.
@@ -17,15 +18,12 @@ Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILI
 
 ## Next step
 
-1. **Catch Classic's crash with a dump.** Windows kept none for the last run, so
-   the test script can now save one itself (`-CatchCrash`). Repeat run 8 with it:
-   menu, Solo, tick, one shot. Read the calling routine from the dump. If the film code is to
-   blame, one more run with films switched off in Classic's setup screen shows it.
-2. Finish the baseline: fire a shot in Ultimate and listen for sound; start the
+1. Finish the baseline: fire a shot in Ultimate and listen for sound; start the
    disc's launcher once with `wing32.dll` and the `256COLOR 640X480` setting.
-3. Begin phase 2, the setup tool.
+2. Begin phase 2, the setup tool.
+3. Play a Classic battle to its end.
 
-Steps 1 and 2 take over the screen. Ask the user before each batch of runs.
+Real-game runs take over the screen. Ask the user before each batch.
 
 Pushing needs the user's approval each time. Older rules that say to push
 automatically no longer apply.
@@ -92,10 +90,13 @@ All are ignored by Git.
   click first.
 - `256COLOR` can be checked without a game: a program started with it sees an
   8-bit palette display. `WIN98` asks for administrator rights.
+- **A crash inside a Windows library can still be the game's fault.** Three crashes
+  in three places had one cause. Log the game's allocations and frees before
+  suspecting the library: `work/compat-lab/tools/heaplog/` holds the logger, and
+  `work/compat-lab/tools/dbg.py` runs Windows' own debugger on a dump.
 - **Classic changes the primary screen to 640x480 and a crash leaves it so.** With two
   screens, check every screen, not just the first one Windows lists. The test script
-  now puts each screen back, but that has only been dry-run: confirm it in the
-  `displays` part of the next Classic result.
+  puts each screen back; seen working after two crashes.
 - A Windows error box from a failed start stays open and can take later clicks.
   Close it before the next run.
 - Only the RIP has full address notes. None of them fit the disc's programs.

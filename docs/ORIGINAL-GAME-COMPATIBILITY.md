@@ -11,15 +11,15 @@ files belong in Git. Program names and hashes are in
 | Program | Started as | Menu | Battle | Controls | Sound | Clean exit |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Ultimate**, disc `Bs.exe` | `Bs.exe` | Yes, right colours, in 2 s (3 of 3 runs) | Practice mission ran 32 s without a fault (1 run); orders and firing not tried | Mouse and keyboard work | Unknown: a sound session opened but every reading was silent | Yes (4 of 4) |
-| **Classic**, `BShip.Exe` | `BShip.exe launch` | Yes, right colours (1 run) | Starts; **crashes about 5 s after the first shot** (1 run) | Mouse works | Yes, from the menu on | Not seen yet |
+| **Classic**, `BShip.Exe` | `BShip.exe launch` | Yes, right colours (4 runs) | Eight shots and the computer's replies in a 70 s run without a fault, with our `wing32.dll` (1 run). Without its guard: crashed in 3 of 3 | Mouse works | Yes, from the menu on | Yes (1 of 1 since the fix) |
 | Launcher, `BShipL.exe` | no option | Not tried | | | | |
 | RIP `Bs.exe` | no option | Not run in this round; it is a modified program | | | | |
 
 **Ultimate Battleship from the disc is the first program to support.** It is the
 only one that has entered a battle and closed cleanly, it needs one well-known
 wrapper, and it leaves the desktop alone. Classic comes second: it needs our
-`wing32.dll`, a complete set of settings and a Windows compatibility setting,
-and its crash is still open.
+`wing32.dll`, a complete set of settings and a Windows compatibility setting. No
+game has been played to its end yet.
 
 ## What each program needs
 
@@ -59,8 +59,27 @@ The original installer writes all the values above.
 | Classic | "WinG is incorrectly installed" | The disc's 1994 `wing32.dll` | Fixed by our own library |
 | Classic | Crash after 3 s, before any window (`c0000005` in `FindFirstFileA`) | `PALFILE` was missing, so the game searched all of drive C for the file. It does not notice when it may not enter a folder, searched `$Recycle.Bin` 161 levels deep and overwrote its own memory | Confirmed from the crash dump; fixed by setting `PALFILE` |
 | Classic | "BattleShip can't run in the current video mode" | The desktop itself must be 640x480, 800x600 or 1024x768 in 256 colours before the game starts | Confirmed from its code; Windows' compatibility settings satisfy it |
-| Classic | The primary screen stays at 640x480 after a crash | The game changes the screen itself and only puts it back when it closes normally. Seen once, in run 8, on a PC with two screens | The test script now records every screen's mode and puts it back; a launcher must do the same |
-| Classic | Crash about 5 s after the first shot | Unknown. The processor was sent to address `77BD9240`, which belonged to no loaded library. No sound was playing in the last reading. The game shows a short film after a shot, so the film code is the first suspect, which is a guess | **Open** |
+| Classic | The primary screen stays at 640x480 after a crash | The game changes the screen itself and only puts it back when it closes normally. Seen in 3 of 3 crashes on a PC with two screens; after a normal close the screen was right | The test script puts every screen back, seen working twice; a launcher must do the same |
+| Classic | Crash 27 to 37 s after the start, soon after a battle begins | **The game frees the same memory twice.** See below | Fixed by our `wing32.dll`: 0 crashes in 1 run, against 3 in 3 before |
+
+### Classic's crash in battle
+
+At the start Classic prepares 30 buffers of 4,096 bytes for multiplayer messages.
+DirectPlay does not start on this PC, so the game frees them, but it keeps their
+addresses. When a solo battle begins it closes multiplayer again and frees them a
+second time. By then Windows has given some of that memory to others, and whoever
+uses it next crashes: three crashes, three places.
+
+- A log of every allocation and free (run 10) shows the second free of eight of
+  these blocks, by the same routine (`0050352A`). The MIDI player's data that
+  crashed the game lay inside one of them.
+- In run 9 the damaged data was Windows' connection to its power settings, used by
+  DirectSound's own thread.
+- The shot and the film have nothing to do with it. That was a wrong guess.
+
+[Our `wing32.dll`](WING32.md) now ignores a second free of the same address.
+Whether installing Windows' optional DirectPlay would also avoid the crash is not
+tested.
 
 The launcher contains the same two start checks as Classic, so it should need the
 same settings. That comes from its code only.
@@ -69,7 +88,7 @@ same settings. That comes from its code only.
 
 `scripts/Test-OriginalLaunch.ps1` starts a program from a scratch copy, records
 its window, sound level, processor time and pictures, sends input only while the
-game is in front, and asks it to close. Eight runs of up to 80 seconds:
+game is in front, and asks it to close. Runs of up to 80 seconds:
 
 | Run | Program | Outcome |
 | --- | --- | --- |
@@ -81,6 +100,9 @@ game is in front, and asks it to close. Eight runs of up to 80 seconds:
 | 6 | Classic | Crash in the file search |
 | 7 | Classic | Video mode message; closed |
 | 8 | Classic | Menu, setup, battle, one shot, crash at 36.8 s |
+| 9 | Classic | Same steps, crash at 34.7 s, dump saved |
+| 10 | Classic | Same steps with an allocation log, crash at 27.4 s |
+| 11 | Classic | With the guard: eight shots, 70 s; closed cleanly |
 
 The original copy's 4,574 files had the same hashes before and after.
 

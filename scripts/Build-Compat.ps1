@@ -27,11 +27,14 @@ $out = (New-Item -ItemType Directory -Force (Join-Path $root 'build/compat/wing3
 $work = (New-Item -ItemType Directory -Force (Join-Path $root 'build/compat/obj')).FullName
 function Invoke-Zig { & $zig @args; if ($LASTEXITCODE) { throw "Compiler failed: $LASTEXITCODE" } }
 $common = 'cc', '-target', 'x86-windows-gnu', '-O2', '-Wall', '-Werror', '-s'
-Invoke-Zig @common '-shared' (Join-Path $source 'wing32.c') (Join-Path $source 'wing32.def') '-lgdi32' '-o' (Join-Path $out 'wing32.dll')
+Invoke-Zig @common '-shared' (Join-Path $source 'wing32.c') (Join-Path $source 'free_guard.c') (Join-Path $source 'wing32.def') '-lgdi32' '-o' (Join-Path $out 'wing32.dll')
 if (-not $SkipTests) {
     $test = Join-Path $work 'wing32-test.exe'
     Invoke-Zig @common (Join-Path $source 'test.c') '-lgdi32' '-luser32' '-o' $test
     & $test (Join-Path $out 'wing32.dll'); if ($LASTEXITCODE) { throw 'wing32 tests failed.' }
+    $test = Join-Path $work 'wing32-free-test.exe'
+    Invoke-Zig @common (Join-Path $source 'test_free.c') '-o' $test
+    & $test (Join-Path $out 'wing32.dll'); if ($LASTEXITCODE) { throw 'wing32 free guard tests failed.' }
 }
 # A helper for real-game tests only. It is not installed with the game.
 $catcher = (New-Item -ItemType Directory -Force (Join-Path $root 'build/compat/crash-catcher')).FullName

@@ -61,9 +61,11 @@ WING(HPALETTE, WinGCreateHalftonePalette, (void)) { return CreateHalftonePalette
 /* Screens now show the exact colour, so the dither pattern the caller asked for is not needed. */
 WING(HBRUSH, WinGCreateHalftoneBrush, (HDC dc, COLORREF color, int dither)) { (void)dc; (void)dither; return CreateSolidBrush(color); }
 
+void free_guard_start(void);     /* free_guard.c */
+
 BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void *reserved)
 {
     (void)reserved;
-    if (reason == DLL_PROCESS_ATTACH) DisableThreadLibraryCalls(self);
+    if (reason == DLL_PROCESS_ATTACH) { DisableThreadLibraryCalls(self); free_guard_start(); }
     return TRUE;
 }
