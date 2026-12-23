@@ -18,8 +18,8 @@ Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILI
 ## Next step
 
 1. **Catch Classic's crash with a dump.** Windows kept none for the last run, so
-   have `Test-OriginalLaunch.ps1` save one itself, then repeat run 8: menu, Solo,
-   tick, one shot. Read the calling routine from the dump. If the film code is to
+   the test script can now save one itself (`-CatchCrash`). Repeat run 8 with it:
+   menu, Solo, tick, one shot. Read the calling routine from the dump. If the film code is to
    blame, one more run with films switched off in Classic's setup screen shows it.
 2. Finish the baseline: fire a shot in Ultimate and listen for sound; start the
    disc's launcher once with `wing32.dll` and the `256COLOR 640X480` setting.
@@ -41,7 +41,7 @@ pwsh -File scripts/Test-OriginalLaunch.ps1 -GameDir work/compat-lab/game-disc -E
   -OutDir work/compat-lab/tests/<new name> -Seconds 50 -Activate -Clicks '3:600x20,5:320x240,9:75x445,15:75x445'
 pwsh -File scripts/Test-OriginalLaunch.ps1 -GameDir work/compat-lab/game-disc -Exe BShip.Exe -GameArgs launch `
   -OutDir work/compat-lab/tests/<new name> -Seconds 60 -CaptureEvery 2 -Activate `
-  -CompatLayer '256COLOR 640X480' -Clicks '10:320x254,16:453x448,24:434x162'
+  -CompatLayer '256COLOR 640X480' -CatchCrash -Clicks '10:320x254,16:453x448,24:434x162'
 ```
 
 The first runs Ultimate into "Clash At Sea". The second runs Classic to its first

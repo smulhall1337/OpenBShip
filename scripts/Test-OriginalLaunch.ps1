@@ -29,6 +29,8 @@ param(
     # A text file read every second for more input while the game runs: 'click <x>x<y>' or 'key <virtual key code>', one per line.
     # Lines are only sent while the game is in front.
     [string]$CommandFile = '',
+    # Save a full crash dump beside the results if the game crashes. Needs build/compat/crash-catcher from Build-Compat.ps1.
+    [switch]$CatchCrash,
     # Do not ask the window to close; just stop the game at the end.
     [switch]$NoClose
 )
@@ -124,6 +126,11 @@ $samples = @(); $sent = @(); $modules = @(); $launchError = $null; $p = $null
 $oldLayer = $env:__COMPAT_LAYER; if ($CompatLayer) { $env:__COMPAT_LAYER = $CompatLayer }
 try { $p = Start-Process @info; $null = $p.Handle; $all += $p } catch { $launchError = $_.Exception.Message } finally { $env:__COMPAT_LAYER = $oldLayer }
 $done = 0
+if ($p -and $CatchCrash) {
+    $catcher = Join-Path $PSScriptRoot '../build/compat/crash-catcher/crash_catcher.exe'
+    $dump = Join-Path $OutDir ([IO.Path]::GetFileNameWithoutExtension($Exe) + '.dmp')
+    $null = Start-Process $catcher -ArgumentList $p.Id, ('"{0}"' -f $dump) -WindowStyle Hidden -PassThru
+}
 try { if ($p) { try {
     for ($s = 1; $s -le $Seconds; $s++) {
         # Keep to the wall clock: captures take time, and scripted controller input runs on real seconds.

@@ -33,4 +33,13 @@ if (-not $SkipTests) {
     Invoke-Zig @common (Join-Path $source 'test.c') '-lgdi32' '-luser32' '-o' $test
     & $test (Join-Path $out 'wing32.dll'); if ($LASTEXITCODE) { throw 'wing32 tests failed.' }
 }
-Get-Item (Join-Path $out 'wing32.dll') | Select-Object FullName, Length
+# A helper for real-game tests only. It is not installed with the game.
+$catcher = (New-Item -ItemType Directory -Force (Join-Path $root 'build/compat/crash-catcher')).FullName
+$source = Join-Path $root 'compat/crash-catcher'
+Invoke-Zig @common (Join-Path $source 'crash_catcher.c') '-ldbghelp' '-o' (Join-Path $catcher 'crash_catcher.exe')
+if (-not $SkipTests) {
+    Invoke-Zig @common (Join-Path $source 'test.c') '-o' (Join-Path $catcher 'test.exe')
+    Push-Location $catcher
+    try { & ./test.exe; if ($LASTEXITCODE) { throw 'crash-catcher tests failed.' } } finally { Pop-Location }
+}
+Get-Item (Join-Path $out 'wing32.dll'), (Join-Path $catcher 'crash_catcher.exe') | Select-Object FullName, Length

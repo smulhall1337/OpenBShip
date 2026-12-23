@@ -24,6 +24,8 @@ Rules:
   changes in memory at start. Never edit the game's files. Do not write
   replacement game code, new recovery milestones or routine-by-routine
   specifications.
+- Check every screen's resolution after a test and put it back if the game left it
+  changed.
 - Keep the game's disc check. The RIP's `Bs.exe` is altered; do not build on it.
 - Ask first before deleting anything, replacing files with links, running a test
   that takes over the screen, installing software, or **pushing**.
