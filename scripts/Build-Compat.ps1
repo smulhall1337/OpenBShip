@@ -34,6 +34,8 @@ if (-not $SkipTests) {
     & $test (Join-Path $out 'wing32.dll'); if ($LASTEXITCODE) { throw 'wing32 tests failed.' }
     $test = Join-Path $work 'wing32-free-test.exe'
     Invoke-Zig @common (Join-Path $source 'test_free.c') '-o' $test
+    # Mark it as a program for Windows 4.0, like the game: Windows ends newer programs at the first sign of heap damage.
+    $bytes = [IO.File]::ReadAllBytes($test); $bytes[[BitConverter]::ToInt32($bytes, 60) + 72] = 4; [IO.File]::WriteAllBytes($test, $bytes)
     & $test (Join-Path $out 'wing32.dll'); if ($LASTEXITCODE) { throw 'wing32 free guard tests failed.' }
 }
 # A helper for real-game tests only. It is not installed with the game.

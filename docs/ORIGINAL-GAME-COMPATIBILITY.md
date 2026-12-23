@@ -10,9 +10,9 @@ files belong in Git. Program names and hashes are in
 
 | Program | Started as | Menu | Battle | Controls | Sound | Clean exit |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Ultimate**, disc `Bs.exe` | `Bs.exe` | Yes, right colours, in 2 s (3 of 3 runs) | Practice mission ran 32 s without a fault (1 run); orders and firing not tried | Mouse and keyboard work | Unknown: a sound session opened but every reading was silent | Yes (4 of 4) |
-| **Classic**, `BShip.Exe` | `BShip.exe launch` | Yes, right colours (4 runs) | Eight shots and the computer's replies in a 70 s run without a fault, with our `wing32.dll` (1 run). Without its guard: crashed in 3 of 3 | Mouse works | Yes, from the menu on | Yes (1 of 1 since the fix) |
-| Launcher, `BShipL.exe` | no option | Not tried | | | | |
+| **Ultimate**, disc `Bs.exe` | `Bs.exe` | Yes, right colours, in 2 s (6 of 6 runs) | Practice mission ran up to 72 s without a fault (4 runs). Orders work; cruise missiles launched, with their films, and hit (1 run) | Mouse and keyboard work | Yes: short sounds with actions, louder with the missiles (2 runs) | Yes (7 of 7) |
+| **Classic**, `BShip.Exe` | `BShip.exe launch` | Yes, right colours (5 runs) | With the first version of our guard: 70 s and 92 s of play, up to 14 shots and a sunk ship, without a fault. Without it: crashed in 3 of 3 | Mouse works | Yes, from the menu on | **1 of 2**; the other crashed while closing. The cause is found, the remedy not yet tried in the game |
+| Launcher, `BShipL.exe` | no option, from the game folder | Not seen: it started Ultimate within a second without a key or click from the test (1 run) | | | | Ultimate then quit cleanly from its own menu |
 | RIP `Bs.exe` | no option | Not run in this round; it is a modified program | | | | |
 
 **Ultimate Battleship from the disc is the first program to support.** It is the
@@ -59,8 +59,8 @@ The original installer writes all the values above.
 | Classic | "WinG is incorrectly installed" | The disc's 1994 `wing32.dll` | Fixed by our own library |
 | Classic | Crash after 3 s, before any window (`c0000005` in `FindFirstFileA`) | `PALFILE` was missing, so the game searched all of drive C for the file. It does not notice when it may not enter a folder, searched `$Recycle.Bin` 161 levels deep and overwrote its own memory | Confirmed from the crash dump; fixed by setting `PALFILE` |
 | Classic | "BattleShip can't run in the current video mode" | The desktop itself must be 640x480, 800x600 or 1024x768 in 256 colours before the game starts | Confirmed from its code; Windows' compatibility settings satisfy it |
-| Classic | The primary screen stays at 640x480 after a crash | The game changes the screen itself and only puts it back when it closes normally. Seen in 3 of 3 crashes on a PC with two screens; after a normal close the screen was right | The test script puts every screen back, seen working twice; a launcher must do the same |
-| Classic | Crash 27 to 37 s after the start, soon after a battle begins | **The game frees the same memory twice.** See below | Fixed by our `wing32.dll`: 0 crashes in 1 run, against 3 in 3 before |
+| Classic | The primary screen stays at 640x480 after a crash | The game changes the screen itself and only puts it back when it closes normally. Seen in all 4 crashes since a battle was first reached, on a PC with two screens; after a normal close the screen was right | The test script puts every screen back, seen working 3 times; a launcher must do the same |
+| Classic | Crash 27 to 37 s after the start, soon after a battle begins, or later while closing | **The game keeps using memory it has freed.** See below | Our `wing32.dll` guards both causes. The first was seen to work in 2 runs; the second passes its tests but has not been in the game |
 
 ### Classic's crash in battle
 
@@ -75,9 +75,16 @@ uses it next crashes: three crashes, three places.
   crashed the game lay inside one of them.
 - In run 9 the damaged data was Windows' connection to its power settings, used by
   DirectSound's own thread.
+- Before each free the game also asks Windows about the old address
+  (`GlobalHandle`). To answer, Windows rewrites four bytes in front of it, where
+  it expects its own notes. In run 16 those bytes were a pointer of the MIDI
+  player, `04AE5790`, and had become `01BDFC92`, which is that value scrambled
+  with the key of this run's memory pool. The game crashed on it when it closed.
 - The shot and the film have nothing to do with it. That was a wrong guess.
 
-[Our `wing32.dll`](WING32.md) now ignores a second free of the same address.
+[Our `wing32.dll`](WING32.md) now ignores a second free of the same address and
+answers questions about it itself. The first version, used in runs 11 and 16, had
+only the first half.
 Whether installing Windows' optional DirectPlay would also avoid the crash is not
 tested.
 
@@ -102,14 +109,19 @@ game is in front, and asks it to close. Runs of up to 80 seconds:
 | 8 | Classic | Menu, setup, battle, one shot, crash at 36.8 s |
 | 9 | Classic | Same steps, crash at 34.7 s, dump saved |
 | 10 | Classic | Same steps with an allocation log, crash at 27.4 s |
-| 11 | Classic | With the guard: eight shots, 70 s; closed cleanly |
+| 11 | Classic | With the first guard: eight shots, 70 s; closed cleanly |
+| 12 | Ultimate | Fleet and weapon chosen, target ordered, 90 s; closed cleanly |
+| 13 | Ultimate | Target missed on a random map, 80 s; closed cleanly |
+| 14 | Ultimate | Missiles launched and landed, 90 s; closed cleanly |
+| 15 | Launcher | Started Ultimate at once; Ultimate quit from its menu |
+| 16 | Classic | With the first guard: 14 shots, 92 s; crashed while closing |
 
 The original copy's 4,574 files had the same hashes before and after.
 
 ## Not tested
 
-Orders, firing and a finished battle in Ultimate from the disc; Ultimate's sound;
-films, multiplayer and saved games in either; the launcher; a second PC; another
+The finished guard in Classic; a finished battle or mission in either game;
+multiplayer and saved games; the launcher's own menu; a second PC; another
 graphics card. The second-battle fault recorded for the RIP in
 [PROJECT-ANALYSIS.md](PROJECT-ANALYSIS.md) has not been checked in the disc's
 program.

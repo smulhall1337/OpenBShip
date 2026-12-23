@@ -5,21 +5,23 @@ Updated 23 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
 
 ## State
 
-- **Ultimate Battleship** from the disc works through the menus and into a
-  practice mission, and closes cleanly. Orders, firing and sound are unconfirmed.
-- **Classic Battleship** plays a battle with sound and closes cleanly (one run of
-  70 s, eight shots). Its crash came from freeing memory twice and is fixed in our
-  `wing32.dll`.
+- **Ultimate Battleship** from the disc works: menus, a practice mission, orders,
+  missiles with their films, sound, and a clean close.
+- **Classic Battleship** plays a battle with sound (2 runs, 70 s and 92 s). It
+  crashed because it keeps using memory it has freed. Our first guard stopped the
+  crash in battle; one of the two runs still crashed while closing. The finished
+  guard covers that too, but has only been tested without the game.
 - Our [`wing32.dll`](WING32.md) works in Classic. There is no setup tool,
-  launcher or controller support yet. The disc's own launcher is untried.
+  launcher or controller support yet. The disc's launcher starts Ultimate at once;
+  why it skips its own menu is not known.
 - `main` carries this work since 23 December 2026.
 
 Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILITY.md).
 
 ## Next step
 
-1. Finish the baseline: fire a shot in Ultimate and listen for sound; start the
-   disc's launcher once with `wing32.dll` and the `256COLOR 640X480` setting.
+1. Confirm the finished guard: play Classic for about 90 s and close it, at least
+   three times, with `-CatchCrash`. One clean run proves little here.
 2. Begin phase 2, the setup tool.
 3. Play a Classic battle to its end.
 
@@ -90,8 +92,8 @@ All are ignored by Git.
   click first.
 - `256COLOR` can be checked without a game: a program started with it sees an
   8-bit palette display. `WIN98` asks for administrator rights.
-- **A crash inside a Windows library can still be the game's fault.** Three crashes
-  in three places had one cause. Log the game's allocations and frees before
+- **A crash inside a Windows library can still be the game's fault.** Four crashes
+  in four places had one cause. Log the game's allocations and frees before
   suspecting the library: `work/compat-lab/tools/heaplog/` holds the logger, and
   `work/compat-lab/tools/dbg.py` runs Windows' own debugger on a dump.
 - **Classic changes the primary screen to 640x480 and a crash leaves it so.** With two

@@ -29,9 +29,9 @@ support, a setup tool or launcher, and fixes for faults on current systems.
 
 | Phase | Result | State | How it is tested |
 | --- | --- | --- | --- |
-| 1. Baseline | Each program tried; needs, faults and first target known | **Mostly done**, 23 December 2026. The launcher is untried and Ultimate has not fired a shot | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
+| 1. Baseline | Each program tried; needs, faults and first target known | **Done**, 23 December 2026. Ultimate fires with sound and films; the disc's launcher starts it | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
 | 2. Setup and launcher | One tool checks the user's disc, makes a playable copy, writes the settings, adds the wrapper and `wing32.dll`, and starts either game | Not started | Automatic checks with made-up folders, including missing, changed and read-only files; then one real start of each game |
-| 3. Classic's crash | A finished Classic battle | **Cause found and fixed**, 23 December 2026: the game freed memory twice. A battle played to its end is still to do | A person, or a longer script, plays a battle to the end |
+| 3. Classic's crash | A finished Classic battle | **Cause found**, 23 December 2026: the game uses memory it has freed. The battle crash is gone in 2 runs; a crash while closing has a tested remedy that still needs a real run. A battle to its end is still to do | A person, or a longer script, plays a battle to the end |
 | 4. Controller | Both games played from the sofa with an Xbox controller | Not started | Automatic checks of the pointer movement and buttons; then a person tries the feel |
 | 5. Long play | Full battles, Practice, missions, campaign, saves, films, an unbroken hour, a second PC | Not started | A person plays; the script records faults |
 | 6. Fixes | Second-battle fault, processor use, full-screen shape and anything phase 5 finds | Not started | Each fault reproduced first, then a test without the game and one with it |
@@ -46,11 +46,11 @@ incomplete setup.
 | Decision | Reason |
 | --- | --- |
 | Support **Ultimate Battleship from the disc** first | It reaches a mission, closes cleanly, leaves the desktop alone and needs only settings and one wrapper |
-| Support Classic second, from the same setup | It is on the same disc and shares its settings. Its crash in battle is fixed by our `wing32.dll` |
+| Support Classic second, from the same setup | It is on the same disc and shares its settings. Our `wing32.dll` stops its crash in battle |
 | Use the disc's programs, not the RIP | The RIP's `Bs.exe` was altered to skip the disc check |
 | Use cnc-ddraw 7.1.0.0, downloaded from its official releases and checked by hash | It is the version tested. Its licence is MIT, so shipping it with its notice is allowed too; downloading keeps this repository to our own code |
 | Write our own `wing32.dll` | The disc's copy refuses to run beside the game, and it is Microsoft's |
-| Put the double-free guard in `wing32.dll` | Classic always loads it, so the repair needs no extra file, no edit of the game and no fixed addresses |
+| Put the freed-memory guard in `wing32.dll` | Classic always loads it, so the repair needs no extra file, no edit of the game and no fixed addresses |
 | Store settings per user, through Windows' own redirection | Needs no administrator and leaves the machine-wide settings alone. Both games were seen to read them |
 | Use Windows' `256COLOR 640X480` setting for Classic for now | It works today with no code. It changes the primary screen, and a crash leaves it changed, so the launcher must put the screen back. A window of its own may replace this later |
 | Make the controller act as mouse and keyboard | Neither game nor the launcher contains any joystick code; they read mouse and keyboard only |

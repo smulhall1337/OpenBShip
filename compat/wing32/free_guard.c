@@ -1,9 +1,13 @@
-/* Makes a second GlobalFree of the same block harmless for the program that loads this library.
+/* Makes a second free of the same block harmless for the program that loads this library.
  *
  * Classic Battleship frees 30 message buffers when DirectPlay does not start, keeps their addresses, and frees them
- * again when a battle begins. By then Windows may be using that memory, and the game crashes a little later. This keeps
- * a list of what the program itself has freed and passes a free on only if the address was handed out again since.
- * Only the program's own import table in memory is changed. If the list is ever wrong, a block is not freed.
+ * again when a battle begins. By then Windows may be using that memory, and the game crashes a little later. Even asking
+ * about an old address does damage: before it frees, the game calls GlobalHandle, and Windows then changes four bytes in
+ * front of the address, where it expects its own notes about the block.
+ *
+ * This keeps a list of what the program itself has freed. Until such an address is handed out again, freeing it does
+ * nothing and asking about it answers "no such block". Only the program's own import table in memory is changed. If the
+ * list is ever wrong, a block is not freed.
  */
 #include <windows.h>
 #include <string.h>
@@ -15,6 +19,8 @@ static CRITICAL_SECTION lock;
 static HGLOBAL (WINAPI *realAlloc)(UINT, SIZE_T);
 static HGLOBAL (WINAPI *realReAlloc)(HGLOBAL, SIZE_T, UINT);
 static HGLOBAL (WINAPI *realFree)(HGLOBAL);
+static HGLOBAL (WINAPI *realHandle)(LPCVOID);
+static SIZE_T (WINAPI *realSize)(HGLOBAL);
 
 static Node **find(void *block)
 {
@@ -35,12 +41,31 @@ static void not_in_use(void *block)
     if (!*at && (*at = HeapAlloc(nodes, HEAP_ZERO_MEMORY, sizeof **at))) (*at)->block = block;
 }
 
+/* A movable block is named by a handle and its data sits elsewhere. Handles end in 4, data addresses in 0 or 8. */
+static void *data_of(HGLOBAL block)
+{
+    void *data = NULL;
+    if (((DWORD_PTR)block & 7) == 4 && (data = GlobalLock(block))) GlobalUnlock(block);
+    return data;
+}
+
+static void given_out(HGLOBAL block)
+{
+    void *data = data_of(block);
+    in_use(block); if (data) in_use(data);
+}
+
+static void taken_back(HGLOBAL block, void *data)
+{
+    not_in_use(block); if (data) not_in_use(data);
+}
+
 /* The lock is held across the real call, so no other thread can be given the address before it is noted. */
 static HGLOBAL WINAPI guardedAlloc(UINT flags, SIZE_T size)
 {
     EnterCriticalSection(&lock);
     HGLOBAL block = realAlloc(flags, size); DWORD error = GetLastError();
-    if (block) in_use(block);
+    if (block) given_out(block);
     LeaveCriticalSection(&lock); SetLastError(error);
     return block;
 }
@@ -48,8 +73,8 @@ static HGLOBAL WINAPI guardedAlloc(UINT flags, SIZE_T size)
 static HGLOBAL WINAPI guardedReAlloc(HGLOBAL old, SIZE_T size, UINT flags)
 {
     EnterCriticalSection(&lock);
-    HGLOBAL block = realReAlloc(old, size, flags); DWORD error = GetLastError();
-    if (block) { if (block != old) not_in_use(old); in_use(block); }
+    void *data = data_of(old); HGLOBAL block = realReAlloc(old, size, flags); DWORD error = GetLastError();
+    if (block) { taken_back(old, data); given_out(block); }
     LeaveCriticalSection(&lock); SetLastError(error);
     return block;
 }
@@ -58,12 +83,30 @@ static HGLOBAL WINAPI guardedFree(HGLOBAL block)
 {
     EnterCriticalSection(&lock);
     HGLOBAL left = NULL; DWORD error = GetLastError();
-    if (block && !*find(block)) { left = realFree(block); error = GetLastError(); if (!left) not_in_use(block); }
+    if (block && !*find(block)) { void *data = data_of(block); left = realFree(block); error = GetLastError(); if (!left) taken_back(block, data); }
     LeaveCriticalSection(&lock); SetLastError(error);
     return left;
 }
 
-/* Points one import of the program at our function and returns what it pointed at before, or NULL if it has none. */
+static HGLOBAL WINAPI guardedHandle(LPCVOID block)
+{
+    EnterCriticalSection(&lock);
+    HGLOBAL handle = NULL; DWORD error = ERROR_INVALID_HANDLE;
+    if (!*find((void *)block)) { handle = realHandle(block); error = GetLastError(); }
+    LeaveCriticalSection(&lock); SetLastError(error);
+    return handle;
+}
+
+static SIZE_T WINAPI guardedSize(HGLOBAL block)
+{
+    EnterCriticalSection(&lock);
+    SIZE_T size = 0; DWORD error = ERROR_INVALID_HANDLE;
+    if (!*find(block)) { size = realSize(block); error = GetLastError(); }
+    LeaveCriticalSection(&lock); SetLastError(error);
+    return size;
+}
+
+/* Where the running program keeps the address of one kernel32 function, or NULL if it does not import it. */
 static void **slot(const char *name)
 {
     BYTE *base = (BYTE *)GetModuleHandleA(NULL);
@@ -89,10 +132,15 @@ static void redirect(void **at, void *to)
 
 void free_guard_start(void)
 {
-    void **a = slot("GlobalAlloc"), **r = slot("GlobalReAlloc"), **f = slot("GlobalFree");
+    void **a = slot("GlobalAlloc"), **r = slot("GlobalReAlloc"), **f = slot("GlobalFree"), **h = slot("GlobalHandle"), **s = slot("GlobalSize");
     if (!a || !f || !(nodes = HeapCreate(0, 0, 0))) return;       /* Nothing to guard. */
     InitializeCriticalSection(&lock);
     realAlloc = (HGLOBAL (WINAPI *)(UINT, SIZE_T))*a; realFree = (HGLOBAL (WINAPI *)(HGLOBAL))*f;
     if (r) realReAlloc = (HGLOBAL (WINAPI *)(HGLOBAL, SIZE_T, UINT))*r;
-    redirect(a, guardedAlloc); if (r) redirect(r, guardedReAlloc); redirect(f, guardedFree);
+    if (h) realHandle = (HGLOBAL (WINAPI *)(LPCVOID))*h;
+    if (s) realSize = (SIZE_T (WINAPI *)(HGLOBAL))*s;
+    redirect(a, guardedAlloc); redirect(f, guardedFree);
+    if (r) redirect(r, guardedReAlloc);
+    if (h) redirect(h, guardedHandle);
+    if (s) redirect(s, guardedSize);
 }

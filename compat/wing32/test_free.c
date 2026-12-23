@@ -22,6 +22,31 @@ static int stale_free(void)
     return kept;
 }
 
+/* Ask about an old address after someone else has filled that memory. Returns 1 if their data is unchanged, 0 if Windows
+   changed it, -1 if the memory was not reused. */
+static int stale_question(BOOL size)
+{
+    HANDLE heap = GetProcessHeap(); void *held[64]; int n = 0, result = -1; HGLOBAL a = NULL, b = NULL;
+    while (n < 60) {        /* two neighbours */
+        a = GlobalAlloc(GMEM_FIXED, SIZE); b = GlobalAlloc(GMEM_FIXED, SIZE);
+        if ((char *)b - (char *)a == SIZE + 8) break;
+        held[n++] = a; held[n++] = b; a = b = NULL;
+    }
+    if (a) {
+        GlobalFree(a); GlobalFree(b);
+        void *spare[64]; int m = 0; DWORD *other = NULL;
+        while (m < 64) { spare[m] = HeapAlloc(heap, 0, 2 * SIZE); if (spare[m++] == a) { other = a; break; } }
+        if (other) {
+            for (int i = 0; i < 2 * SIZE / 4; i++) other[i] = 0x04AE5790;
+            if (size) GlobalSize(b); else GlobalHandle(b);
+            result = 1; for (int i = 0; i < 2 * SIZE / 4; i++) if (other[i] != 0x04AE5790) result = 0;
+        }
+        while (m--) HeapFree(heap, 0, spare[m]);
+    }
+    while (n--) GlobalFree(held[n]);
+    return result;
+}
+
 static DWORD WINAPI busy(void *seed)
 {
     DWORD x = (DWORD)(DWORD_PTR)seed; DWORD bad = 0;
@@ -38,16 +63,24 @@ static DWORD WINAPI busy(void *seed)
 int main(int argc, char **argv)
 {
     HGLOBAL elsewhere = LocalAlloc(LMEM_FIXED, 77777);
-    CHECK(stale_free() == 0);                      /* Without the guard Windows really does take the memory away. */
+    /* Without the guard, Windows really does take the memory away and change the other owner's data. */
+    CHECK(stale_free() == 0); CHECK(stale_question(FALSE) == 0); printf("GlobalSize on an old address, unguarded: %d\n", stale_question(TRUE));
     if (argc < 2 || !LoadLibraryA(argv[1])) { printf("cannot load the library: %lu\n", GetLastError()); return 1; }
-    for (int i = 0; i < 20; i++) CHECK(stale_free() == 1);
+    for (int i = 0; i < 20; i++) { CHECK(stale_free() == 1); CHECK(stale_question(FALSE) == 1); CHECK(stale_question(TRUE) == 1); }
 
     /* Ordinary use is unchanged. */
     HGLOBAL a = GlobalAlloc(GPTR, 100); CHECK(a && GlobalSize(a) == 100 && !*(char *)a);
-    CHECK(GlobalFree(a) == NULL); CHECK(GlobalFree(a) == NULL); CHECK(GlobalFree(NULL) == NULL);
+    CHECK(GlobalHandle(a) == a);
+    CHECK(GlobalFree(a) == NULL); CHECK(GlobalFree(a) == NULL); CHECK(GlobalFree(NULL) == NULL); CHECK(!GlobalHandle(a) && !GlobalSize(a));
     HGLOBAL m = GlobalAlloc(GMEM_MOVEABLE, 5000); char *p = GlobalLock(m); CHECK(p && GlobalHandle(p) == m); p[4999] = 7;
     CHECK(!GlobalUnlock(m)); m = GlobalReAlloc(m, 90000, GMEM_MOVEABLE); p = GlobalLock(m); CHECK(p && p[4999] == 7); GlobalUnlock(m);
-    CHECK(GlobalFree(m) == NULL); CHECK(GlobalFree(m) == NULL);
+    p = GlobalLock(m); GlobalUnlock(m); CHECK(GlobalFree(m) == NULL); CHECK(GlobalFree(m) == NULL); CHECK(!GlobalHandle(p));
+    /* Movable and fixed blocks take turns at the same addresses. */
+    for (int i = 0; i < 2000; i++) {
+        HGLOBAL f = GlobalAlloc(GMEM_FIXED, 5000 + i % 7 * 900), h = GlobalAlloc(GHND, 5000 + i % 5 * 900); void *d = GlobalLock(h);
+        if (GlobalHandle(f) != f || GlobalHandle(d) != h || GlobalSize(h) < 5000) { CHECK(!"mixed blocks"); break; }
+        GlobalUnlock(h); if (i & 1) { GlobalFree(f); GlobalFree(h); } else { GlobalFree(h); GlobalFree(f); }
+    }
     /* A block that is given out again can be freed again, so nothing leaks. */
     HeapSetInformation(GetProcessHeap(), HeapEnableTerminationOnCorruption, NULL, 0);
     MEMORYSTATUS before, after; GlobalMemoryStatus(&before);
