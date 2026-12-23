@@ -74,7 +74,9 @@ All are ignored by Git.
 | `work/compat-lab/tools/`, `*.py`, `summary.ps1`, `bship.asm` | Settings writer, cabinet reader, dump reader, run summary, Classic's disassembly |
 | `work/compat-lab/downloads/` | The pinned cnc-ddraw download |
 | `work/tools/` | The pinned compiler |
-| Everything else in `work/`, `build/`, `outputs/` | The paused reconstruction's research: about 120 GB, only on this PC |
+| `work/reverse-engineering/` | [The research archive](reverse-engineering/README.md#local-archive): about 126 GB, only on this PC |
+| `build/current/` | The last C# program and its settings |
+| `build/research446`, `work/defender-463`, `outputs/Battleship-Startup-464.zip` | Quarantined. Do not open, rename or move |
 
 ## Lessons
 

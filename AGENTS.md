@@ -34,8 +34,8 @@ Rules:
 - Report what was seen, how often, and what is still a guess.
 - Keep personal details, local user paths and credentials out of tracked files
   and web requests.
-- Never weaken Windows Defender. Leave the Check455, research446 and archive464
-  quarantine alone. Keep at least 3 GB of disk space free.
+- Never weaken Windows Defender. Leave the quarantined `build/research446`,
+  `work/defender-463` and `outputs/Battleship-Startup-464.zip` alone. Keep at least 3 GB of disk space free.
 - `docs/` itself is for current work. Facts about the original programs go in
   `docs/reverse-engineering/`, with the program's name and hash.
 - Update the documents, handoff included, in the same commit as the work. Record decisions and
@@ -50,6 +50,7 @@ goes to `build/compat/`.
 `src/` stopped at v0.216 and private entry 393. Start with
 [docs/reconstruction/README.md](docs/reconstruction/README.md) for the program and
 [docs/reverse-engineering/README.md](docs/reverse-engineering/README.md) for the
-findings. Do not resume it, delete it or rewrite its findings. About 11,300
-private scripts and the sealed packages expect `src/`, `work/`, `build/` and
-`outputs/` where they are, so leave those names and places alone.
+findings. Do not resume it, delete it or rewrite its findings. Its raw research is
+in the local archive `work/reverse-engineering/`; keep names there, and use
+`scripts/Use-ArchivePath.ps1` when an old path is needed. `src/` stays where it is,
+because old scripts read it.

@@ -65,14 +65,17 @@ sizes.
 
 ## What depends on current paths
 
-- `Setup.ps1`, `Build.ps1`, `Launch.cmd` and `scripts/Prepare-Assets.ps1`
+- `Setup.ps1`, `Build.ps1`, `Launch.cmd` (since moved to
+  `scripts/reconstruction/`) and `scripts/Prepare-Assets.ps1`
   expect `src/`, `scripts/` and `build/current` beside them.
 - About 11,300 private scripts sit in `work/analysis-tools`. Some 7,700 find the
   repository from their own location, 1,600 read `work/reference-rip` or
   `work/reference-ddraw`, 600 read `src/`, and 1,400 contain an absolute path.
 - Sealed packages record `work/` and `build/` paths with hashes. They are frozen.
 
-So `src/`, `work/`, `build/` and `outputs/` keep their names and places.
+So `src/` keeps its place. The three local folders have since moved into one
+archive that repeats their layout; see
+[its description](reverse-engineering/README.md#local-archive).
 
 ## Uncommitted or unpushed work
 
