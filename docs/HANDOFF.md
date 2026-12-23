@@ -27,6 +27,11 @@ Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILI
 
 Steps 1 and 2 take over the screen. Ask the user before each batch of runs.
 
+Waiting for the user: more real-game runs, whether to shrink the
+[archive](reverse-engineering/README.md#local-archive), and pushing or merging this
+branch. Until it is merged, `main` still carries the old rules, which say to push
+automatically. They no longer apply.
+
 ## Commands
 
 From the repository's root, in PowerShell 7:

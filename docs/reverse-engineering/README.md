@@ -41,4 +41,18 @@ pwsh -File scripts/Use-ArchivePath.ps1 work/analysis-tools -Remove   # takes the
 quarantined `build/research446`, `work/defender-463` and
 `outputs/Battleship-Startup-464.zip`, which must not be opened, renamed or moved.
 
+**Hashes and space.** `manifest.tsv.gz` holds the SHA-256, size, time and path of
+all 815,359 files, recorded on 23 December 2026. Check the archive against it with
+`pwsh -File scripts/Compact-Archive.ps1 -Step Verify` (about 15 minutes). Measured
+the same day, in units of 1,073,741,824 bytes:
+
+| Choice | On disk | Basis |
+| --- | --- | --- |
+| Leave as it is | 113 GB | Measured |
+| Store identical files once (`Merge`) | 44 GB | Measured: 531,888 repeats |
+| Also compress them (`Compress`) | About 20 GB | Estimated from a sample |
+
+`Merge` replaces repeats with links to one stored copy, so afterwards the files
+must be read-only (`Protect`). Neither has been done; ask the user first.
+
 `root/Complete-Git-Checkpoint.ps1` pushes to GitHub by itself. Do not run it.
