@@ -27,9 +27,7 @@ Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILI
 
 Steps 1 and 2 take over the screen. Ask the user before each batch of runs.
 
-Waiting for the user: more real-game runs, whether to shrink the
-[archive](reverse-engineering/README.md#local-archive), and pushing or merging this
-branch. Until it is merged, `main` still carries the old rules, which say to push
+Waiting for the user: more real-game runs, and pushing or merging this branch. Until it is merged, `main` still carries the old rules, which say to push
 automatically. They no longer apply.
 
 ## Commands
@@ -79,7 +77,7 @@ All are ignored by Git.
 | `work/compat-lab/tools/`, `*.py`, `summary.ps1`, `bship.asm` | Settings writer, cabinet reader, dump reader, run summary, Classic's disassembly |
 | `work/compat-lab/downloads/` | The pinned cnc-ddraw download |
 | `work/tools/` | The pinned compiler |
-| `work/reverse-engineering/` | [The research archive](reverse-engineering/README.md#local-archive): about 126 GB, only on this PC |
+| `work/reverse-engineering/` | [The research archive](reverse-engineering/README.md#local-archive): one compressed file, 13.0 GB, only on this PC |
 | `build/current/` | The last C# program and its settings |
 | `build/research446`, `work/defender-463`, `outputs/Battleship-Startup-464.zip` | Quarantined. Do not open, rename or move |
 

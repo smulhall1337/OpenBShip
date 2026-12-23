@@ -8,7 +8,7 @@ work/reverse-engineering/work, /build and /outputs. Its scripts were frozen with
 puts a link at the old place: a junction for a folder, a hard link for a file. Nothing is copied, so a
 change made through the link changes the archive. -Remove takes the link away, never the archived item.
 .EXAMPLE
-pwsh -File scripts/Use-ArchivePath.ps1 work/analysis-tools, build/research5624
+pwsh -File scripts/Use-ArchivePath.ps1 work/analysis-tools
 .EXAMPLE
 pwsh -File scripts/Use-ArchivePath.ps1 work/analysis-tools -Remove
 #>
@@ -20,7 +20,7 @@ foreach ($old in $Path) {
     $link = Join-Path $Root $Matches[1] $Matches[2]
     $kept = Join-Path $Root 'work/reverse-engineering' $Matches[1] $Matches[2]
     $kept = [IO.Path]::GetFullPath($kept); $link = [IO.Path]::GetFullPath($link)
-    if (-not (Test-Path -LiteralPath $kept)) { throw "Not in the archive: $old" }
+    if (-not (Test-Path -LiteralPath $kept)) { throw "Not unpacked, or never archived: $old. Try first: pwsh -File scripts/Pack-Archive.ps1 -Step Restore -Item $old" }
     $folder = Test-Path -LiteralPath $kept -PathType Container
     $there = Get-Item -LiteralPath $link -Force -ErrorAction Ignore
     $ours = $there -and $(if ($folder) { $there.LinkType -eq 'Junction' -and $there.LinkTarget -eq $kept }

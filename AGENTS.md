@@ -51,6 +51,7 @@ goes to `build/compat/`.
 [docs/reconstruction/README.md](docs/reconstruction/README.md) for the program and
 [docs/reverse-engineering/README.md](docs/reverse-engineering/README.md) for the
 findings. Do not resume it, delete it or rewrite its findings. Its raw research is
-in the local archive `work/reverse-engineering/`; keep names there, and use
+in one local file, `work/reverse-engineering/research.tar.zst`, with no other copy: never
+delete or replace it. Take items out with `scripts/Pack-Archive.ps1 -Step Restore`, and use
 `scripts/Use-ArchivePath.ps1` when an old path is needed. `src/` stays where it is,
 because old scripts read it.
