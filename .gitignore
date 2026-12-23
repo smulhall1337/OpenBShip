@@ -6,13 +6,13 @@
 !/CLAUDE.md
 !/GEMINI.md
 !/README.md
-!/Setup.ps1
-!/Build.ps1
-!/Launch.cmd
 !/src/
 !/src/*.cs
 !/scripts/
 !/scripts/*.ps1
+!/scripts/reconstruction/
+!/scripts/reconstruction/*.ps1
+!/scripts/reconstruction/Launch.cmd
 !/scripts/assets.csv
 !/scripts/programs.csv
 !/docs/

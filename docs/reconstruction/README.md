@@ -18,8 +18,8 @@ Supply an extracted English game folder containing `Bs.exe`, `GRAPHICS`, `LWEBS`
 ```powershell
 git clone https://github.com/smulhall1337/OpenBShip.git
 cd OpenBShip
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Setup.ps1 -OriginalRoot "C:\Games\Battleship"
-.\Launch.cmd
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconstruction\Setup.ps1 -OriginalRoot "C:\Games\Battleship"
+.\scripts\reconstruction\Launch.cmd
 ```
 
 Replace `C:\Games\Battleship` with your extracted game folder. Setup copies and verifies 1,614 assets, including the 121 supplied SCN maps and WORLDDOM.FLT, extracts 50 runtime resources, and builds `build\current\BattleshipLab.exe`. It preserves the supplied files. The rebuild does not require an ISO mount, original installer, registry changes or administrator setup.
@@ -32,10 +32,10 @@ B9A8AEFD1E5CED839670DF69B47C596175F38A3C99E33E584FFDD32D2006A569
 
 The disc installer contains a different, unsupported 401,408-byte `Bs.exe` and a separate `BShip.Exe`. Setup checks the hash and stops with an error if `Bs.exe` is not the supported file.
 
-After setup, double-click **Launch.cmd**. To rebuild edited source:
+After setup, double-click `scripts\reconstruction\Launch.cmd`. To rebuild edited source:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconstruction\Build.ps1
 ```
 
 ### Updating an existing checkout
@@ -103,7 +103,7 @@ Do not attach original game files.
 - `src/`: canonical maintained C# source.
 - `docs/`: studies, validation and progress, plus contributor documentation (onboarding, methodology and the current handoff).
 - `scripts/`: asset manifests and preparation/extraction scripts.
-- `Setup.ps1`, `Build.ps1`, `Launch.cmd`: reproducible setup, build and launch.
+- `scripts/reconstruction/` (`Setup.ps1`, `Build.ps1`, `Launch.cmd`): reproducible setup, build and launch.
 - `build/`: ignored generated runtime and local settings.
 - `work/`: ignored analysis recipes, native evidence and intermediate files.
 - `outputs/`: ignored local guides, reports and checked recovery archives.
@@ -117,3 +117,26 @@ Original media, binaries, user settings, historical builds and research artifact
 - [docs/PROGRESS.md](PROGRESS.md): what is reconstructed, by system, with coverage measures.
 - For contributors: [AGENTS.md](OLD-RULES.md), [docs/LLM-ONBOARDING.md](LLM-ONBOARDING.md), [docs/METHODOLOGY.md](../reverse-engineering/METHODOLOGY.md) and [docs/HANDOFF.md](HANDOFF.md).
 - To hand the project to another LLM: [docs/HANDOFF-PROMPT.md](HANDOFF-PROMPT.md), a paste-ready prompt with links to the relevant docs.
+
+On 23 December 2026 the setup, build and launch scripts moved to
+`scripts/reconstruction/`. A fresh setup from there passed the same self-check as
+before the move, line for line: 894 passed, 0 failed, 125 skipped for want of
+private research data. It takes about 15 minutes.
+
+## Code nothing uses
+
+A name search on 23 December 2026 found these in `src/` with no other mention.
+They are listed, not removed, because the paused source stays as it was tested.
+`InspectAssets` may be a separate entry point.
+
+| Name | File |
+| --- | --- |
+| `InspectAssets` | `src/InspectAssets.cs` |
+| `CopyLastCreatedSlots` | `src/PracticeAircraftOrderStudyState.cs` |
+| `CopySecondaryObjects` | `src/PracticeAircraftWorldStudyState.cs` |
+| `CanFireAtKind2` | `src/PracticeFiringEligibility.cs` |
+| `EaseOnce` | `src/PracticeMode6Camera.cs` |
+| `CopyPlanes` | `src/PracticeScaleCommandState.cs` |
+| `CopyLastLaunchSlots` | `src/PracticeTimedStudyState.cs` |
+| `RegisterMetadata` | `src/PracticeUiFont.cs` |
+| `FleetLabel` | `src/Presentation.cs` |

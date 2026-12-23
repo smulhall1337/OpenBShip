@@ -38,6 +38,7 @@
 | `docs/VALIDATION.md` | [docs/reconstruction/VALIDATION.md](reconstruction/VALIDATION.md) |
 | `docs/METHODOLOGY.md` | [docs/reverse-engineering/METHODOLOGY.md](reverse-engineering/METHODOLOGY.md) |
 | `docs/STUDIES.md` | [docs/reverse-engineering/STUDIES.md](reverse-engineering/STUDIES.md) |
+| `Setup.ps1`, `Build.ps1`, `Launch.cmd` | `scripts/reconstruction/` |
 
 `README.md`, `AGENTS.md` and `docs/HANDOFF.md` now hold new pages for the current
 work. Private notes written before this date mean the old ones.

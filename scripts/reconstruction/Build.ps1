@@ -1,13 +1,15 @@
 param()
 $ErrorActionPreference='Stop'
-$output=Join-Path $PSScriptRoot 'build\current'
+# The repository's root is two folders up.
+$root=Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$output=Join-Path $root 'build\current'
 $executable=Join-Path $output 'BattleshipLab.exe'
 $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
 if(!(Test-Path -LiteralPath $compiler)){throw 'The Windows .NET Framework 4.x C# compiler is required.'}
 foreach($process in @(Get-Process -Name BattleshipLab -ErrorAction SilentlyContinue)){
  if($process.Path -eq $executable){throw 'Close this build before rebuilding. No game was terminated.'}
 }
-$sources=@(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -File -Filter '*.cs' | Sort-Object Name | ForEach-Object {$_.FullName})
+$sources=@(Get-ChildItem -LiteralPath (Join-Path $root 'src') -File -Filter '*.cs' | Sort-Object Name | ForEach-Object {$_.FullName})
 if(!$sources.Count){throw 'No C# source files found in src.'}
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 # A response file avoids Windows' command-line limit in long checkout paths.
