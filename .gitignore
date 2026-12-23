@@ -14,7 +14,12 @@
 !/scripts/assets.csv
 !/scripts/programs.csv
 !/docs/
-!/docs/*.md
+!/docs/**/
+!/docs/**/*.md
+
+# Add-ons for the original programs.
+!/compat/
+!/compat/**
 
 # Generated builds, original media, settings, research and comparison packages.
 /build/
