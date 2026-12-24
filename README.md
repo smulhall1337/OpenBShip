@@ -19,7 +19,7 @@ faults. The original programs still do the playing.
 | Battle | A practice mission runs, with orders and missiles; longer play is untested | Plays without a fault for the 100 seconds tested; a full battle is untested |
 | Sound | Yes | Yes |
 | Controller | Planned | Planned |
-| Setup tool | Planned | Planned |
+| Setup tool | Disc check and copy built | Disc check and copy built |
 
 Tested on one PC with Windows 11 and Intel graphics. See the
 [test results](docs/ORIGINAL-GAME-COMPATIBILITY.md) and the

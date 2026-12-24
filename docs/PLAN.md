@@ -30,7 +30,7 @@ support, a setup tool or launcher, and fixes for faults on current systems.
 | Phase | Result | State | How it is tested |
 | --- | --- | --- | --- |
 | 1. Baseline | Each program tried; needs, faults and first target known | **Done**, 23 December 2026 | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
-| 2. Setup and launcher | One tool checks the user's disc, makes a playable copy, writes the settings, adds the wrapper and `wing32.dll`, and starts either game | **Next**, not started | Automatic checks with made-up folders, including missing, changed and read-only files; then one real start of each game |
+| 2. Setup and launcher | One tool checks the user's disc, makes a playable copy, writes the settings, adds the wrapper and `wing32.dll`, and starts either game | **In progress**. Disc check, copy and libraries built. Settings and launch are next | Automatic checks with made-up folders, including missing, changed and read-only files; then one real start of each game |
 | 3. Classic's crash | A finished Classic battle | **Crash fixed**, 23 December 2026: the game used memory it had freed. No crash in 4 of 4 runs. A battle to its end is still to do | A person, or a longer script, plays a battle to the end |
 | 4. Controller | Both games played from the sofa with an Xbox controller | Not started | Automatic checks of the pointer movement and buttons; then a person tries the feel |
 | 5. Long play | Full battles, Practice, missions, campaign, saves, films, an unbroken hour, a second PC | Not started | A person plays; the script records faults |
@@ -45,9 +45,9 @@ incomplete setup.
 
 | The tool must | What is known |
 | --- | --- |
-| Check the user's disc | Identify the cabinet and the three programs by [hash](reverse-engineering/ORIGINAL-PROGRAMS.md). Refuse the RIP's altered `Bs.exe` |
-| Make a playable copy | The programs exist only inside `data1.cab`, an old cabinet format that common tools reject. A scratch reader, `work/compat-lab/extract_disc.py`, unpacked all 1,121 files; the tool needs its own, tested one |
-| Add the libraries | cnc-ddraw as `ddraw.dll`, checked against the hash below, with `windowed=true`. Our `wing32.dll` beside `BShip.Exe` and in `Launcher\` |
+| Check the user's disc | Built. `Setup-Original.ps1` checks the cabinet and the three programs by [hash](reverse-engineering/ORIGINAL-PROGRAMS.md) and requires the disc's `GRAPHICS` folder. Only the examined pressing is accepted |
+| Make a playable copy | Built. The reader in `compat/setup/` opens the verified `data1.cab` and publishes a new folder after verifying the copy. 1,120 unmodified files matched the earlier extraction; the original WinG library is omitted |
+| Add the libraries | Built. Setup takes the pinned cnc-ddraw ZIP as input and checks both its hash and that of `ddraw.dll`. It sets `windowed=true` and adds our built `wing32.dll` beside `BShip.Exe` and in `Launcher\` |
 | Write the settings | The [values each game needs](ORIGINAL-GAME-COMPATIBILITY.md#settings), per user. Only a 32-bit program without a manifest gets Windows' redirection. `GRAPATH` names the disc's drive; the others are relative to the game's folder |
 | Start either game | From the game's own folder: `Bs.exe`, or `BShip.Exe launch` with `256COLOR 640X480` |
 | Clean up | Put every screen's mode back when Classic ends, however it ends. Offer to remove what it added |
@@ -76,6 +76,7 @@ Still open, to settle while building it:
 | Use Windows' `256COLOR 640X480` setting for Classic for now | It works today with no code. It changes the primary screen, and a crash leaves it changed, so the launcher must put the screen back. A window of its own may replace this later |
 | Make the controller act as mouse and keyboard | Neither game nor the launcher contains any joystick code; they read mouse and keyboard only |
 | Build 32-bit code with a pinned, portable Zig compiler | The games load only 32-bit libraries. It needs no Visual Studio and is checked by hash |
+| Use PowerShell 7.4 or newer with a C# cabinet reader for development setup | Uses the runtime's SHA-256, ZIP and deflate support and runs without the 1997 installer. How to package the eventual launcher is still open |
 | Pause the C# reconstruction at v0.216 | Running the originals gives both complete games sooner. The findings stay useful |
 
 ## Pinned downloads

@@ -14,8 +14,10 @@ Updated 24 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
 - **The disc's launcher** started Ultimate at once in its only run. Why it skips its
   own menu is not known.
 - **Built:** [`wing32.dll`](WING32.md) (107 checks), a crash catcher for tests
-  (17 checks) and the test scripts. **Not started:** the setup tool, a launcher of our
-  own, and controller support.
+  (17 checks), and the disc check and copy stage of setup (9 checks with the disc).
+  The setup output matched all 1,120 unchanged files from the earlier extraction
+  and includes the verified cnc-ddraw library and our two `wing32.dll` copies.
+  The settings writer, launcher and controller support are still to do.
 - Phase 1 is done. In phase 3 the crash is fixed, but no battle has been played to its
   end. 20 real-game runs so far; none is approved or waiting.
 - `main` carries this work. New work is committed on
@@ -25,10 +27,10 @@ Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILI
 
 ## Next step
 
-1. **Phase 2, the setup tool and launcher.** [The plan](PLAN.md#phase-2-in-detail)
-   lists what it must do, what is known and what is open. Most of it can be written
-   and tested without starting a game. Begin with checking the disc and making the
-   playable copy.
+1. **Phase 2, settings and launcher.** [The plan](PLAN.md#phase-2-in-detail)
+   lists the remaining work. Write and check the per-user settings with a 32-bit
+   helper, then add game selection and screen restoration. The prepared folder has
+   the executables and libraries. A real launch from that folder is still to do.
 2. Play a Classic battle to its end, and a longer Ultimate mission. This needs the
    user's approval and the screen.
 
@@ -52,6 +54,13 @@ pwsh -File scripts/Build-Compat.ps1 -GetCompiler   # once: downloads the pinned 
 pwsh -File scripts/Build-Compat.ps1                # build and test the add-ons
 pwsh -File scripts/Test-Docs.ps1                   # check the documents' links
 
+# Disc check and preparation. These do not start the games.
+# $disc is the disc root, mounted image root, or a complete disc folder.
+pwsh -File scripts/Setup-Original.ps1 -DiscRoot $disc
+pwsh -File scripts/Setup-Original.ps1 -DiscRoot $disc -Destination work/compat-lab/game-prepared `
+  -WrapperZip work/compat-lab/downloads/cnc-ddraw-7.1.0.0.zip -Wing32 build/compat/wing32/wing32.dll
+pwsh -File scripts/Test-OriginalSetup.ps1 -ScratchRoot work/compat-lab -DiscRoot $disc
+
 # Real-game tests. These take over the screen.
 pwsh -File scripts/Test-OriginalLaunch.ps1 -GameDir work/compat-lab/game-disc -Exe Bs.exe `
   -OutDir work/compat-lab/tests/<new name> -Seconds 50 -Activate -Clicks '3:600x20,5:320x240,9:75x445,15:75x445'
@@ -63,6 +72,12 @@ pwsh -File scripts/Test-OriginalLaunch.ps1 -GameDir work/compat-lab/game-disc -E
 The first runs Ultimate into "Clash At Sea". The second runs Classic to its first
 shot. `-CommandFile <file>` accepts more clicks and keys while the game runs, so
 an agent can look at a picture and answer it.
+
+Setup needs PowerShell 7.4 or newer. Choose a new destination under an existing
+folder. Setup publishes it after extraction and verification. If a write fails
+after staging begins, setup reports the staging folder. The tests retain their
+fixtures in the scratch folder. Omit `-DiscRoot` from `Test-OriginalSetup.ps1` to
+run the seven checks that need no original media.
 
 ### Before and after a real-game batch
 
@@ -86,6 +101,7 @@ All are ignored by Git.
 | `work/compat-lab/game-disc/` | Playable copy made from the disc: both games, the launcher, cnc-ddraw, our `wing32.dll` |
 | `work/compat-lab/game-rip/` | Copy of the RIP. Not used |
 | `work/compat-lab/disc-files/` | The 1,121 files unpacked from the disc's cabinet, unchanged |
+| `work/compat-lab/setup-verified-*/` | Copy prepared by `Setup-Original.ps1` and checked against the earlier extraction |
 | `work/compat-lab/tests/` | One folder per run: results, pictures |
 | `work/compat-lab/tools/` | Settings writer (`setv`), crash dump debugger (`dbg.py`), allocation logger (`heaplog/`), Classic test run (`classic-run.ps1`) |
 | `work/compat-lab/*.py`, `summary.ps1` | Cabinet reader (`extract_disc.py`), dump reader, run summary |

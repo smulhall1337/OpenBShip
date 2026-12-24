@@ -46,11 +46,14 @@ STATE ON 24 DECEMBER 2026 (check it, do not assume it)
   freeing it; wing32.dll guards that.
 - Not tested: a battle or mission to its end, saves, multiplayer, more than 100
   seconds, a second PC, the launcher's own menu.
-- No setup tool, launcher of our own or controller support exists yet.
+- Setup checks the pinned disc and three programs and makes a verified copy
+  with cnc-ddraw and our wing32.dll. Settings, launch and controller support
+  are still to do.
 
 NEXT STEP
-Phase 2, the setup tool and launcher. Begin with checking the user's disc and
-making the playable copy. Both can be written and tested without starting a game.
+Phase 2, per-user settings and the launcher. Build the settings writer, then
+add game selection and screen restoration. Follow docs/HANDOFF.md for the
+setup command and run its tests. Ask before starting either game.
 
 RULES THAT ARE EASY TO BREAK
 - Ask the user first before: deleting anything, replacing files with links,
