@@ -30,7 +30,7 @@ support, a setup tool or launcher, and fixes for faults on current systems.
 | Phase | Result | State | How it is tested |
 | --- | --- | --- | --- |
 | 1. Baseline | Each program tried; needs, faults and first target known | **Done**, 23 December 2026 | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
-| 2. Setup and launcher | Check the user's disc, make a playable copy, add compatibility libraries and launch either game with the right settings | **Both games started through the launcher**. Ultimate's per-user registry comparison and Classic's movie warning need follow-up | Setup checks with synthetic folders and the owner's disc. Launcher checks with stand-ins and one real start of each game |
+| 2. Setup and launcher | Check the user's disc, make a playable copy, add compatibility libraries and launch either game with the right settings | **Both games started through the launcher**. Ultimate's repeat restored its per-user settings. Classic's media settings were corrected and need a game check | Setup checks with synthetic folders and the owner's disc. Launcher checks with stand-ins and real starts of each game |
 | 3. Classic's crash | A finished Classic battle | **Crash fixed**, 23 December 2026: the game used memory it had freed. No crash in 4 of 4 runs. A battle to its end is still to do | A person, or a longer script, plays a battle to the end |
 | 4. Controller | Both games played from the sofa with an Xbox controller | Not started | Automatic checks of the pointer movement and buttons; then a person tries the feel |
 | 5. Long play | Full battles, Practice, missions, campaign, saves, films, an unbroken hour, a second PC | Not started | A person plays; the script records faults |
@@ -45,10 +45,10 @@ incomplete setup.
 
 | The tool must | What is known |
 | --- | --- |
-| Check the user's disc | Built. `Setup-Original.ps1` checks the cabinet and the three programs by [hash](reverse-engineering/ORIGINAL-PROGRAMS.md) and requires the disc's `GRAPHICS` folder. Only the examined pressing is accepted |
+| Check the user's disc | Built. `Setup-Original.ps1` checks the cabinet and the three programs by [hash](reverse-engineering/ORIGINAL-PROGRAMS.md) and requires the five media folders used from the disc. Only the examined pressing is accepted |
 | Make a playable copy | Built. The reader in `compat/setup/` opens the verified `data1.cab` and publishes a new folder after verifying the copy. 1,120 unmodified files matched the earlier extraction; the original WinG library is omitted |
 | Add the libraries | Built. Setup takes the pinned cnc-ddraw ZIP as input and checks both its hash and that of `ddraw.dll`. It sets `windowed=true` and adds our built `wing32.dll` beside `BShip.Exe` and in `Launcher\` |
-| Write the settings | Built. The 32-bit helper verifies the seven [per-user values](ORIGINAL-GAME-COMPATIBILITY.md#settings) in Windows' virtual store and through the legacy registry key. `GRAPATH` uses the disc drive and `PALFILE` uses the prepared game's drive |
+| Write the settings | Built. The 32-bit helper verifies the seven [per-user values](ORIGINAL-GAME-COMPATIBILITY.md#settings) in Windows' virtual store and through the legacy registry key. Five media paths use the disc drive. `BSDIR` and `PALFILE` use the prepared game's folder |
 | Start either game | Built. `Start-Original.ps1` offers a choice or takes `-Game`, validates the mounted disc and the prepared executables, then uses the game's own folder. Classic gets `launch` and `256COLOR 640X480` |
 | Clean up | Built. The helper restores the previous per-user values after the session. The launcher saves and verifies the mode of each attached display around a Classic session, including a handoff to the disc launcher. Registry tests passed on the desktop account, and normal exit, abnormal exit, failed start, handoff, and display restoration were checked with stand-ins |
 
@@ -64,11 +64,11 @@ Still open, to settle while building it:
 - What happens when Classic goes back to the disc's launcher from its menu. From its
   code it starts `Launcher\BShipL.exe relaunch`.
 - Why Ultimate's whole per-user registry snapshot differed after its first real
-  launcher run. The seven setup values were present during play. The later
-  helper-only check and the Classic run preserved their starting values.
-- Why Classic warned about the CD for movies when the owned image was on the
-  second CD-ROM drive. The session reached a battle after the warning was
-  acknowledged and both displays returned to their initial modes.
+  launcher run. It did not recur on the recorded repeat, which started with
+  six existing per-user values and preserved all of them.
+- Whether Classic plays its movies with the corrected paths to the mounted
+  disc. All five media folders were reachable through the corrected settings
+  without starting the game.
 - Desktop restoration after an abnormal game exit through the launcher. The
   stand-in tests passed. Classic's real launcher run closed normally.
 - How to package the launcher for release. The current launcher is a PowerShell

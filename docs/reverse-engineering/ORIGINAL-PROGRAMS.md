@@ -51,6 +51,7 @@ These come from the one disc examined. Another pressing may differ.
 | --- | --- | --- |
 | Refuses a second copy of itself (mutex `Battleship`) | `0041D529` | Read |
 | Reads `PALFILE`, then uses that file's folder for `Data`, `Menu` and others | `0041D59B` | Read; the setting was seen to work |
+| Reads `HWebPath`, `LWebPath` and `SFXPATH` for its movie and effects paths | `004F386D`, `004F38CE`, `004F3939` | Read. The matching loose folders are present on the disc and absent from the cabinet |
 | That folder is copied to a 56-byte space, with pointers right after it | `00545178` to `005451B0` | Read |
 | Without `PALFILE` it searches every folder of each fixed drive for `BSHIP.PAL` | `0042640E`, `004A7C1D` | Seen |
 | The search ignores a failed change of folder, so a folder it may not enter is searched again and again. Each level writes three more spaces to a 500-byte space | `004A7BAD`, `004A752A` | Seen: 161 levels in the crash dump |

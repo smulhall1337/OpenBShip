@@ -219,9 +219,15 @@ int wmain(int argc, wchar_t **argv)
     const wchar_t *key = L"Software\\Hasbro_Interactive\\Battleship";
 #endif
     wchar_t graphics[] = L"X:\\GRAPHICS";
-    graphics[0] = argv[2][0];
+    wchar_t high_movies[] = L"X:\\HWEBS";
+    wchar_t low_movies[] = L"X:\\LWEBS";
+    wchar_t picture_in_picture[] = L"X:\\PINP";
+    wchar_t sound_effects[] = L"X:\\SFX";
+    wchar_t *disc_paths[] = { graphics, high_movies, low_movies, picture_in_picture, sound_effects };
+    for (size_t i = 0; i < ARRAYSIZE(disc_paths); i++)
+        disc_paths[i][0] = argv[2][0];
     wchar_t palette[] = L"X:.\\Bship.pal";
     palette[0] = argv[1][0];
-    const wchar_t *values[] = { L".", graphics, L".\\HWEBS", L".\\LWEBS", palette, L".\\PINP", L".\\SFX" };
+    const wchar_t *values[] = { L".", graphics, high_movies, low_movies, palette, picture_in_picture, sound_effects };
     return configure(key, values);
 }

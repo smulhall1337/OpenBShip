@@ -14,7 +14,7 @@ Updated 24 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
 - **The disc's launcher** started Ultimate at once in its only run. Why it skips its
   own menu is not known.
 - **Built:** [`wing32.dll`](WING32.md) (107 checks), a crash catcher for tests
-  (17 checks), setup (9 checks with the disc), and the launcher (20 checks in the
+  (17 checks), setup (10 checks with the disc), and the launcher (20 checks in the
   desktop account).
   The setup output matched all 1,120 unchanged files from the earlier extraction
   and includes the verified cnc-ddraw library and our two `wing32.dll` copies.
@@ -26,9 +26,15 @@ Updated 24 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
   the battle board after a CD movie warning. Both sessions returned success and
   both displays matched their initial modes. Classic's registry comparison
   matched. Ultimate's full per-user comparison differed even though the
-  temporary disc path and palette value were gone.
+  temporary disc path and palette value were gone. The repeat Ultimate run
+  reached the same mission and its saved registry and display snapshots matched
+  byte for byte after 60.1 s.
+- **Media settings:** The cabinet omits the loose disc folders for movies,
+  effects and picture-in-picture assets. The helper now points all five media
+  paths to the verified disc. A production-helper check reached all five
+  folders. A Classic game check is pending.
 - Phase 1 is done. In phase 3 the crash is fixed, but no battle has been played to its
-  end. There have been 22 real-game runs, including two through OpenBShip's
+  end. There have been 23 real-game runs, including three through OpenBShip's
   launcher.
 - Phase 2 implementation is on `compat/original-on-modern-windows`. Fast-forward
   `main` after approval to push.
@@ -37,10 +43,10 @@ Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILI
 
 ## Next step
 
-1. **Phase 2, follow-up.** Compare each per-user value before and after a repeat
-   Ultimate run and retain both snapshots. For Classic, investigate the CD
-   movie warning with the verified image mounted. The prior batch used the
-   second CD-ROM drive. Ask before another run.
+1. **Phase 2, follow-up.** Try Classic with the corrected disc paths, capture the
+   transition from Setup to the battle board, and check whether the CD movie
+   warning still appears. Compare all per-user values and display modes after
+   the session. Ask before another run.
 2. Play a Classic battle to its end, and a longer Ultimate mission. This needs the
    user's approval and the screen.
 
@@ -125,6 +131,7 @@ All are ignored by Git.
 | `work/compat-lab/setup-verified-*/` | Copy prepared by `Setup-Original.ps1` and checked against the earlier extraction |
 | `work/compat-lab/tests/` | One folder per run: results, pictures |
 | `work/compat-lab/tests/phase2-launcher-*/` | Observations and screenshots from the first launcher batch, including every display mode before, during and after |
+| `work/compat-lab/tests/phase2-ultimate-registry-*/` | The Ultimate repeat, with separate machine-wide, per-user and display snapshots from before and after play |
 | `work/compat-lab/tools/` | Settings writer (`setv`), crash dump debugger (`dbg.py`), allocation logger (`heaplog/`), Classic test run (`classic-run.ps1`) |
 | `work/compat-lab/*.py`, `summary.ps1` | Cabinet reader (`extract_disc.py`), dump reader, run summary |
 | `work/compat-lab/bship.asm`, `bshipl.asm` | Disassembly of Classic and the launcher |

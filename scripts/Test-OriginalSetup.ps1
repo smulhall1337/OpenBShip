@@ -84,6 +84,15 @@ if ($DiscRoot) {
     } 'The destination already exists'
     if ((Get-FileHash -LiteralPath $cabinetPath).Hash -ne $hashBefore) { throw 'Setup overwrote the read-only destination.' }
     $checks++
+
+    if ($disk.AvailableFreeSpace -lt (3GB + 56MB)) { throw 'Insufficient space for an incomplete-disc fixture.' }
+    $partialDisc = Join-Path $scratch 'partial-disc'
+    $null = New-Item -ItemType Directory -Path (Join-Path $partialDisc 'GRAPHICS')
+    $null = New-Item -ItemType Directory -Path (Join-Path $partialDisc 'HWEBS')
+    [IO.File]::WriteAllText((Join-Path $partialDisc 'GRAPHICS/test.txt'), 'Fixture')
+    Copy-Item -LiteralPath (Join-Path $DiscRoot 'data1.cab') -Destination $partialDisc
+    Assert-Throws { & $setup -DiscRoot $partialDisc } 'disc root is missing files in HWEBS'
+    $checks++
 }
 
 "Original setup: $checks checks, 0 failed. Scratch folder: $scratch"

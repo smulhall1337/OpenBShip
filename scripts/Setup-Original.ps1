@@ -55,8 +55,12 @@ $disc = Get-Item -LiteralPath $DiscRoot -ErrorAction SilentlyContinue
 if ($disc -isnot [IO.DirectoryInfo]) { throw 'DiscRoot must be an existing disc root folder.' }
 $cabinetPath = Join-Path $disc.FullName 'data1.cab'
 $cabinetBytes = Read-PinnedFile $cabinetPath $media.CabinetLength $cabinetHash 'data1.cab from the supported Battleship disc'
-if (-not (Test-Path -LiteralPath (Join-Path $disc.FullName 'GRAPHICS') -PathType Container)) {
-    throw 'The disc root is missing GRAPHICS. Use the complete disc or its image.'
+foreach ($folder in $media.DiscFolders) {
+    $path = Join-Path $disc.FullName $folder
+    if (-not (Test-Path -LiteralPath $path -PathType Container) -or
+        -not (Get-ChildItem -LiteralPath $path -File -Force | Select-Object -First 1)) {
+        throw "The disc root is missing files in $folder. Use the complete disc or its image."
+    }
 }
 
 if (-not ('OpenBShip.DiscCabinet' -as [type])) {

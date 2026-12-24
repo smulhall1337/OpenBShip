@@ -71,13 +71,16 @@ if ($Desktop) {
         } finally { $Process.Dispose() }
     }
 
+    function Assert-DiscPaths($Values, [string]$Drive, [string]$PaletteDrive) {
+        Assert ($Values.BSDIR -eq '.' -and $Values.GRAPATH -eq "${Drive}:\GRAPHICS" -and
+            $Values.HWEBPATH -eq "${Drive}:\HWEBS" -and $Values.LWEBPATH -eq "${Drive}:\LWEBS" -and
+            $Values.PALFILE -eq "${PaletteDrive}:.\Bship.pal" -and $Values.PINPPATH -eq "${Drive}:\PINP" -and
+            $Values.SFXPATH -eq "${Drive}:\SFX") 'The registry paths do not match the disc and game drives.'
+    }
+
     $lease = Start-Lease $leaseInfo
     try {
-        $values = Get-ItemProperty -LiteralPath $virtualKey
-        Assert ($values.BSDIR -eq '.' -and $values.GRAPATH -eq 'Q:\GRAPHICS' -and
-            $values.HWEBPATH -eq '.\HWEBS' -and $values.LWEBPATH -eq '.\LWEBS' -and
-            $values.PALFILE -eq 'C:.\Bship.pal' -and $values.PINPPATH -eq '.\PINP' -and
-            $values.SFXPATH -eq '.\SFX') 'The virtual registry values did not match the requested settings.'
+        Assert-DiscPaths (Get-ItemProperty -LiteralPath $virtualKey) 'Q' 'C'
         $machine = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry32')
         try {
             $machineKey = $machine.OpenSubKey("Software\$key")
@@ -87,11 +90,9 @@ if ($Desktop) {
 
         $nested = Start-Lease $nestedInfo
         try {
-            $values = Get-ItemProperty -LiteralPath $virtualKey
-            Assert ($values.GRAPATH -eq 'J:\GRAPHICS' -and $values.PALFILE -eq 'E:.\Bship.pal') 'Incorrect settings on another drive.'
+            Assert-DiscPaths (Get-ItemProperty -LiteralPath $virtualKey) 'J' 'E'
         } finally { Close-Lease $nested }
-        $values = Get-ItemProperty -LiteralPath $virtualKey
-        Assert ($values.GRAPATH -eq 'Q:\GRAPHICS' -and $values.PALFILE -eq 'C:.\Bship.pal') 'Previous virtual values were not restored.'
+        Assert-DiscPaths (Get-ItemProperty -LiteralPath $virtualKey) 'Q' 'C'
     } finally { Close-Lease $lease }
     Assert (-not (Test-Path -LiteralPath $virtualKey)) 'The test fixture key was retained.'
 

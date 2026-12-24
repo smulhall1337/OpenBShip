@@ -50,14 +50,16 @@ STATE ON 24 DECEMBER 2026 (check it, do not assume it)
   with cnc-ddraw and our wing32.dll. Our launcher and 32-bit settings helper
   passed 20 checks in the desktop account. Ultimate and Classic each started
   once from the prepared folder and closed with both displays back at their
-  initial modes. Classic reached a battle after a CD movie warning. Ultimate's
-  full per-user registry comparison differed. Controller support is still to do.
+  initial modes. The Ultimate repeat preserved all six prior per-user values
+  and both displays. Classic reached a battle after a CD movie warning. The
+  media settings now point to the verified disc folders and still need a
+  Classic game check. Controller support is still to do.
 
 NEXT STEP
-Phase 2, follow up on Ultimate's per-user registry comparison and Classic's
-CD movie warning. Follow docs/HANDOFF.md for the setup, launcher and test
-commands. Ask before starting either game. Run one game at a time and keep
-the per-user registry snapshots and every display mode.
+Phase 2, verify Classic with the corrected media settings. Follow
+docs/HANDOFF.md for the setup, launcher and test commands. Ask before
+starting either game. Run one game at a time and keep the per-user registry
+snapshots and every display mode.
 
 RULES THAT ARE EASY TO BREAK
 - Ask the user first before: deleting anything, replacing files with links,
