@@ -30,7 +30,7 @@ support, a setup tool or launcher, and fixes for faults on current systems.
 | Phase | Result | State | How it is tested |
 | --- | --- | --- | --- |
 | 1. Baseline | Each program tried; needs, faults and first target known | **Done**, 23 December 2026 | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
-| 2. Setup and launcher | Check the user's disc, make a playable copy, add compatibility libraries and launch either game with the right settings | **Both games started through the launcher**. Ultimate's repeat restored its per-user settings. Classic's media settings were corrected and need a game check | Setup checks with synthetic folders and the owner's disc. Launcher checks with stand-ins and real starts of each game |
+| 2. Setup and launcher | Check the user's disc, make a playable copy, add compatibility libraries and launch either game with the right settings | **Verified for normal launches**. Ultimate and Classic each restored their registry and display snapshots on repeat. Classic reached battle without the CD movie warning after the media paths were corrected | Setup checks with synthetic folders and the owner's disc. Launcher checks with stand-ins and real starts of each game |
 | 3. Classic's crash | A finished Classic battle | **Crash fixed**, 23 December 2026: the game used memory it had freed. No crash in 4 of 4 runs. A battle to its end is still to do | A person, or a longer script, plays a battle to the end |
 | 4. Controller | Both games played from the sofa with an Xbox controller | Not started | Automatic checks of the pointer movement and buttons; then a person tries the feel |
 | 5. Long play | Full battles, Practice, missions, campaign, saves, films, an unbroken hour, a second PC | Not started | A person plays; the script records faults |
@@ -66,9 +66,9 @@ Still open, to settle while building it:
 - Why Ultimate's whole per-user registry snapshot differed after its first real
   launcher run. It did not recur on the recorded repeat, which started with
   six existing per-user values and preserved all of them.
-- Whether Classic plays its movies with the corrected paths to the mounted
-  disc. All five media folders were reachable through the corrected settings
-  without starting the game.
+- How Classic behaves through a full battle with the corrected media paths.
+  The approximately one-minute run reached the battle board without a movie
+  warning, and an aircraft attack animation was visible.
 - Desktop restoration after an abnormal game exit through the launcher. The
   stand-in tests passed. Classic's real launcher run closed normally.
 - How to package the launcher for release. The current launcher is a PowerShell

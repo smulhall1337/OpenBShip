@@ -31,10 +31,12 @@ Updated 24 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
   byte for byte after 60.1 s.
 - **Media settings:** The cabinet omits the loose disc folders for movies,
   effects and picture-in-picture assets. The helper now points all five media
-  paths to the verified disc. A production-helper check reached all five
-  folders. A Classic game check is pending.
+  paths to the verified disc. Classic went directly to the battle board at 17 s
+  without the movie warning and showed an aircraft attack animation. It closed
+  at 60.6 s. Its before and after snapshots matched byte for byte for the
+  registry and both displays.
 - Phase 1 is done. In phase 3 the crash is fixed, but no battle has been played to its
-  end. There have been 23 real-game runs, including three through OpenBShip's
+  end. There have been 24 real-game runs, including four through OpenBShip's
   launcher.
 - Phase 2 implementation is on `compat/original-on-modern-windows`. Fast-forward
   `main` after approval to push.
@@ -43,12 +45,11 @@ Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILI
 
 ## Next step
 
-1. **Phase 2, follow-up.** Try Classic with the corrected disc paths, capture the
-   transition from Setup to the battle board, and check whether the CD movie
-   warning still appears. Compare all per-user values and display modes after
-   the session. Ask before another run.
-2. Play a Classic battle to its end, and a longer Ultimate mission. This needs the
-   user's approval and the screen.
+1. **Phase 3.** Play a Classic battle to its end through OpenBShip's launcher,
+   with the verified disc mounted. Check play and the return to the menu, then
+   check the settings and every display after exit. Ask before the longer run.
+2. Play a longer Ultimate mission. This also needs the user's approval and the
+   screen.
 
 `work/compat-lab/tools/classic-run.ps1 -Name <new name> -Seed <number>` plays 90 s
 of Classic with shots at random cells and prints one line. It contains the full path
@@ -132,6 +133,7 @@ All are ignored by Git.
 | `work/compat-lab/tests/` | One folder per run: results, pictures |
 | `work/compat-lab/tests/phase2-launcher-*/` | Observations and screenshots from the first launcher batch, including every display mode before, during and after |
 | `work/compat-lab/tests/phase2-ultimate-registry-*/` | The Ultimate repeat, with separate machine-wide, per-user and display snapshots from before and after play |
+| `work/compat-lab/tests/phase2-classic-media-*/` | The Classic repeat with corrected media paths, pictures of the transition to battle, and exact before and after snapshots |
 | `work/compat-lab/tools/` | Settings writer (`setv`), crash dump debugger (`dbg.py`), allocation logger (`heaplog/`), Classic test run (`classic-run.ps1`) |
 | `work/compat-lab/*.py`, `summary.ps1` | Cabinet reader (`extract_disc.py`), dump reader, run summary |
 | `work/compat-lab/bship.asm`, `bshipl.asm` | Disassembly of Classic and the launcher |

@@ -141,18 +141,18 @@ the games during the batch.
 | Ultimate | Entered the **Clash At Sea** practice mission at about 20 s and responded through the 59 s sample. The audio meter found no active session. | Both displays matched the initial 1920×1080 at 60 Hz modes and the machine-wide settings matched. The full per-user registry snapshot differed. The temporary disc path and palette value were gone, and the six values subsequently read matched the machine defaults. The comparison did not identify the specific pre-run differences. A separate helper-only check preserved the values then present. |
 | Classic | Reached setup at 12 s. It warned that the CD was missing for movies. Acknowledging the warning led to the battle board by 59 s, with audio activity recorded. It closed at 60.6 s with code 0. | The per-user and machine-wide settings matched their pre-run snapshots. The primary display ran at 640×480 and returned to 1920×1080 at 60 Hz. The second stayed at 1920×1080 at 60 Hz. The launcher verified both at exit. |
 | Ultimate repeat | Reached the same practice mission and responded through the last sample at 59 s. It closed at 60.1 s with code 0. | The saved snapshots matched byte for byte, including all six prior per-user values, the machine-wide values and both display modes. |
+| Classic repeat with corrected media paths | Went from setup at 16 s to the battle board at 17 s. The CD movie warning did not appear. Both sides fired and an aircraft attack animation was visible at 46 s. It closed at 60.6 s with code 0, and Windows logged no application error. | All seven temporary values were verified during play. The primary display ran at 640×480. The saved before and after snapshots matched byte for byte, including the per-user and machine-wide values and both 1920×1080 at 60 Hz display modes. |
 
 The first Classic run used local paths for movies and effects. Those folders
 existed in the earlier hand-prepared copy, but the cabinet-only setup copy lacked
 them. The corrected settings reached all five media folders on the verified
-image in a check with the production helper. The helper restored the preceding
-per-user values afterward. A Classic launch with the corrected paths is still
-needed to confirm whether they were the cause of the movie warning.
+image in a check with the production helper. The image was again on the second
+CD-ROM drive in the repeat, when Classic went directly to the battle board.
 
 The Classic run confirmed display state after a normal close. Recovery from an
 abnormal game exit has only been exercised with the launcher stand-ins. The
 disc image and all 4,574 original files matched their SHA-256 hashes after the
-initial batch and after the Ultimate repeat.
+initial batch and both repeats. The image was dismounted after each batch.
 
 ## Not tested
 

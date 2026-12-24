@@ -51,15 +51,15 @@ STATE ON 24 DECEMBER 2026 (check it, do not assume it)
   passed 20 checks in the desktop account. Ultimate and Classic each started
   once from the prepared folder and closed with both displays back at their
   initial modes. The Ultimate repeat preserved all six prior per-user values
-  and both displays. Classic reached a battle after a CD movie warning. The
-  media settings now point to the verified disc folders and still need a
-  Classic game check. Controller support is still to do.
+  and both displays. Classic's repeat with the corrected disc paths went
+  straight into battle without the CD movie warning. Both registry snapshots
+  and both display modes matched afterward. Controller support is still to do.
 
 NEXT STEP
-Phase 2, verify Classic with the corrected media settings. Follow
-docs/HANDOFF.md for the setup, launcher and test commands. Ask before
-starting either game. Run one game at a time and keep the per-user registry
-snapshots and every display mode.
+Phase 3, play a Classic battle to its end through the launcher. Follow
+docs/HANDOFF.md for the setup, launcher and test commands. Ask before the
+longer run. Check the return to the menu, and keep the registry snapshots
+and every display mode.
 
 RULES THAT ARE EASY TO BREAK
 - Ask the user first before: deleting anything, replacing files with links,

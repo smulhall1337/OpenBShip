@@ -19,7 +19,7 @@ faults. The original programs still do the playing.
 | Battle | A practice mission runs, with orders and missiles; longer play is untested | Plays without a fault for the 100 seconds tested; a full battle is untested |
 | Sound | Yes | Yes |
 | Controller | Planned | Planned |
-| Setup and launcher | Started a practice mission and verified settings restoration on repeat | Started a battle and restored both display modes. Corrected media paths await a game check |
+| Setup and launcher | Started a practice mission and verified settings restoration on repeat | Started a battle with the corrected media paths and verified settings and display restoration |
 
 Tested on one PC with Windows 11 and Intel graphics. See the
 [test results](docs/ORIGINAL-GAME-COMPATIBILITY.md) and the
