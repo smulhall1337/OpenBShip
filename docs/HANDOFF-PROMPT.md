@@ -44,8 +44,12 @@ STATE ON 24 DECEMBER 2026 (check it, do not assume it)
 - Classic works with our wing32.dll: battles, sound, a second battle, clean close
   (4 of 4 runs of 90 to 100 seconds). Its crash came from memory it uses after
   freeing it; wing32.dll guards that.
-- Not tested: a battle or mission to its end, saves, multiplayer, more than 100
-  seconds, a second PC, the launcher's own menu.
+- One full Classic battle ended in a computer victory at 375.2 seconds and
+  returned to the main menu. Classic's Quit reported that it could not start
+  the disc launcher. After acknowledging the warning it exited with code 0.
+  OpenBShip restored both display modes and the registry snapshots matched.
+- Not tested: a completed Ultimate mission, a Classic victory, an unbroken
+  hour, saves, multiplayer, a second PC, the disc launcher's own menu.
 - Setup checks the pinned disc and three programs and makes a verified copy
   with cnc-ddraw and our wing32.dll. Our launcher and 32-bit settings helper
   passed 20 checks in the desktop account. Ultimate and Classic each started
@@ -56,10 +60,10 @@ STATE ON 24 DECEMBER 2026 (check it, do not assume it)
   and both display modes matched afterward. Controller support is still to do.
 
 NEXT STEP
-Phase 3, play a Classic battle to its end through the launcher. Follow
-docs/HANDOFF.md for the setup, launcher and test commands. Ask before the
-longer run. Check the return to the menu, and keep the registry snapshots
-and every display mode.
+Play a longer Ultimate mission through the launcher. Follow docs/HANDOFF.md
+for the setup, launcher and test commands. Ask before the run. Check mission
+progress and the return to the menu. Keep the registry snapshots and every
+display mode.
 
 RULES THAT ARE EASY TO BREAK
 - Ask the user first before: deleting anything, replacing files with links,

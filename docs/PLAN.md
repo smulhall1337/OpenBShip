@@ -31,9 +31,9 @@ support, a setup tool or launcher, and fixes for faults on current systems.
 | --- | --- | --- | --- |
 | 1. Baseline | Each program tried; needs, faults and first target known | **Done**, 23 December 2026 | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
 | 2. Setup and launcher | Check the user's disc, make a playable copy, add compatibility libraries and launch either game with the right settings | **Verified for normal launches**. Ultimate and Classic each restored their registry and display snapshots on repeat. Classic reached battle without the CD movie warning after the media paths were corrected | Setup checks with synthetic folders and the owner's disc. Launcher checks with stand-ins and real starts of each game |
-| 3. Classic's crash | A finished Classic battle | **Crash fixed**, 23 December 2026: the game used memory it had freed. No crash in 4 of 4 runs. A battle to its end is still to do | A person, or a longer script, plays a battle to the end |
+| 3. Classic's crash | A finished Classic battle | **Verified**, 24 December 2026. One full battle reached the computer's victory, returned to the menu and closed. The original disc launcher failed to start from Quit, and OpenBShip restored the settings and both displays | [First full Classic battle](ORIGINAL-GAME-COMPATIBILITY.md#first-full-classic-battle) |
 | 4. Controller | Both games played from the sofa with an Xbox controller | Not started | Automatic checks of the pointer movement and buttons; then a person tries the feel |
-| 5. Long play | Full battles, Practice, missions, campaign, saves, films, an unbroken hour, a second PC | Not started | A person plays; the script records faults |
+| 5. Long play | Full battles, Practice, missions, campaign, saves, films, an unbroken hour, a second PC | One full Classic battle checked in Phase 3. Extended Ultimate play and the other cases are open | A person plays; the script records faults |
 | 6. Fixes | Second-battle fault, processor use, full-screen shape and anything phase 5 finds | Not started | Each fault reproduced first, then a test without the game and one with it |
 | 7. First release | Download, user guide, licence, automated build | Not started | Installed from the download on a clean PC |
 
@@ -61,16 +61,15 @@ Still open, to settle while building it:
 - Whether Classic reads `PALFILE` from a prepared copy on a drive other than C.
   The helper produced the corresponding drive-relative setting in a registry
   test. The game was previously run only from C.
-- What happens when Classic goes back to the disc's launcher from its menu. From its
-  code it starts `Launcher\BShipL.exe relaunch`.
+- Why Classic's Quit option failed to start the disc launcher in the full
+  battle test. Its code asks for `Launcher\BShipL.exe relaunch`. Acknowledging
+  the error allowed Classic to exit with code 0.
 - Why Ultimate's whole per-user registry snapshot differed after its first real
   launcher run. It did not recur on the recorded repeat, which started with
   six existing per-user values and preserved all of them.
-- How Classic behaves through a full battle with the corrected media paths.
-  The approximately one-minute run reached the battle board without a movie
-  warning, and an aircraft attack animation was visible.
 - Desktop restoration after an abnormal game exit through the launcher. The
-  stand-in tests passed. Classic's real launcher run closed normally.
+  stand-in tests passed. The full battle verified actual display restoration
+  after Classic exited with code 0.
 - How to package the launcher for release. The current launcher is a PowerShell
   console menu with a native settings helper.
 

@@ -154,12 +154,31 @@ abnormal game exit has only been exercised with the launcher stand-ins. The
 disc image and all 4,574 original files matched their SHA-256 hashes after the
 initial batch and both repeats. The image was dismounted after each batch.
 
+## First full Classic battle
+
+On 24 December 2026, Classic started through OpenBShip from the verified prepared
+copy with the owner's image mounted. It reached the battle board at 17.3 s.
+With 65 shot inputs and 64 observed computer turns, Classic then displayed
+**“Computer has won!”** at 375.2 s after launch. After acknowledging the result,
+the test opened the score board and returned to the main menu using its X button.
+
+The game's own **Quit** option displayed **“Failed To Launch Battleship
+Launcher!”**. After the test dismissed the message, Classic exited with code 0
+at 446.3 s. OpenBShip also returned code 0. Windows logged no Battleship
+application errors.
+
+OpenBShip restored the primary display from 640×480 to 1920×1080 at 60 Hz. It
+also restored the second display's horizontal position from 640 to 1920 while
+keeping its 1920×1080 at 60 Hz mode. The saved before and after snapshots
+matched byte for byte for both display modes, the per-user settings and the
+machine-wide settings. The image was dismounted and it and all 4,574 original
+files matched their recorded SHA-256 hashes.
+
 ## Not tested
 
-A finished battle or mission in either game; a session longer than 100 seconds;
-per-user settings on a PC without the machine-wide key; a playable copy on a drive
-other than C;
-multiplayer and saved games; the launcher's own menu; a second PC; another
-graphics card. The second-battle fault recorded for the RIP in
+An Ultimate mission to its end, a Classic victory, an hour of continuous play,
+per-user settings on a PC without the machine-wide key, a playable copy on a drive
+other than C, multiplayer and saved games, the disc launcher's own menu, a
+second PC and another graphics card. The second-battle fault recorded for the RIP in
 [PROJECT-ANALYSIS.md](PROJECT-ANALYSIS.md) has not been checked in the disc's
 program.

@@ -35,9 +35,13 @@ Updated 24 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
   without the movie warning and showed an aircraft attack animation. It closed
   at 60.6 s. Its before and after snapshots matched byte for byte for the
   registry and both displays.
-- Phase 1 is done. In phase 3 the crash is fixed, but no battle has been played to its
-  end. There have been 24 real-game runs, including four through OpenBShip's
-  launcher.
+- **Phase 3 verified:** One full Classic battle ended with “Computer has won!”
+  at 375.2 s after launch. Classic returned to the main menu. Quit reported a
+  failure to start the disc launcher. After acknowledging it, the game and
+  OpenBShip exited with code 0 at the end of the 446.3 s session. OpenBShip
+  restored the primary mode and the second display's position. Both display
+  and registry snapshots matched. There have been 25 real-game runs, five
+  through OpenBShip's launcher.
 - Phase 2 implementation is on `compat/original-on-modern-windows`. Fast-forward
   `main` after approval to push.
 
@@ -45,11 +49,10 @@ Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILI
 
 ## Next step
 
-1. **Phase 3.** Play a Classic battle to its end through OpenBShip's launcher,
-   with the verified disc mounted. Check play and the return to the menu, then
-   check the settings and every display after exit. Ask before the longer run.
-2. Play a longer Ultimate mission. This also needs the user's approval and the
-   screen.
+1. Play a longer Ultimate mission through OpenBShip's launcher. Ask before
+   the run. Capture mission progress, check the return to its menu, and compare
+   the settings and display modes afterward.
+2. Phase 4 is the controller work. The Classic Quit handoff is also open.
 
 `work/compat-lab/tools/classic-run.ps1 -Name <new name> -Seed <number>` plays 90 s
 of Classic with shots at random cells and prints one line. It contains the full path
@@ -134,6 +137,8 @@ All are ignored by Git.
 | `work/compat-lab/tests/phase2-launcher-*/` | Observations and screenshots from the first launcher batch, including every display mode before, during and after |
 | `work/compat-lab/tests/phase2-ultimate-registry-*/` | The Ultimate repeat, with separate machine-wide, per-user and display snapshots from before and after play |
 | `work/compat-lab/tests/phase2-classic-media-*/` | The Classic repeat with corrected media paths, pictures of the transition to battle, and exact before and after snapshots |
+| `work/compat-lab/tests/phase3-classic-*/` | The full Classic battle, result and menu pictures, the Quit warning, and exact registry and display snapshots |
+| `work/compat-lab/tools/phase3/` | Local observer and runner used for the full Classic battle. The runner mounts the original image and takes over the desktop, so ask before running it |
 | `work/compat-lab/tools/` | Settings writer (`setv`), crash dump debugger (`dbg.py`), allocation logger (`heaplog/`), Classic test run (`classic-run.ps1`) |
 | `work/compat-lab/*.py`, `summary.ps1` | Cabinet reader (`extract_disc.py`), dump reader, run summary |
 | `work/compat-lab/bship.asm`, `bshipl.asm` | Disassembly of Classic and the launcher |

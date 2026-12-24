@@ -16,7 +16,7 @@ faults. The original programs still do the playing.
 | --- | --- | --- |
 | Starts, right colours | Yes | Yes |
 | Menus | Yes | Yes |
-| Battle | A practice mission runs, with orders and missiles; longer play is untested | Plays without a fault for the 100 seconds tested; a full battle is untested |
+| Battle | A practice mission runs, with orders and missiles. A full mission is untested | One full battle reached the result and returned to the main menu |
 | Sound | Yes | Yes |
 | Controller | Planned | Planned |
 | Setup and launcher | Started a practice mission and verified settings restoration on repeat | Started a battle with the corrected media paths and verified settings and display restoration |
