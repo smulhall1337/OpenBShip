@@ -22,8 +22,14 @@ Updated 24 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
   per-user settings and restores Classic's display modes. The registry helper was
   checked in the desktop account, and process exit and display restoration
   were tested with stand-ins. Controller support is still to do.
+- **Real launcher batch:** Ultimate reached a practice mission. Classic reached
+  the battle board after a CD movie warning. Both sessions returned success and
+  both displays matched their initial modes. Classic's registry comparison
+  matched. Ultimate's full per-user comparison differed even though the
+  temporary disc path and palette value were gone.
 - Phase 1 is done. In phase 3 the crash is fixed, but no battle has been played to its
-  end. 20 real-game runs so far; none is approved or waiting.
+  end. There have been 22 real-game runs, including two through OpenBShip's
+  launcher.
 - Phase 2 implementation is on `compat/original-on-modern-windows`. Fast-forward
   `main` after approval to push.
 
@@ -31,11 +37,10 @@ Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILI
 
 ## Next step
 
-1. **Phase 2, real launches.** After approval, mount the owner's image and start
-   each game from the prepared folder through `Start-Original.ps1`. Run one game
-   at a time for about a minute. Check what appeared on screen, whether the game
-   responded and closed, the registry values afterward, and every display mode
-   after Classic. [The plan](PLAN.md#phase-2-in-detail) lists the open cases.
+1. **Phase 2, follow-up.** Compare each per-user value before and after a repeat
+   Ultimate run and retain both snapshots. For Classic, investigate the CD
+   movie warning with the verified image mounted. The prior batch used the
+   second CD-ROM drive. Ask before another run.
 2. Play a Classic battle to its end, and a longer Ultimate mission. This needs the
    user's approval and the screen.
 
@@ -119,6 +124,7 @@ All are ignored by Git.
 | `work/compat-lab/disc-files/` | The 1,121 files unpacked from the disc's cabinet, unchanged |
 | `work/compat-lab/setup-verified-*/` | Copy prepared by `Setup-Original.ps1` and checked against the earlier extraction |
 | `work/compat-lab/tests/` | One folder per run: results, pictures |
+| `work/compat-lab/tests/phase2-launcher-*/` | Observations and screenshots from the first launcher batch, including every display mode before, during and after |
 | `work/compat-lab/tools/` | Settings writer (`setv`), crash dump debugger (`dbg.py`), allocation logger (`heaplog/`), Classic test run (`classic-run.ps1`) |
 | `work/compat-lab/*.py`, `summary.ps1` | Cabinet reader (`extract_disc.py`), dump reader, run summary |
 | `work/compat-lab/bship.asm`, `bshipl.asm` | Disassembly of Classic and the launcher |

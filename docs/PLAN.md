@@ -30,7 +30,7 @@ support, a setup tool or launcher, and fixes for faults on current systems.
 | Phase | Result | State | How it is tested |
 | --- | --- | --- | --- |
 | 1. Baseline | Each program tried; needs, faults and first target known | **Done**, 23 December 2026 | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
-| 2. Setup and launcher | Check the user's disc, make a playable copy, add compatibility libraries and launch either game with the right settings | **Built, awaiting real-game verification** | Setup checks with synthetic folders and the owner's disc. Launcher checks with stand-ins. Next, one real start of each game |
+| 2. Setup and launcher | Check the user's disc, make a playable copy, add compatibility libraries and launch either game with the right settings | **Both games started through the launcher**. Ultimate's per-user registry comparison and Classic's movie warning need follow-up | Setup checks with synthetic folders and the owner's disc. Launcher checks with stand-ins and one real start of each game |
 | 3. Classic's crash | A finished Classic battle | **Crash fixed**, 23 December 2026: the game used memory it had freed. No crash in 4 of 4 runs. A battle to its end is still to do | A person, or a longer script, plays a battle to the end |
 | 4. Controller | Both games played from the sofa with an Xbox controller | Not started | Automatic checks of the pointer movement and buttons; then a person tries the feel |
 | 5. Long play | Full battles, Practice, missions, campaign, saves, films, an unbroken hour, a second PC | Not started | A person plays; the script records faults |
@@ -63,9 +63,14 @@ Still open, to settle while building it:
   test. The game was previously run only from C.
 - What happens when Classic goes back to the disc's launcher from its menu. From its
   code it starts `Launcher\BShipL.exe relaunch`.
-- Real display restoration after a launch from the prepared folder. The test
-  harness previously restored the desktop, and the shared code now has tests for
-  two changed screens, a rejected mode, and a disconnected screen.
+- Why Ultimate's whole per-user registry snapshot differed after its first real
+  launcher run. The seven setup values were present during play. The later
+  helper-only check and the Classic run preserved their starting values.
+- Why Classic warned about the CD for movies when the owned image was on the
+  second CD-ROM drive. The session reached a battle after the warning was
+  acknowledged and both displays returned to their initial modes.
+- Desktop restoration after an abnormal game exit through the launcher. The
+  stand-in tests passed. Classic's real launcher run closed normally.
 - How to package the launcher for release. The current launcher is a PowerShell
   console menu with a native settings helper.
 

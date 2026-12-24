@@ -123,6 +123,26 @@ game is in front, and asks it to close. Runs of up to 80 seconds:
 
 The original copy's 4,574 files had the same hashes before and after.
 
+## OpenBShip launcher runs
+
+On 24 December 2026, `Start-Original.ps1` verified the mounted owner's image and
+started each game once from the prepared folder. The verified image was on the
+second CD-ROM drive. Another disc occupied the first drive. All seven temporary
+settings were present during both runs, and both launcher invocations returned
+success after a normal close request. Windows logged no application errors for
+the games during the batch.
+
+| Game | What appeared | Settings and displays afterward |
+| --- | --- | --- |
+| Ultimate | Entered the **Clash At Sea** practice mission at about 20 s and responded through the 59 s sample. The audio meter found no active session. | Both displays matched the initial 1920×1080 at 60 Hz modes and the machine-wide settings matched. The full per-user registry snapshot differed. The temporary disc path and palette value were gone, and the six values subsequently read matched the machine defaults. The comparison did not identify the specific pre-run differences. A separate helper-only check preserved the values then present. |
+| Classic | Reached setup at 12 s. It warned that the CD was missing for movies. Acknowledging the warning led to the battle board by 59 s, with audio activity recorded. It closed at 60.6 s with code 0. | The per-user and machine-wide settings matched their pre-run snapshots. The primary display ran at 640×480 and returned to 1920×1080 at 60 Hz. The second stayed at 1920×1080 at 60 Hz. The launcher verified both at exit. |
+
+The Classic movie warning occurred with the verified image still mounted. Which
+drive Classic checked is open. The run confirmed display state after a normal
+close. Recovery from an abnormal game exit has only been exercised with the
+launcher stand-ins. The disc image and all 4,574 original files retained their
+SHA-256 hashes, and the image was dismounted.
+
 ## Not tested
 
 A finished battle or mission in either game; a session longer than 100 seconds;
