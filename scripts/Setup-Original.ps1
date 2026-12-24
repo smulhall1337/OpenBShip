@@ -47,21 +47,18 @@ function Assert-DirectFolder([IO.DirectoryInfo]$Directory, [string]$Label) {
     }
 }
 
-$cabinetHash = 'a690d4fa391ca8add4ac7c4205f0eadf856a2efdd09bed91b101fa1c71e7e7af'
-$programs = [ordered]@{
-    'Bs.exe'             = 'afb5d842d4df17d3957ea31560d07113ad61452afd2f1e7a9dc232e2d2c874b4'
-    'BShip.Exe'          = '4aa5e3c69874bbb785be96dbec23a080857c1c94214d09e07738c30be0c92088'
-    'Launcher\BShipL.exe' = '979b91677b7f99f26c521b4f8249897c72b18924a32dc6e3462710d17ce0ae9e'
-}
+$root = Split-Path $PSScriptRoot
+$media = Import-PowerShellDataFile -LiteralPath (Join-Path $root 'compat/setup/OriginalMedia.psd1')
+$cabinetHash = $media.CabinetSha256
+$programs = $media.Programs
 $disc = Get-Item -LiteralPath $DiscRoot -ErrorAction SilentlyContinue
 if ($disc -isnot [IO.DirectoryInfo]) { throw 'DiscRoot must be an existing disc root folder.' }
 $cabinetPath = Join-Path $disc.FullName 'data1.cab'
-$cabinetBytes = Read-PinnedFile $cabinetPath 55284377 $cabinetHash 'data1.cab from the supported Battleship disc'
+$cabinetBytes = Read-PinnedFile $cabinetPath $media.CabinetLength $cabinetHash 'data1.cab from the supported Battleship disc'
 if (-not (Test-Path -LiteralPath (Join-Path $disc.FullName 'GRAPHICS') -PathType Container)) {
     throw 'The disc root is missing GRAPHICS. Use the complete disc or its image.'
 }
 
-$root = Split-Path $PSScriptRoot
 if (-not ('OpenBShip.DiscCabinet' -as [type])) {
     Add-Type -LiteralPath (Join-Path $root 'compat/setup/DiscCabinet.cs')
 }

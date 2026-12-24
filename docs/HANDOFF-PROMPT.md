@@ -47,13 +47,15 @@ STATE ON 24 DECEMBER 2026 (check it, do not assume it)
 - Not tested: a battle or mission to its end, saves, multiplayer, more than 100
   seconds, a second PC, the launcher's own menu.
 - Setup checks the pinned disc and three programs and makes a verified copy
-  with cnc-ddraw and our wing32.dll. Settings, launch and controller support
-  are still to do.
+  with cnc-ddraw and our wing32.dll. Our launcher and 32-bit settings helper
+  passed 20 checks using stand-ins in the desktop account. Real starts from the
+  prepared folder and controller support are still to do.
 
 NEXT STEP
-Phase 2, per-user settings and the launcher. Build the settings writer, then
-add game selection and screen restoration. Follow docs/HANDOFF.md for the
-setup command and run its tests. Ask before starting either game.
+Phase 2, real verification of the launcher. Follow docs/HANDOFF.md for the
+setup, launcher and test commands. Ask before starting either game. Mount the
+owner's image for the approved batch. Run one game at a time and verify the
+per-user settings and every display afterward.
 
 RULES THAT ARE EASY TO BREAK
 - Ask the user first before: deleting anything, replacing files with links,

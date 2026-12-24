@@ -19,7 +19,7 @@ faults. The original programs still do the playing.
 | Battle | A practice mission runs, with orders and missiles; longer play is untested | Plays without a fault for the 100 seconds tested; a full battle is untested |
 | Sound | Yes | Yes |
 | Controller | Planned | Planned |
-| Setup tool | Disc check and copy built | Disc check and copy built |
+| Setup and launcher | Built, game launch pending verification | Built, game launch and display restoration pending verification |
 
 Tested on one PC with Windows 11 and Intel graphics. See the
 [test results](docs/ORIGINAL-GAME-COMPATIBILITY.md) and the
@@ -30,6 +30,7 @@ Tested on one PC with Windows 11 and Intel graphics. See the
 - Windows 11 (Windows 10 is likely to work but is untested).
 - The original disc, or an image of it. Ultimate Battleship asks for the disc
   each time it starts, and this project keeps that check.
+- PowerShell 7.4 or newer for the current [setup and launcher commands](docs/HANDOFF.md#commands).
 
 ## Helping
 

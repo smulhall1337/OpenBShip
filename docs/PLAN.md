@@ -30,7 +30,7 @@ support, a setup tool or launcher, and fixes for faults on current systems.
 | Phase | Result | State | How it is tested |
 | --- | --- | --- | --- |
 | 1. Baseline | Each program tried; needs, faults and first target known | **Done**, 23 December 2026 | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
-| 2. Setup and launcher | One tool checks the user's disc, makes a playable copy, writes the settings, adds the wrapper and `wing32.dll`, and starts either game | **In progress**. Disc check, copy and libraries built. Settings and launch are next | Automatic checks with made-up folders, including missing, changed and read-only files; then one real start of each game |
+| 2. Setup and launcher | Check the user's disc, make a playable copy, add compatibility libraries and launch either game with the right settings | **Built, awaiting real-game verification** | Setup checks with synthetic folders and the owner's disc. Launcher checks with stand-ins. Next, one real start of each game |
 | 3. Classic's crash | A finished Classic battle | **Crash fixed**, 23 December 2026: the game used memory it had freed. No crash in 4 of 4 runs. A battle to its end is still to do | A person, or a longer script, plays a battle to the end |
 | 4. Controller | Both games played from the sofa with an Xbox controller | Not started | Automatic checks of the pointer movement and buttons; then a person tries the feel |
 | 5. Long play | Full battles, Practice, missions, campaign, saves, films, an unbroken hour, a second PC | Not started | A person plays; the script records faults |
@@ -48,19 +48,26 @@ incomplete setup.
 | Check the user's disc | Built. `Setup-Original.ps1` checks the cabinet and the three programs by [hash](reverse-engineering/ORIGINAL-PROGRAMS.md) and requires the disc's `GRAPHICS` folder. Only the examined pressing is accepted |
 | Make a playable copy | Built. The reader in `compat/setup/` opens the verified `data1.cab` and publishes a new folder after verifying the copy. 1,120 unmodified files matched the earlier extraction; the original WinG library is omitted |
 | Add the libraries | Built. Setup takes the pinned cnc-ddraw ZIP as input and checks both its hash and that of `ddraw.dll`. It sets `windowed=true` and adds our built `wing32.dll` beside `BShip.Exe` and in `Launcher\` |
-| Write the settings | The [values each game needs](ORIGINAL-GAME-COMPATIBILITY.md#settings), per user. Only a 32-bit program without a manifest gets Windows' redirection. `GRAPATH` names the disc's drive; the others are relative to the game's folder |
-| Start either game | From the game's own folder: `Bs.exe`, or `BShip.Exe launch` with `256COLOR 640X480` |
-| Clean up | Put every screen's mode back when Classic ends, however it ends. Offer to remove what it added |
+| Write the settings | Built. The 32-bit helper verifies the seven [per-user values](ORIGINAL-GAME-COMPATIBILITY.md#settings) in Windows' virtual store and through the legacy registry key. `GRAPATH` uses the disc drive and `PALFILE` uses the prepared game's drive |
+| Start either game | Built. `Start-Original.ps1` offers a choice or takes `-Game`, validates the mounted disc and the prepared executables, then uses the game's own folder. Classic gets `launch` and `256COLOR 640X480` |
+| Clean up | Built. The helper restores the previous per-user values after the session. The launcher saves and verifies the mode of each attached display around a Classic session, including a handoff to the disc launcher. Registry tests passed on the desktop account, and normal exit, abnormal exit, failed start, handoff, and display restoration were checked with stand-ins |
 
 Still open, to settle while building it:
 
-- Whether the per-user settings work on a PC without the machine-wide key. This PC has
-  one, made by hand in November, so no run has shown it.
-- Whether `PALFILE` = `C:.\Bship.pal` works when the playable copy is on another drive.
-  All runs were on drive C.
+- Whether a game reads the settings on a PC without the machine-wide key. A
+  disposable key with no machine-wide counterpart redirected, verified, and was
+  restored on this PC. The production helper was verified with this PC's
+  existing game key.
+- Whether Classic reads `PALFILE` from a prepared copy on a drive other than C.
+  The helper produced the corresponding drive-relative setting in a registry
+  test. The game was previously run only from C.
 - What happens when Classic goes back to the disc's launcher from its menu. From its
   code it starts `Launcher\BShipL.exe relaunch`.
-- What the tool is written in, and how it looks.
+- Real display restoration after a launch from the prepared folder. The test
+  harness previously restored the desktop, and the shared code now has tests for
+  two changed screens, a rejected mode, and a disconnected screen.
+- How to package the launcher for release. The current launcher is a PowerShell
+  console menu with a native settings helper.
 
 ## Decisions
 

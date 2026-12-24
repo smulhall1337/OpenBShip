@@ -92,29 +92,11 @@ public static class CompatAudio {
   public static float Peak(uint pid){IDevice d;if(((IDevices)new DeviceEnumerator()).GetDefault(0,1,out d)!=0)return -1;var g=typeof(ISessions).GUID;object o;if(d.Activate(ref g,23,IntPtr.Zero,out o)!=0)return -1;ISessionEnum e;if(((ISessions)o).GetEnumerator(out e)!=0)return -1;int n;e.GetCount(out n);float best=-1;for(int i=0;i<n;i++){ISession s;uint p;if(e.GetSession(i,out s)!=0)continue;s.GetProcessId(out p);if(p!=pid)continue;float v;((IMeter)s).GetPeak(out v);if(v>best)best=v;}return best;}
 }
 '@
-Add-Type @'
-using System; using System.Collections.Generic; using System.Runtime.InteropServices;
-// Every screen's mode, so that a game that crashes in another mode cannot leave a screen changed.
-public static class CompatDisplay {
-  [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)] struct Mode { [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string n; public short sv,dv,sz,ex; public int f,x,y,o,fo; public short c,du,yr,tt,co; [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string fn; public short lp; public int bpp,w,h,fl,hz,a,b,cc,d,e,g,i,j; }
-  [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)] struct Device { public int cb; [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string name; [MarshalAs(UnmanagedType.ByValTStr,SizeConst=128)] public string text; public int flags; [MarshalAs(UnmanagedType.ByValTStr,SizeConst=128)] public string id; [MarshalAs(UnmanagedType.ByValTStr,SizeConst=128)] public string key; }
-  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern bool EnumDisplayDevicesW(string a,int i,ref Device d,int f);
-  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern bool EnumDisplaySettingsW(string d,int i,ref Mode m);
-  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int ChangeDisplaySettingsExW(string d,ref Mode m,IntPtr h,int f,IntPtr l);
-  static readonly Dictionary<string,Mode> before = new Dictionary<string,Mode>();
-  static string Text(Mode m) { return m.w + "x" + m.h + "x" + m.bpp + "@" + m.hz; }
-  static Mode Now(string d) { var m = new Mode(); m.sz = (short)Marshal.SizeOf(typeof(Mode)); EnumDisplaySettingsW(d, -1, ref m); return m; }
-  public static void Save() { before.Clear(); for (int i = 0; ; i++) { var d = new Device(); d.cb = Marshal.SizeOf(typeof(Device)); if (!EnumDisplayDevicesW(null, i, ref d, 0)) break; if ((d.flags & 1) != 0) before[d.name] = Now(d.name); } }
-  // Returns one line for each screen: its mode before, the mode the game left, and the mode after putting it back.
-  public static string[] Restore() {
-    var r = new List<string>();
-    foreach (var k in before) { var left = Now(k.Key); var line = k.Key + " " + Text(k.Value); if (Text(left) != Text(k.Value)) { var m = k.Value; int e = ChangeDisplaySettingsExW(k.Key, ref m, IntPtr.Zero, 0, IntPtr.Zero); line += ", left at " + Text(left) + ", put back to " + Text(Now(k.Key)) + (e == 0 ? "" : " (error " + e + ")"); } r.Add(line); }
-    return r.ToArray();
-  }
+if (-not ('OpenBShip.DisplayModes' -as [type])) {
+    Add-Type -LiteralPath (Join-Path $PSScriptRoot '../compat/launcher/DisplayModes.cs')
 }
-'@
 [void][CompatWin]::SetProcessDPIAware()
-[CompatDisplay]::Save()
+$displayModes = [OpenBShip.DisplayModes]::Capture()
 $start = Get-Date
 $info = @{ FilePath = $path; WorkingDirectory = $GameDir; PassThru = $true }
 if ($GameArgs.Count) { $info.ArgumentList = $GameArgs }
@@ -185,7 +167,7 @@ try { if ($p) { try {
     $exit = if ($survived) { $null } else { '0x{0:X8}' -f $p.ExitCode }
     $lived = if ($survived) { $Seconds } else { [math]::Round(($p.ExitTime - $start).TotalSeconds, 1) }
 } finally { foreach ($q in $all) { if (-not $q.HasExited) { Stop-Process -Id $q.Id -Force; [void]$q.WaitForExit(5000) } } } }
-} finally { Start-Sleep -Milliseconds 500; $displays = [CompatDisplay]::Restore() }
+} finally { Start-Sleep -Milliseconds 500; $displays = $displayModes.Restore().Lines }
 Start-Sleep -Seconds 2
 $events = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error'; StartTime = $start } -ErrorAction SilentlyContinue |
     Where-Object { $_.Properties[0].Value -in 'Bs.exe', 'BShip.exe', 'BShipL.exe' } | ForEach-Object { [ordered]@{ program = $_.Properties[0].Value; module = $_.Properties[3].Value; code = $_.Properties[6].Value; offset = $_.Properties[7].Value } })

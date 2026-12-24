@@ -47,4 +47,13 @@ if (-not $SkipTests) {
     Push-Location $catcher
     try { & ./test.exe; if ($LASTEXITCODE) { throw 'crash-catcher tests failed.' } } finally { Pop-Location }
 }
-Get-Item (Join-Path $out 'wing32.dll'), (Join-Path $catcher 'crash_catcher.exe') | Select-Object FullName, Length
+$launcher = (New-Item -ItemType Directory -Force (Join-Path $root 'build/compat/launcher')).FullName
+$settings = Join-Path $launcher 'openbship-settings.exe'
+$source = Join-Path $root 'compat/launcher/settings.c'
+Invoke-Zig @common '-municode' $source '-ladvapi32' '-o' $settings
+if (-not $SkipTests) {
+    $settingsTest = Join-Path $work 'openbship-settings-test.exe'
+    Invoke-Zig @common '-municode' '-DOPENBSHIP_SETTINGS_TEST' $source '-ladvapi32' '-o' $settingsTest
+    Invoke-Zig @common '-municode' (Join-Path $root 'compat/launcher/launch_probe.c') '-o' (Join-Path $work 'openbship-launch-probe.exe')
+}
+Get-Item (Join-Path $out 'wing32.dll'), (Join-Path $catcher 'crash_catcher.exe'), $settings | Select-Object FullName, Length

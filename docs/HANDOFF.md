@@ -14,23 +14,28 @@ Updated 24 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
 - **The disc's launcher** started Ultimate at once in its only run. Why it skips its
   own menu is not known.
 - **Built:** [`wing32.dll`](WING32.md) (107 checks), a crash catcher for tests
-  (17 checks), and the disc check and copy stage of setup (9 checks with the disc).
+  (17 checks), setup (9 checks with the disc), and the launcher (20 checks in the
+  desktop account).
   The setup output matched all 1,120 unchanged files from the earlier extraction
   and includes the verified cnc-ddraw library and our two `wing32.dll` copies.
-  The settings writer, launcher and controller support are still to do.
+  The launcher verifies the prepared programs and mounted media, uses temporary
+  per-user settings and restores Classic's display modes. The registry helper was
+  checked in the desktop account, and process exit and display restoration
+  were tested with stand-ins. Controller support is still to do.
 - Phase 1 is done. In phase 3 the crash is fixed, but no battle has been played to its
   end. 20 real-game runs so far; none is approved or waiting.
-- `main` carries this work. New work is committed on
-  `compat/original-on-modern-windows`, then `main` is fast-forwarded to it.
+- Phase 2 implementation is on `compat/original-on-modern-windows`. Fast-forward
+  `main` after approval to push.
 
 Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILITY.md).
 
 ## Next step
 
-1. **Phase 2, settings and launcher.** [The plan](PLAN.md#phase-2-in-detail)
-   lists the remaining work. Write and check the per-user settings with a 32-bit
-   helper, then add game selection and screen restoration. The prepared folder has
-   the executables and libraries. A real launch from that folder is still to do.
+1. **Phase 2, real launches.** After approval, mount the owner's image and start
+   each game from the prepared folder through `Start-Original.ps1`. Run one game
+   at a time for about a minute. Check what appeared on screen, whether the game
+   responded and closed, the registry values afterward, and every display mode
+   after Classic. [The plan](PLAN.md#phase-2-in-detail) lists the open cases.
 2. Play a Classic battle to its end, and a longer Ultimate mission. This needs the
    user's approval and the screen.
 
@@ -60,6 +65,12 @@ pwsh -File scripts/Setup-Original.ps1 -DiscRoot $disc
 pwsh -File scripts/Setup-Original.ps1 -DiscRoot $disc -Destination work/compat-lab/game-prepared `
   -WrapperZip work/compat-lab/downloads/cnc-ddraw-7.1.0.0.zip -Wing32 build/compat/wing32/wing32.dll
 pwsh -File scripts/Test-OriginalSetup.ps1 -ScratchRoot work/compat-lab -DiscRoot $disc
+pwsh -File scripts/Test-OriginalLauncher.ps1 -ScratchRoot work/compat-lab -Desktop
+
+# OpenBShip launcher. These starts need approval.
+# $drive is the mounted disc's drive root, such as 'X:\'.
+pwsh -File scripts/Start-Original.ps1 -GameDir work/compat-lab/game-prepared -DiscRoot $drive
+pwsh -File scripts/Start-Original.ps1 -GameDir work/compat-lab/game-prepared -DiscRoot $drive -Game Classic
 
 # Real-game tests. These take over the screen.
 pwsh -File scripts/Test-OriginalLaunch.ps1 -GameDir work/compat-lab/game-disc -Exe Bs.exe `
@@ -79,18 +90,23 @@ after staging begins, setup reports the staging folder. The tests retain their
 fixtures in the scratch folder. Omit `-DiscRoot` from `Test-OriginalSetup.ps1` to
 run the seven checks that need no original media.
 
+The launcher tests without `-Desktop` cover selection, the helper binary, and
+simulated display restoration. `-Desktop` adds the registry and process tests in
+a standard desktop account with Windows virtualization enabled. The sandbox
+account denied the registry write on this PC. The production helper was also
+tested against the Battleship registry key. The per-user and machine-wide values
+matched their snapshots after releasing the settings. A separate read of the
+active display modes succeeded without changing them.
+
 ### Before and after a real-game batch
 
 1. Mount the owner's disc image with `Mount-DiskImage` and note its drive.
-2. Write the per-user settings with `work/compat-lab/tools/setv.exe <name> <value>`
-   (it must be a 32-bit program without a manifest):
-   `GRAPATH` = `<drive>:\GRAPHICS`, `PALFILE` = `C:.\Bship.pal`.
-3. Afterwards dismount the image, remove
-   `HKCU\Software\Classes\VirtualStore\MACHINE\SOFTWARE\WOW6432Node\Hasbro_Interactive`,
-   and compare the original copy with `work/compat-lab/original-before.sha256`.
-
-Both were undone after the last batch. The other settings are in the
-machine-wide key, which was made by hand in November and has not been changed.
+2. Check the original hashes against `work/compat-lab/original-before.sha256`.
+3. For the OpenBShip launcher, run in a standard desktop account. It writes and
+   restores the per-user values itself. For the older instrumentation script,
+   the scratch `setv.exe` writes individual per-user values. Record and restore
+   the earlier values when using that route.
+4. Dismount the image after the batch and check the original hashes again.
 
 ## Local folders
 

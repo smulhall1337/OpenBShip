@@ -41,7 +41,9 @@ The original installer writes all the values above.
 - **Per-user settings work without administrator rights.** When an ordinary
   32-bit program without a manifest writes to that key, Windows keeps the value
   for that user only, and both games read it back. A key made by hand in the same
-  per-user place was ignored. This suits a setup tool.
+  per-user place was ignored. OpenBShip's helper checks that Windows can redirect
+  the writes, verifies the redirected values, and restores the previous values
+  after play. [Windows registry virtualization](https://learn.microsoft.com/windows/win32/sysinfo/registry-virtualization)
 - **`PALFILE` must name `BShip.pal` in the game's own folder.** The game loads its
   `Data`, `Menu` and other folders from there.
 - **Keep that folder short.** From its code, Classic copies the folder part into a
