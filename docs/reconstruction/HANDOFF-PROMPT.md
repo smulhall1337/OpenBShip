@@ -2,6 +2,7 @@
 
 > **Reference only.** This page describes the paused C# reconstruction. Its plans and
 > next steps no longer set the course: see the [current plan](../PLAN.md).
+> **Do not paste this prompt.** Use the [current one](../HANDOFF-PROMPT.md).
 
 Paste the block under [Prompt](#prompt) into a new session of any LLM
 contributor (Claude, Codex or another) started in the root of this

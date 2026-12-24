@@ -15,10 +15,10 @@ files belong in Git. Program names and hashes are in
 | Launcher, `BShipL.exe` | no option, from the game folder | Not seen: it started Ultimate within a second without a key or click from the test (1 run) | | | | Ultimate then quit cleanly from its own menu |
 | RIP `Bs.exe` | no option | Not run in this round; it is a modified program | | | | |
 
-**Ultimate Battleship from the disc is the first program to support.** It is the
-only one that has entered a battle and closed cleanly, it needs one well-known
-wrapper, and it leaves the desktop alone. Classic comes second: it needs our
-`wing32.dll`, a complete set of settings and a Windows compatibility setting. No
+**Ultimate Battleship from the disc is the first program to support.** It needs one
+well-known wrapper and no repair, and it leaves the desktop alone. Classic comes
+second: it now plays and closes cleanly too, but needs our `wing32.dll`, a complete
+set of settings and a Windows compatibility setting that changes the screen. No
 game has been played to its end yet.
 
 ## What each program needs
@@ -68,7 +68,8 @@ At the start Classic prepares 30 buffers of 4,096 bytes for multiplayer messages
 DirectPlay does not start on this PC, so the game frees them, but it keeps their
 addresses. When a solo battle begins it closes multiplayer again and frees them a
 second time. By then Windows has given some of that memory to others, and whoever
-uses it next crashes: three crashes, three places.
+uses it next crashes. Runs 8, 9 and 10 crashed in battle in three different
+places, and run 16 crashed while closing.
 
 - A log of every allocation and free (run 10) shows the second free of eight of
   these blocks, by the same routine (`0050352A`). The MIDI player's data that
@@ -122,7 +123,9 @@ The original copy's 4,574 files had the same hashes before and after.
 
 ## Not tested
 
-A finished battle or mission in either game;
+A finished battle or mission in either game; a session longer than 100 seconds;
+per-user settings on a PC without the machine-wide key; a playable copy on a drive
+other than C;
 multiplayer and saved games; the launcher's own menu; a second PC; another
 graphics card. The second-battle fault recorded for the RIP in
 [PROJECT-ANALYSIS.md](PROJECT-ANALYSIS.md) has not been checked in the disc's

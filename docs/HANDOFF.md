@@ -1,7 +1,8 @@
 # Handoff
 
-Updated 23 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
-[PLAN.md](PLAN.md) for the roadmap.
+Updated 24 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
+[PLAN.md](PLAN.md) for the roadmap. To pass the work to another LLM, paste
+[HANDOFF-PROMPT.md](HANDOFF-PROMPT.md).
 
 ## State
 
@@ -10,20 +11,30 @@ Updated 23 December 2026. Read [AGENTS.md](../AGENTS.md) for the rules and
 - **Classic Battleship** plays battles with sound, returns to its menu, starts
   another battle and closes cleanly (4 of 4 runs of 90 to 100 s). It used to
   crash because it keeps using memory it has freed; our `wing32.dll` guards that.
-- Our [`wing32.dll`](WING32.md) works in Classic. There is no setup tool,
-  launcher or controller support yet. The disc's launcher starts Ultimate at once;
-  why it skips its own menu is not known.
-- `main` carries this work since 23 December 2026.
+- **The disc's launcher** started Ultimate at once in its only run. Why it skips its
+  own menu is not known.
+- **Built:** [`wing32.dll`](WING32.md) (107 checks), a crash catcher for tests
+  (17 checks) and the test scripts. **Not started:** the setup tool, a launcher of our
+  own, and controller support.
+- Phase 1 is done. In phase 3 the crash is fixed, but no battle has been played to its
+  end. 20 real-game runs so far; none is approved or waiting.
+- `main` carries this work. New work is committed on
+  `compat/original-on-modern-windows`, then `main` is fast-forwarded to it.
 
 Details and evidence: [ORIGINAL-GAME-COMPATIBILITY.md](ORIGINAL-GAME-COMPATIBILITY.md).
 
 ## Next step
 
-1. Begin phase 2, the setup tool and launcher.
-2. Play a Classic battle to its end, and a longer Ultimate mission.
+1. **Phase 2, the setup tool and launcher.** [The plan](PLAN.md#phase-2-in-detail)
+   lists what it must do, what is known and what is open. Most of it can be written
+   and tested without starting a game. Begin with checking the disc and making the
+   playable copy.
+2. Play a Classic battle to its end, and a longer Ultimate mission. This needs the
+   user's approval and the screen.
 
 `work/compat-lab/tools/classic-run.ps1 -Name <new name> -Seed <number>` plays 90 s
-of Classic with shots at random cells and prints one line.
+of Classic with shots at random cells and prints one line. It contains the full path
+of this PC's work checkout.
 
 Real-game runs take over the screen. Ask the user before each batch.
 
@@ -32,7 +43,9 @@ automatically no longer apply.
 
 ## Commands
 
-From the repository's root, in PowerShell 7:
+From the root of the main checkout, in PowerShell 7. `work/` exists only there; from
+another worktree, give `-Tools` and `-GameDir` the main checkout's folders. Build the
+add-ons first: `-CatchCrash` uses the crash catcher in `build/compat/`.
 
 ```powershell
 pwsh -File scripts/Build-Compat.ps1 -GetCompiler   # once: downloads the pinned compiler
@@ -74,8 +87,10 @@ All are ignored by Git.
 | `work/compat-lab/game-rip/` | Copy of the RIP. Not used |
 | `work/compat-lab/disc-files/` | The 1,121 files unpacked from the disc's cabinet, unchanged |
 | `work/compat-lab/tests/` | One folder per run: results, pictures |
-| `work/compat-lab/tools/`, `*.py`, `summary.ps1`, `bship.asm` | Settings writer, cabinet reader, dump reader, run summary, Classic's disassembly |
-| `work/compat-lab/downloads/` | The pinned cnc-ddraw download |
+| `work/compat-lab/tools/` | Settings writer (`setv`), crash dump debugger (`dbg.py`), allocation logger (`heaplog/`), Classic test run (`classic-run.ps1`) |
+| `work/compat-lab/*.py`, `summary.ps1` | Cabinet reader (`extract_disc.py`), dump reader, run summary |
+| `work/compat-lab/bship.asm`, `bshipl.asm` | Disassembly of Classic and the launcher |
+| `work/compat-lab/downloads/` | The pinned cnc-ddraw download, and Microsoft's public debugging symbols |
 | `work/tools/` | The pinned compiler |
 | `work/reverse-engineering/` | [The research archive](reverse-engineering/README.md#local-archive): one compressed file, 13.0 GB, only on this PC |
 | `build/current/` | The last C# program and its settings |
@@ -98,7 +113,7 @@ All are ignored by Git.
   `work/compat-lab/tools/dbg.py` runs Windows' own debugger on a dump.
 - **Classic changes the primary screen to 640x480 and a crash leaves it so.** With two
   screens, check every screen, not just the first one Windows lists. The test script
-  puts each screen back; seen working after two crashes.
+  puts each screen back; seen working after three crashes.
 - A Windows error box from a failed start stays open and can take later clicks.
   Close it before the next run.
 - Only the RIP has full address notes. None of them fit the disc's programs.

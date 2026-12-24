@@ -12,7 +12,8 @@ using the user's own copy and only this project's own code.
    lessons, then [docs/PLAN.md](docs/PLAN.md) for the goal, rules and roadmap.
 2. Open a topic page as needed: [compatibility](docs/ORIGINAL-GAME-COMPATIBILITY.md)
    or the [`wing32.dll` add-on](docs/WING32.md).
-3. A new conversation or `continue` means the **Next step** in the handoff.
+3. To pass the work on, use [docs/HANDOFF-PROMPT.md](docs/HANDOFF-PROMPT.md) and keep it true.
+4. A new conversation or `continue` means the **Next step** in the handoff.
 
 Rules:
 

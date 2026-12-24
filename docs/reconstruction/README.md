@@ -105,8 +105,7 @@ Do not attach original game files.
 - `scripts/`: asset manifests and preparation/extraction scripts.
 - `scripts/reconstruction/` (`Setup.ps1`, `Build.ps1`, `Launch.cmd`): reproducible setup, build and launch.
 - `build/`: ignored generated runtime and local settings.
-- `work/`: ignored analysis recipes, native evidence and intermediate files.
-- `outputs/`: ignored local guides, reports and checked recovery archives.
+- `work/` and `outputs/`: ignored. The analysis files, evidence and reports they held are now in the [local archive](../reverse-engineering/README.md#local-archive).
 
 Original media, binaries, user settings, historical builds and research artifacts are excluded from Git.
 
@@ -116,7 +115,7 @@ Original media, binaries, user settings, historical builds and research artifact
 - [docs/VALIDATION.md](VALIDATION.md): verification counts, focused checks and preview exports.
 - [docs/PROGRESS.md](PROGRESS.md): what is reconstructed, by system, with coverage measures.
 - For contributors: [AGENTS.md](OLD-RULES.md), [docs/LLM-ONBOARDING.md](LLM-ONBOARDING.md), [docs/METHODOLOGY.md](../reverse-engineering/METHODOLOGY.md) and [docs/HANDOFF.md](HANDOFF.md).
-- To hand the project to another LLM: [docs/HANDOFF-PROMPT.md](HANDOFF-PROMPT.md), a paste-ready prompt with links to the relevant docs.
+- The old [handoff prompt](HANDOFF-PROMPT.md) for this program. For the current work use the [new one](../HANDOFF-PROMPT.md).
 
 On 23 December 2026 the setup, build and launch scripts moved to
 `scripts/reconstruction/`. A fresh setup from there passed the same self-check as

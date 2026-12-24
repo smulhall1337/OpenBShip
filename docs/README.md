@@ -5,11 +5,12 @@
 1. [Handoff](HANDOFF.md): state, next step, commands, local folders and lessons.
    Start here to continue the work.
 2. [Plan](PLAN.md): goal, rules, roadmap, decisions and pinned downloads.
-3. [Compatibility](ORIGINAL-GAME-COMPATIBILITY.md): what each original program
+3. [Handoff prompt](HANDOFF-PROMPT.md): text to paste into a new session of any LLM.
+4. [Compatibility](ORIGINAL-GAME-COMPATIBILITY.md): what each original program
    needs and how it behaves.
-4. [`wing32.dll` add-on](WING32.md): the library Classic Battleship and the
+5. [`wing32.dll` add-on](WING32.md): the library Classic Battleship and the
    launcher need.
-5. [Where the project stood](PROJECT-ANALYSIS.md) when its goal changed.
+6. [Where the project stood](PROJECT-ANALYSIS.md) when its goal changed.
 
 ## Reference
 
@@ -40,5 +41,5 @@
 | `docs/STUDIES.md` | [docs/reverse-engineering/STUDIES.md](reverse-engineering/STUDIES.md) |
 | `Setup.ps1`, `Build.ps1`, `Launch.cmd` | `scripts/reconstruction/` |
 
-`README.md`, `AGENTS.md` and `docs/HANDOFF.md` now hold new pages for the current
-work. Private notes written before this date mean the old ones.
+`README.md`, `AGENTS.md`, `docs/HANDOFF.md` and `docs/HANDOFF-PROMPT.md` now hold new
+pages for the current work. Private notes written before this date mean the old ones.

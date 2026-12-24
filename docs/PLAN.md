@@ -29,8 +29,8 @@ support, a setup tool or launcher, and fixes for faults on current systems.
 
 | Phase | Result | State | How it is tested |
 | --- | --- | --- | --- |
-| 1. Baseline | Each program tried; needs, faults and first target known | **Done**, 23 December 2026. Ultimate fires with sound and films; the disc's launcher starts it | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
-| 2. Setup and launcher | One tool checks the user's disc, makes a playable copy, writes the settings, adds the wrapper and `wing32.dll`, and starts either game | Not started | Automatic checks with made-up folders, including missing, changed and read-only files; then one real start of each game |
+| 1. Baseline | Each program tried; needs, faults and first target known | **Done**, 23 December 2026 | `Test-OriginalLaunch.ps1`, about a minute a run, with pictures, sound level and the game's own values |
+| 2. Setup and launcher | One tool checks the user's disc, makes a playable copy, writes the settings, adds the wrapper and `wing32.dll`, and starts either game | **Next**, not started | Automatic checks with made-up folders, including missing, changed and read-only files; then one real start of each game |
 | 3. Classic's crash | A finished Classic battle | **Crash fixed**, 23 December 2026: the game used memory it had freed. No crash in 4 of 4 runs. A battle to its end is still to do | A person, or a longer script, plays a battle to the end |
 | 4. Controller | Both games played from the sofa with an Xbox controller | Not started | Automatic checks of the pointer movement and buttons; then a person tries the feel |
 | 5. Long play | Full battles, Practice, missions, campaign, saves, films, an unbroken hour, a second PC | Not started | A person plays; the script records faults |
@@ -40,6 +40,27 @@ support, a setup tool or launcher, and fixes for faults on current systems.
 Setup comes before the controller because every later test needs the same
 correct settings, and both faults that stopped Classic at first came from an
 incomplete setup.
+
+### Phase 2 in detail
+
+| The tool must | What is known |
+| --- | --- |
+| Check the user's disc | Identify the cabinet and the three programs by [hash](reverse-engineering/ORIGINAL-PROGRAMS.md). Refuse the RIP's altered `Bs.exe` |
+| Make a playable copy | The programs exist only inside `data1.cab`, an old cabinet format that common tools reject. A scratch reader, `work/compat-lab/extract_disc.py`, unpacked all 1,121 files; the tool needs its own, tested one |
+| Add the libraries | cnc-ddraw as `ddraw.dll`, checked against the hash below, with `windowed=true`. Our `wing32.dll` beside `BShip.Exe` and in `Launcher\` |
+| Write the settings | The [values each game needs](ORIGINAL-GAME-COMPATIBILITY.md#settings), per user. Only a 32-bit program without a manifest gets Windows' redirection. `GRAPATH` names the disc's drive; the others are relative to the game's folder |
+| Start either game | From the game's own folder: `Bs.exe`, or `BShip.Exe launch` with `256COLOR 640X480` |
+| Clean up | Put every screen's mode back when Classic ends, however it ends. Offer to remove what it added |
+
+Still open, to settle while building it:
+
+- Whether the per-user settings work on a PC without the machine-wide key. This PC has
+  one, made by hand in November, so no run has shown it.
+- Whether `PALFILE` = `C:.\Bship.pal` works when the playable copy is on another drive.
+  All runs were on drive C.
+- What happens when Classic goes back to the disc's launcher from its menu. From its
+  code it starts `Launcher\BShipL.exe relaunch`.
+- What the tool is written in, and how it looks.
 
 ## Decisions
 
